@@ -13,12 +13,15 @@ Read these first: they explain what is being built and why.
 - [`docs/adr/`](docs/adr/): architecture decision records
   - [0001](docs/adr/0001-microservice-hub-on-one-vps.md): microservices live beside the CV app on one VPS, not inside it
   - [0002](docs/adr/0002-translations-as-explicit-columns.md): translations are explicit `_en` and `_pl` columns
+  - [0003](docs/adr/0003-releases-move-a-protected-production-branch.md): releases move a protected `production` branch through the Deploy workflow
+- [`CHANGELOG.md`](CHANGELOG.md): what changed, release by release
 
 ## How it is built
 
 The work is AI-assisted with [Claude Code](https://claude.com/claude-code). The design was settled in a structured design interview, then recorded as the design doc, the glossary and the ADRs above. Implementation is tracked as GitHub Issues.
 
-- [`CLAUDE.md`](CLAUDE.md) and [`docs/agents/`](docs/agents/): the conventions the agent follows (issue tracker, triage labels, how to use the domain docs)
+- [`docs/workflow.md`](docs/workflow.md): branches, pull requests, required checks, changelog, releases, deploy and rollback
+- [`CLAUDE.md`](CLAUDE.md) and [`docs/agents/`](docs/agents/): the conventions the agent follows (workflow, issue tracker, triage labels, how to use the domain docs)
 
 ## Stack
 
@@ -29,7 +32,7 @@ The work is AI-assisted with [Claude Code](https://claude.com/claude-code). The 
 
 ## Running locally
 
-Requirements: Ruby 3.4.9 (see `.ruby-version`), SQLite 3.
+Requirements: Ruby 3.4.13 (see `.ruby-version`), SQLite 3.
 
 ```sh
 bin/setup       # install gems, prepare the database, start the server
@@ -53,3 +56,7 @@ bin/kamal deploy
 ```
 
 Secrets are pulled from the environment or a password manager through `.kamal/secrets`; none are stored in git.
+
+## License
+
+The code is [MIT](LICENSE). The CV content is not covered: it lives in the database, not in this repository.

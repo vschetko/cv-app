@@ -1,0 +1,16 @@
+# Changelog
+
+What a visitor or the admin would notice, plus notable operations changes.
+Dependency updates, refactors, CI and docs-only changes are not listed.
+The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/);
+versions are `0.MINOR.PATCH` (see [`docs/workflow.md`](docs/workflow.md#releases)).
+
+## [Unreleased]
+
+### Added
+
+- Rails 8.1 application skeleton with an `/up` health check.
+
+### Security
+
+- Run on Ruby 3.4.13, which fixes a critical remote code execution vulnerability in earlier 3.4 releases.
