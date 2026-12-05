@@ -79,11 +79,11 @@ The Deploy workflow is started by hand (`workflow_dispatch`); only one runs at a
 
 It runs `kamal deploy`. Only if that succeeds does it tag the commit `vX.Y.Z`, move `production` forward to it (fast-forward only) and create a GitHub Release with that version's changelog section as notes. So `git log production..main` always shows what the next deploy would ship.
 
-Secrets come from a GitHub Environment named `production`, which only accepts runs from `main` or version tags. The workflow uses its own SSH key; no personal key is stored on GitHub.
+Secrets come from a GitHub Environment named `production`, which only accepts runs started from `main`, so an old copy of the workflow stored in a tag can never deploy. The workflow uses its own SSH key; no personal key is stored on GitHub.
 
 ## Rollback
 
-- **Normal:** run Deploy with `ref` set to an earlier version tag. It deploys that tag, moves `production` back to it and creates no new tag. The fix then goes forward through `main` as a patch release.
+- **Normal:** run Deploy from `main` with `ref` set to an earlier version tag. It rebuilds and deploys that tag, moves `production` back to it and creates no new tag. The fix then goes forward through `main` as a patch release.
 - **Emergency, when GitHub is unavailable:** `bin/kamal rollback` from a local machine. `production` then needs moving back by the next Deploy run.
 
 A failed Kamal health check already keeps the previous version running, and `production` does not move.
