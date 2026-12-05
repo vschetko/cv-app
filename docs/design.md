@@ -1,6 +1,6 @@
 # CV app: design
 
-This design came out of a structured design interview. Two decisions from it are recorded as ADRs in `docs/adr/`, and the domain terms are defined in `docs/GLOSSARY.md`. It is the input for the spec and the implementation tickets.
+This design came out of a structured design interview. Lasting decisions, from the interview and since, are recorded as ADRs in `docs/adr/`, and the domain terms are defined in `docs/GLOSSARY.md`. It is the input for the spec and the implementation tickets.
 
 ## Purpose
 
@@ -14,7 +14,7 @@ A personal website that works as a business card. It shows a live CV, has a Vari
 
 - Rails 8, Hotwire (Turbo and Stimulus), importmap, Propshaft
 - Plain modern CSS (nesting, custom properties, container queries); no Tailwind, no Node build
-- SQLite in production, with Solid Queue and Solid Cache
+- SQLite in production, with Solid Queue and Solid Cache (see ADR 0004)
 - Tests: RSpec (rspec-rails), factory_bot_rails and Capybara system specs. System specs use rack_test by default and headless Chrome only for JavaScript features such as the countdown and drag-to-reorder. Minitest is removed. VCR or WebMock is added when the GitHub job spec needs it; shoulda-matchers is added only when a spec needs it.
 
 ## Hosting and operations
@@ -33,8 +33,8 @@ A personal website that works as a business card. It shows a live CV, has a Vari
 - Active Storage stores images (photo, project screenshots) directly in R2; libvips makes the image variants
 - The admin area can export everything as one YAML file, as a backup a person can read
 - A free external uptime check on `/up` sends an email on failure
-- GitHub Actions runs the `ci.yml` that Rails 8 generates (Brakeman, RuboCop, `bundle exec rspec`)
-- Deploys are manual (`kamal deploy`) at first; automatic deploys when `main` is green come later
+- GitHub Actions CI: `test` (RSpec), `lint` (RuboCop) and `brakeman` are required; `bundler_audit` and `scan_js` are optional (see `docs/workflow.md`)
+- The first deploy is a manual `bin/kamal deploy`. After that, every deploy is a release: a hand-started Deploy workflow deploys `main`, tags the version and moves the `production` branch (see ADR 0003 and `docs/workflow.md`)
 - Secrets live in Rails credentials and are pulled into `.kamal/secrets` from the environment or a password manager, never stored in git
 
 ## Content model
@@ -90,6 +90,8 @@ All content is edited in the admin area and stored in the database, so updates g
 
 - Built with the Rails 8 `bin/rails generate authentication` generator, under `/admin`
 - A single user, created from the console or seeds; there is no sign-up route, and login has a `rate_limit`
+- Sessions are stored in the database and identified by a signed HttpOnly cookie, so they can be revoked; no JWT, which suits API clients rather than a server-rendered admin on its own domain
+- No password-reset emails: the app sends no mail, and the single user's password is reset from the console
 - Hand-built with Turbo Frames, Turbo Streams and Stimulus; no admin gem
 - Drag-to-reorder for ordered lists
 - EN and PL fields side by side in forms
@@ -109,11 +111,15 @@ All content is edited in the admin area and stored in the database, so updates g
 
 ## Build order
 
-1. Run `rails new`, switch to RSpec, and do the first Kamal deploy with the domain and TLS
-2. Content models and the translation concern
-3. Admin authentication and the admin screens, with drag-to-reorder
-4. Public CV pages, locales, SEO tags and print CSS
-5. Variants: model, token URL, merge logic, preview and visit stats
-6. Current Focus line with the countdown
-7. GitHub widget (recurring job and cache)
-8. Litestream, R2 storage and uptime monitoring
+`rails new`, the switch to RSpec and CI are done. The rest, agreed on 2026-12-05:
+
+1. **Walking skeleton:** the first Kamal deploy, serving a "coming soon" page at `/`, with the domain, the Cloudflare Origin Certificate (Full strict) and the `DOCKER-USER` rule that lets only Cloudflare reach ports 80 and 443
+2. **Deploy workflow** (issue #10), so every later step ships as a release
+3. **Admin authentication** with the Rails 8 generator
+4. **Litestream** to R2, before any real content is entered in production
+5. **Base CV, one section at a time:** each slice adds a model, its admin screen and its public section. Profile comes first, together with the translation concern and the `/`, `/en` and `/pl` routes; then Experience, Education, Skill, Project and Link. The public CV is visible only to the logged-in admin until enough content exists; then `/` switches from "coming soon" to the Base CV
+6. SEO tags and print CSS
+7. Variants: model, token URL, how they change the Base CV, preview and visit stats
+8. Current Focus line with the countdown
+9. GitHub widget (recurring job and cache)
+10. Active Storage on R2 and uptime monitoring
