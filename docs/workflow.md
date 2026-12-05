@@ -73,7 +73,7 @@ Versions are `0.MINOR.PATCH`: raise MINOR when the release adds or changes somet
 
 The Deploy workflow ([`.github/workflows/deploy.yml`](../.github/workflows/deploy.yml)) is started by hand (`workflow_dispatch`). Runs queue: only one runs at a time, and a run in progress is never cancelled. GitHub keeps only one waiting run, so a third click replaces the waiting one. With no input it deploys the latest commit on `main`, and only if:
 
-1. the required checks passed on that commit (it waits up to 10 minutes for them to finish). A run CI cancelled because a newer commit was pushed counts as failed, so deploy the newer commit;
+1. the required checks passed on that commit (it waits up to 10 minutes for them to finish). If CI on that commit was cancelled because a newer commit landed on `main`, the run is refused; start a new one, which deploys the newer commit;
 2. the top version in `CHANGELOG.md` has no tag yet (a failed earlier attempt at the same version is allowed);
 3. `Unreleased` is empty, so nothing merged after the release pull request ships under the wrong version.
 
@@ -97,7 +97,7 @@ ufw allows at most 6 new SSH connections in 30 seconds from one address. If a de
 ## Rollback
 
 - **Normal:** run Deploy from `main` with `ref` set to an earlier version tag. It rebuilds and deploys that tag, moves `production` back to it (the only force push, with `--force-with-lease`) and creates no new tag. The next run with no input is refused while the top changelog version is tagged, so the fix goes forward through `main` as a new patch release.
-- **Emergency, when GitHub is unavailable:** `bin/kamal rollback <version>` from the owner's machine, using one of the last 5 versions Kamal keeps on the server (its default). `production` then needs moving back by the next Deploy run.
+- **Emergency, when GitHub is unavailable:** `bin/kamal rollback <commit>` from the owner's machine. Kamal names versions by full commit SHA, not by tag (`git rev-parse vX.Y.Z^{commit}`), and keeps the last 5 on the server by default. `production` then still points at the newer version: run Deploy with `ref` set to the version rolled back to (it redeploys that version and moves `production` back), or ship the fix as a new release, which moves `production` forward.
 
 A rollback runs the tag's own `config/deploy.yml` and `.kamal/secrets`. Once new secrets or accessories are added, the Environment must still provide everything older versions expect.
 
