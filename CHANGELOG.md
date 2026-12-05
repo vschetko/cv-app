@@ -10,6 +10,7 @@ versions are `0.MINOR.PATCH` (see [`docs/workflow.md`](docs/workflow.md#releases
 ### Added
 
 - Rails 8.1 application skeleton with an `/up` health check.
+- A "coming soon" page at the site root, hidden from search engines, served only over HTTPS on `shchetkov.dev`.
 
 ### Security
 
