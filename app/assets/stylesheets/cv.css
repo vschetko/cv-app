@@ -171,13 +171,66 @@ a {
 }
 
 .cv-contact {
-  display: grid;
-  gap: 0.3rem;
-  margin: 1.25rem 0 0;
+  display: flex;
+  gap: 1rem;
+  margin: 1.5rem 0 0;
   padding: 0;
-  color: var(--cv-muted);
-  font-size: 0.9rem;
   list-style: none;
+}
+
+/* Contact links show as icons: grayed out, in full colour and a little larger
+   under the pointer or keyboard focus. The text stays for screen readers and
+   replaces the icons in print. */
+.cv-contact-link {
+  display: inline-flex;
+  color: var(--cv-muted);
+  opacity: 0.75;
+  transition: transform 0.15s ease, color 0.15s, opacity 0.15s;
+  -webkit-tap-highlight-color: transparent;
+
+  &:hover,
+  &:focus-visible,
+  &:active {
+    opacity: 1;
+    transform: scale(1.15);
+  }
+}
+
+.cv-icon {
+  display: block;
+  width: 1.75rem;
+  height: 1.75rem;
+}
+
+.cv-icon-inner {
+  fill: transparent;
+  transition: fill 0.15s;
+}
+
+.cv-contact-link:hover,
+.cv-contact-link:focus-visible,
+.cv-contact-link:active {
+  .cv-icon-envelope {
+    color: var(--cv-accent);
+  }
+
+  /* LinkedIn's own colours: the blue square with a white "in". */
+  .cv-icon-linkedin {
+    color: #0a66c2;
+
+    .cv-icon-inner {
+      fill: #fff;
+    }
+  }
+}
+
+.cv-contact-text {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 .cv-nav {
@@ -406,7 +459,8 @@ a {
   }
 
   /* Keep the colour change, drop the growing. */
-  .cv-chips li {
+  .cv-chips li,
+  .cv-contact-link {
     transform: none !important;
   }
 }
@@ -520,11 +574,25 @@ a {
   }
 
   .cv-contact {
-    display: flex;
     gap: 0 1.25rem;
     margin-top: 4pt;
-    font-size: inherit;
+  }
+
+  .cv-contact-link {
     color: #000;
+    opacity: 1;
+  }
+
+  .cv-icon {
+    display: none;
+  }
+
+  .cv-contact-text {
+    position: static;
+    width: auto;
+    height: auto;
+    overflow: visible;
+    clip-path: none;
   }
 
   a {

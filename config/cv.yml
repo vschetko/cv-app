@@ -19,6 +19,7 @@ profile:
   links:
     - label: LinkedIn
       url: https://www.linkedin.com/in/valeriy-shchetko/
+      icon: linkedin
       display: linkedin.com/in/valeriy-shchetko
 
 meta_description_en: >-

@@ -67,6 +67,7 @@ Left out on purpose:
 - A **Download PDF** button in the header next to the links, a plain `<a href="…pdf" download>`.
 - Plain CSS; a dark theme with one accent colour; the Geist and Geist Mono fonts, self-hosted so no visitor data goes to a font service **(our choice)**.
 - Skills show as chips on screen, which grow slightly under the pointer or a pressed finger (not for visitors who ask for reduced motion), and print as plain comma-separated text.
+- Contact links show as icons on screen (an envelope and LinkedIn's logo, grayed out until hovered), named in text for screen readers. In print the text replaces the icons, as the PDF rules below require.
 
 ### Markup
 - `<header>` (Profile), `<main>`, a `<section>` per CV section with an `<h2>`, an `<article>` per role. Bullets in `<ul>`, dates in `<time datetime="2021-03">`. Exactly one `<h1>`: your name [11].

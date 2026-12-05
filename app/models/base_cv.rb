@@ -11,7 +11,7 @@ class BaseCv
   CONTENT_PATH = Rails.root.join("config/cv.yml")
 
   Profile = Data.define(:name, :headline, :location, :work_setup, :availability, :email, :links)
-  Link = Data.define(:label, :url, :display)
+  Link = Data.define(:label, :url, :display, :icon)
   SkillGroup = Data.define(:name, :items)
   Experience = Data.define(:company, :location, :roles, :bullets)
   Education = Data.define(:degree, :school, :start_year, :end_year)
@@ -39,7 +39,7 @@ class BaseCv
       work_setup: translated(data, "work_setup"),
       availability: translated(data, "availability"),
       email: data.fetch("email"),
-      links: data.fetch("links", []).map { |link| Link.new(**link.slice("label", "url", "display").symbolize_keys) }
+      links: data.fetch("links", []).map { |link| build_link(link) }
     )
   end
 
@@ -91,6 +91,10 @@ class BaseCv
     return value if value.present? || !fallback
 
     data["#{field}_en"]
+  end
+
+  def build_link(link)
+    Link.new(label: link.fetch("label"), url: link.fetch("url"), display: link.fetch("display"), icon: link["icon"])
   end
 
   def build_role(role)

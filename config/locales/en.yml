@@ -5,6 +5,7 @@ en:
   cv:
     title: "%{name} – %{headline}"
     photo_alt: "Photo of %{name}"
+    email_title: Email
     present: Present
     other_language:
       locale: pl

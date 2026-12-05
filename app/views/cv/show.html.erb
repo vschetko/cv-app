@@ -12,13 +12,24 @@
     <p class="cv-availability"><%= profile.availability %></p>
 
     <% user, domain = profile.email.split("@", 2) %>
+    <%# Icons on screen; in print (the CV PDF) the address and URL show as text,
+        because ATS parsers read text, not icons. The text also names the links
+        for screen readers. %>
     <ul class="cv-contact" aria-label="<%= t("cv.sections.contact") %>">
       <li>
         <%# The address is put together in the browser, so scrapers reading the HTML don't find it. %>
-        <a data-controller="email" data-email-user-value="<%= user %>" data-email-domain-value="<%= domain %>"><%= user %> (at) <%= domain %></a>
+        <a class="cv-contact-link" title="<%= t("cv.email_title") %>" data-controller="email" data-email-user-value="<%= user %>" data-email-domain-value="<%= domain %>">
+          <%= render "cv/icons/envelope" %>
+          <span class="cv-contact-text" data-email-target="address"><%= user %> (at) <%= domain %></span>
+        </a>
       </li>
       <% profile.links.each do |link| %>
-        <li><%= link.label %>: <%= link_to link.display, link.url, rel: "me" %></li>
+        <li>
+          <%= link_to link.url, class: "cv-contact-link", rel: "me", title: link.label do %>
+            <%= render "cv/icons/#{link.icon}" if link.icon.in?(%w[linkedin]) %>
+            <span class="cv-contact-text"><%= link.label %>: <%= link.display %></span>
+          <% end %>
+        </li>
       <% end %>
     </ul>
 

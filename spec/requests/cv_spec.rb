@@ -56,6 +56,15 @@ RSpec.describe "Base CV page", type: :request do
     expect(page).to have_css('a[data-controller="email"][data-email-user-value="val"][data-email-domain-value="shchetkov.dev"]')
   end
 
+  it "links the contact icons, with text for screen readers and print" do
+    get "/"
+
+    expect(page).to have_css('a[data-controller="email"] svg.cv-icon-envelope[aria-hidden="true"]')
+    expect(page).to have_css("a[title='Email'] .cv-contact-text")
+    expect(page).to have_link("LinkedIn: linkedin.com/in/valeriy-shchetko", href: "https://www.linkedin.com/in/valeriy-shchetko/")
+    expect(page).to have_css('a[href="https://www.linkedin.com/in/valeriy-shchetko/"] svg.cv-icon-linkedin')
+  end
+
   it "has the recruitment consent line on the Polish page only, for print" do
     get "/pl"
     expect(page).to have_css(".cv-consent.print-only", text: "RODO", visible: :all)
