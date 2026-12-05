@@ -99,7 +99,7 @@ builder:
   #   - RAILS_MASTER_KEY
 
 # SSH as root for now (Kamal's default, made explicit); a non-root deploy user
-# is a follow-up in issue #10.
+# is a follow-up listed in issue #10, not part of it.
 ssh:
   user: root
 
