@@ -13,6 +13,7 @@ versions are `0.MINOR.PATCH` (see [`docs/workflow.md`](docs/workflow.md#releases
 - A "coming soon" page at the site root, marked `noindex` so search engines leave it out.
 - In production the app answers only for `shchetkov.dev` and tells browsers to use HTTPS only (HSTS).
 - The site is served through a Cloudflare Tunnel: the server has no open web ports and its IP address is not in DNS.
+- Deploys run from the GitHub Actions Deploy workflow, which tags each release, moves the `production` branch and publishes a GitHub Release.
 
 ### Security
 

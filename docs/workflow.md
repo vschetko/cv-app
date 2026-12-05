@@ -71,23 +71,40 @@ Versions are `0.MINOR.PATCH`: raise MINOR when the release adds or changes somet
 
 ## Deploy
 
-The Deploy workflow is started by hand (`workflow_dispatch`); only one runs at a time. With no input it deploys the latest commit on `main`, and only if:
+The Deploy workflow ([`.github/workflows/deploy.yml`](../.github/workflows/deploy.yml)) is started by hand (`workflow_dispatch`). Runs queue: only one runs at a time, and a run in progress is never cancelled. GitHub keeps only one waiting run, so a third click replaces the waiting one. With no input it deploys the latest commit on `main`, and only if:
 
-1. the required checks passed on that commit;
+1. the required checks passed on that commit (it waits up to 10 minutes for them to finish);
 2. the top version in `CHANGELOG.md` has no tag yet (a failed earlier attempt at the same version is allowed);
 3. `Unreleased` is empty, so nothing merged after the release pull request ships under the wrong version.
 
-It runs `kamal deploy`. Only if that succeeds does it tag the commit `vX.Y.Z`, move `production` forward to it (fast-forward only) and create a GitHub Release with that version's changelog section as notes. So `git log production..main` always shows what the next deploy would ship.
+It runs `kamal deploy`. Only if that succeeds does it tag the commit `vX.Y.Z` and move `production` forward to it (fast-forward only) in one atomic push, then create a GitHub Release with that version's changelog section as notes. The first successful run creates `production`. So `git log production..main` always shows what the next deploy would ship. If only the Release step fails, create the Release by hand from the tag.
 
-Secrets come from a GitHub Environment named `production`, which only accepts runs started from `main`, so an old copy of the workflow stored in a tag can never deploy. The workflow uses its own SSH key; no personal key is stored on GitHub.
+Secrets come from a GitHub Environment named `production`, which only accepts runs started from `main`, so an old copy of the workflow stored in a tag can never deploy. It has no approval gate.
+
+| Name | Kind | What it is |
+|---|---|---|
+| `DEPLOY_HOST` | secret | The server's address |
+| `RAILS_MASTER_KEY` | secret | `config/master.key` |
+| `TUNNEL_TOKEN` | secret | The Cloudflare Tunnel token ([ADR 0005](adr/0005-web-traffic-only-through-a-cloudflare-tunnel.md)) |
+| `SSH_PRIVATE_KEY` | secret | The workflow's own server key; its public half is in `root`'s `authorized_keys` on the server |
+| `DEPLOY_KEY` | secret | The private half of the repository's only write deploy key, which pushes tags and `production` |
+| `SSH_KNOWN_HOSTS` | variable | The server's host key line; a host key that doesn't match it fails the deploy |
+
+No personal key is stored on GitHub. The workflow uses no third-party actions, and pins `actions/checkout` and `ruby/setup-ruby` to full commit SHAs.
+
+ufw allows at most 6 new SSH connections in 30 seconds from one address. If a deploy fails with "connection refused" on port 22, raise the limit or find out why Kamal opens so many connections.
 
 ## Rollback
 
-- **Normal:** run Deploy from `main` with `ref` set to an earlier version tag. It rebuilds and deploys that tag, moves `production` back to it and creates no new tag. The fix then goes forward through `main` as a patch release.
-- **Emergency, when GitHub is unavailable:** `bin/kamal rollback` from a local machine. `production` then needs moving back by the next Deploy run.
+- **Normal:** run Deploy from `main` with `ref` set to an earlier version tag. It rebuilds and deploys that tag, moves `production` back to it (the only force push, with `--force-with-lease`) and creates no new tag. The next run with no input is refused while the top changelog version is tagged, so the fix goes forward through `main` as a new patch release.
+- **Emergency, when GitHub is unavailable:** `bin/kamal rollback <version>` from the owner's machine, using one of the last 3 images kept on the server. `production` then needs moving back by the next Deploy run.
+
+A rollback runs the tag's own `config/deploy.yml` and `.kamal/secrets`. Once new secrets or accessories are added, the Environment must still provide everything older versions expect.
 
 A failed Kamal health check already keeps the previous version running, and `production` does not move.
 
 ## The `production` branch
 
 A ruleset blocks pull requests, pushes, force-pushes and deletion on `production` for everyone. On a personal repository a ruleset cannot exempt GitHub Actions, so it exempts **deploy keys** instead. The repository must therefore only ever have **one** write deploy key: the Deploy workflow's.
+
+A second ruleset protects version tags (`refs/tags/v*`) the same way: only the deploy key can create, update or delete them.

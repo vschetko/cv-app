@@ -1,0 +1,178 @@
+name: Deploy
+
+# Started by hand from main (docs/workflow.md, "Deploy" and "Rollback"; ADR 0003).
+#   No input: release the latest commit on main once CI passed and the top
+#   changelog version is untagged; on success tag it vX.Y.Z, fast-forward
+#   production to it and create the GitHub Release.
+#   ref=vX.Y.Z: roll back by rebuilding and deploying that tag, then move
+#   production back to it. No new tag.
+#
+# Supply chain: no third-party actions; first-party actions are pinned to full
+# commit SHAs. Secrets and the variable come from the "production" Environment,
+# which accepts runs from main only.
+#
+# Known limitations:
+# - A rollback runs the tag's own config/deploy.yml and .kamal/secrets, so the
+#   Environment must keep providing every secret that older versions expect.
+# - After a rollback the next release run is refused while the top changelog
+#   version is tagged: the fix ships as a new patch version.
+# - GitHub keeps only one waiting run per concurrency group; a third click
+#   replaces the waiting one.
+# - ufw limits SSH to 6 new connections per 30 seconds per IP. If a deploy fails
+#   with "connection refused" on port 22, raise the limit or find out why Kamal
+#   opens so many connections.
+
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: "Roll back to this version tag (vX.Y.Z). Leave empty to release main."
+        required: false
+        default: ""
+
+# Runs queue; a deploy in progress is never cancelled.
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+permissions:
+  contents: write # create the GitHub Release (tags and production are pushed with the deploy key)
+  checks: read # wait for CI on the commit
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    environment: production
+    env:
+      ROLLBACK_REF: ${{ inputs.ref }}
+      GH_TOKEN: ${{ github.token }}
+
+    steps:
+      - name: Refuse runs not started from main
+        if: github.ref != 'refs/heads/main'
+        run: |
+          echo "::error::Start the Deploy workflow from main (got $GITHUB_REF)."
+          exit 1
+
+      - name: Check out main with full history and tags
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Set up Ruby for the release checks
+        uses: ruby/setup-ruby@7eaac3fe3108dfb746bef3a3c1a21344d57923c7 # v1.348.0
+
+      - name: Wait for CI (test, lint, brakeman)
+        if: inputs.ref == ''
+        run: |
+          deadline=$((SECONDS + 600))
+          while true; do
+            gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA/check-runs?per_page=100" > "$RUNNER_TEMP/check-runs.json"
+            status=0
+            bin/ci-status --required test,lint,brakeman < "$RUNNER_TEMP/check-runs.json" || status=$?
+            case $status in
+              0) exit 0 ;;
+              2) ;;
+              *) exit 1 ;;
+            esac
+            if (( SECONDS >= deadline )); then
+              echo "::error::CI did not finish within 10 minutes on $GITHUB_SHA."
+              exit 1
+            fi
+            sleep 20
+          done
+
+      - name: Check the changelog and tags
+        id: release
+        run: |
+          if [[ -z "$ROLLBACK_REF" ]]; then
+            bin/release-check --changelog CHANGELOG.md --tags "$(git tag -l 'v*')" \
+              --notes-out "$RUNNER_TEMP/release-notes.md" >> "$GITHUB_OUTPUT"
+            echo "sha=$GITHUB_SHA" >> "$GITHUB_OUTPUT"
+          else
+            bin/release-check --rollback "$ROLLBACK_REF" --tags "$(git tag -l 'v*')" >> "$GITHUB_OUTPUT"
+            echo "sha=$(git rev-parse "refs/tags/$ROLLBACK_REF^{commit}")" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Check out the rollback tag
+        if: inputs.ref != ''
+        env:
+          TAG: ${{ steps.release.outputs.tag }}
+        run: git checkout --detach "refs/tags/$TAG"
+
+      # Uses the deployed commit's .ruby-version and Gemfile.lock, so a
+      # rollback runs the Kamal version it was released with.
+      - name: Set up Ruby and gems for the deployed commit
+        uses: ruby/setup-ruby@7eaac3fe3108dfb746bef3a3c1a21344d57923c7 # v1.348.0
+        with:
+          bundler-cache: true
+
+      # StrictHostKeyChecking makes Kamal (net-ssh) refuse a server whose host key
+      # is missing from or doesn't match SSH_KNOWN_HOSTS; its default would
+      # accept an unknown host.
+      - name: Load the server SSH key and pin the host key
+        env:
+          SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+          SSH_KNOWN_HOSTS: ${{ vars.SSH_KNOWN_HOSTS }}
+        run: |
+          if [[ -z "$SSH_KNOWN_HOSTS" ]]; then
+            echo "::error::The production Environment has no SSH_KNOWN_HOSTS variable."
+            exit 1
+          fi
+          install -d -m 700 ~/.ssh
+          printf '%s\n' "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          printf 'Host *\n  StrictHostKeyChecking yes\n  UserKnownHostsFile ~/.ssh/known_hosts\n' > ~/.ssh/config
+          chmod 600 ~/.ssh/known_hosts ~/.ssh/config
+          sock="$RUNNER_TEMP/ssh-agent.sock"
+          ssh-agent -a "$sock" > /dev/null
+          echo "SSH_AUTH_SOCK=$sock" >> "$GITHUB_ENV"
+          SSH_AUTH_SOCK="$sock" ssh-add - <<< "$SSH_PRIVATE_KEY"
+
+      - name: Deploy with Kamal
+        env:
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+          RAILS_MASTER_KEY: ${{ secrets.RAILS_MASTER_KEY }}
+          TUNNEL_TOKEN: ${{ secrets.TUNNEL_TOKEN }}
+        run: bin/kamal deploy
+
+      # The repository's only write deploy key: the rulesets on production and
+      # v* tags exempt deploy keys, so nothing else can move them. GitHub's host
+      # keys come from its API over HTTPS.
+      - name: Load the deploy key
+        env:
+          DEPLOY_KEY: ${{ secrets.DEPLOY_KEY }}
+        run: |
+          key="$RUNNER_TEMP/deploy-key"
+          install -m 600 /dev/null "$key"
+          printf '%s\n' "$DEPLOY_KEY" > "$key"
+          gh api meta --jq '.ssh_keys[] | "github.com " + .' > "$RUNNER_TEMP/github-known-hosts"
+          git remote add deploy "git@github.com:$GITHUB_REPOSITORY.git"
+          echo "GIT_SSH_COMMAND=ssh -i $key -o IdentitiesOnly=yes -o IdentityAgent=none -o StrictHostKeyChecking=yes -o UserKnownHostsFile=$RUNNER_TEMP/github-known-hosts" >> "$GITHUB_ENV"
+
+      # One atomic push: the tag and production move together or not at all.
+      # Without --force, production only moves forward; the first run creates it.
+      - name: Tag the release and move production forward
+        if: inputs.ref == ''
+        env:
+          TAG: ${{ steps.release.outputs.tag }}
+          SHA: ${{ steps.release.outputs.sha }}
+        run: |
+          git tag "$TAG" "$SHA"
+          git push --atomic deploy "refs/tags/$TAG" "$SHA:refs/heads/production"
+
+      - name: Create the GitHub Release
+        if: inputs.ref == ''
+        env:
+          TAG: ${{ steps.release.outputs.tag }}
+        run: gh release create "$TAG" --verify-tag --title "$TAG" --notes-file "$RUNNER_TEMP/release-notes.md"
+
+      # The only force push: only if production is still where this run saw it.
+      - name: Move production back to the rollback tag
+        if: inputs.ref != ''
+        env:
+          SHA: ${{ steps.release.outputs.sha }}
+        run: |
+          expected=$(git rev-parse -q --verify refs/remotes/origin/production || true)
+          git push --force-with-lease="refs/heads/production:$expected" deploy "$SHA:refs/heads/production"

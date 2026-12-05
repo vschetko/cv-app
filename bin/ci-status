@@ -1,0 +1,21 @@
+#!/usr/bin/env ruby
+# Reads a commit's check runs (GitHub API JSON) on stdin and says whether the
+# required checks passed (lib/ci_status.rb). Exit status: 0 passed, 1 failed,
+# 2 still pending (a check is missing or has not finished).
+#
+#   gh api "repos/$REPO/commits/$SHA/check-runs?per_page=100" |
+#     bin/ci-status --required test,lint,brakeman
+require "json"
+require "optparse"
+require_relative "../lib/ci_status"
+
+required = []
+OptionParser.new do |o|
+  o.on("--required LIST") { |v| required = v.split(",").map(&:strip).reject(&:empty?) }
+end.parse!
+
+abort "--required LIST is required." if required.empty?
+
+result = CiStatus.new(check_runs: JSON.parse($stdin.read).fetch("check_runs"), required:).call
+puts result.message
+exit({ passed: 0, failed: 1, pending: 2 }.fetch(result.state))
