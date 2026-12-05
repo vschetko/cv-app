@@ -5,8 +5,8 @@ service: cv_app
 image: cv_app
 
 # Deploy to these servers.
-# The host comes from the environment so the origin IP (hidden behind the
-# Cloudflare proxy) never lands in git. bin/kamal loads it from .env
+# The host comes from the environment so the origin IP (not in DNS: traffic
+# arrives through the Cloudflare Tunnel, ADR 0005) never lands in git. bin/kamal loads it from .env
 # (copy .env.example to .env and fill it in).
 servers:
   web:
@@ -16,16 +16,21 @@ servers:
   #     - <%= ENV.fetch("DEPLOY_HOST") %>
   #   cmd: bin/jobs
 
-# Enable SSL auto certification via Let's Encrypt and allow for multiple apps on a single web server.
-# If used with Cloudflare, set encryption mode in SSL/TLS setting to "Full" to enable CF-to-app encryption.
-#
-# Using an SSL proxy like this requires turning on config.assume_ssl and config.force_ssl in production.rb!
-#
-# Don't use this when deploying to multiple web servers (then you have to terminate SSL at your load balancer).
-#
-# proxy:
-#   ssl: true
-#   host: app.example.com
+# Web traffic reaches the server only through a Cloudflare Tunnel (ADR 0005):
+# the cloudflared accessory below connects out to Cloudflare and forwards
+# requests to kamal-proxy over Docker's private "kamal" network. kamal-proxy
+# therefore publishes no ports on the host (run.publish: false) and does no TLS:
+# Cloudflare serves HTTPS, and the tunnel encrypts the hop to the server. Rails
+# still uses assume_ssl and force_ssl (config/environments/production.rb).
+# The tunnel's route (shchetkov.dev -> http://kamal-proxy:80) is set in
+# Cloudflare's dashboard; see docs/design.md.
+proxy:
+  host: shchetkov.dev
+  ssl: false
+  healthcheck:
+    path: /up
+  run:
+    publish: false
 
 # Where you keep your container images.
 registry:
@@ -93,11 +98,26 @@ builder:
   #   - GITHUB_TOKEN
   #   - RAILS_MASTER_KEY
 
-# Use a different ssh user than root
-# ssh:
-#   user: app
+# SSH as root for now (Kamal's default, made explicit); a non-root deploy user
+# is a follow-up in issue #10.
+ssh:
+  user: root
 
 # Use accessory services (secrets come from .kamal/secrets).
+accessories:
+  # Cloudflare Tunnel connector (ADR 0005). Pinned to an exact version and
+  # updated by hand, because Dependabot doesn't read this file. `kamal deploy`
+  # never restarts accessories, so after changing the version run
+  # `bin/kamal accessory reboot cloudflared` (the site is briefly down).
+  cloudflared:
+    image: cloudflare/cloudflared:2026.12.0
+    role: web
+    cmd: tunnel --no-autoupdate run
+    env:
+      secret:
+        - TUNNEL_TOKEN
+
+# More accessory examples:
 # accessories:
 #   db:
 #     image: mysql:8.0

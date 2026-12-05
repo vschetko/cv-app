@@ -24,7 +24,7 @@ A personal website that works as a business card. It shows a live CV, has a Vari
   - Kamal and Litestream make the server disposable, so moving to another host is cheap: change the host in `deploy.yml`, run `litestream restore` and `kamal setup`, then update DNS
 - Domain: **shchetkov.dev**, with DNS on Cloudflare's free plan
 - Web traffic reaches the server only through a **Cloudflare Tunnel** (see ADR 0005)
-  - A `cloudflared` Kamal accessory, pinned to an exact version, connects out to Cloudflare; kamal-proxy publishes no ports (`publish: false`) and does no TLS (`ssl: false`)
+  - A `cloudflared` Kamal accessory, pinned to an exact version, connects out to Cloudflare (`kamal deploy` doesn't restart accessories: after bumping the version, run `bin/kamal accessory reboot cloudflared`); kamal-proxy publishes no ports (`publish: false`) and does no TLS (`ssl: false`)
   - The tunnel's routing rule lives in Cloudflare's dashboard (Zero Trust → Networks → Tunnels): public hostname `shchetkov.dev` → `http://kamal-proxy:80`. `shchetkov.dev` is a CNAME to the tunnel, so the server's IP is not in DNS
   - The only open port on the server is SSH (ufw: `22/tcp` LIMIT, everything else denied)
 - TLS: Cloudflare serves HTTPS to visitors, with "Always Use HTTPS" on; the tunnel encrypts the hop to the server, so no origin certificate is needed
@@ -37,7 +37,7 @@ A personal website that works as a business card. It shows a live CV, has a Vari
 - A free external uptime check on `/up` sends an email on failure
 - GitHub Actions CI: `test` (RSpec), `lint` (RuboCop) and `brakeman` are required; `bundler_audit` and `scan_js` are optional (see `docs/workflow.md`)
 - The first deploy is a manual `bin/kamal setup` from the owner's machine. After that, every deploy is a release: a hand-started Deploy workflow deploys `main`, tags the version and moves the `production` branch (see ADR 0003 and `docs/workflow.md`)
-- Secrets live in Rails credentials and are pulled into `.kamal/secrets` from the environment or a password manager, never stored in git
+- Secrets live in Rails credentials and are pulled into `.kamal/secrets` from the environment (GitHub Actions) or, on the owner's machine, from files in `~/.secrets/cv-app/` and the git-ignored `config/master.key`, with originals in 1Password; never stored in git
 
 ## Content model
 
