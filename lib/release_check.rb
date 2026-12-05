@@ -1,5 +1,6 @@
-# Decides whether the Deploy workflow may release, from CHANGELOG.md and the
-# existing tags. See docs/workflow.md ("Deploy") and ADR 0003.
+# Applies the changelog and tag rules of the Deploy workflow (docs/workflow.md,
+# "Deploy"; ADR 0003): which version to release, or why not. The workflow
+# itself checks that CI passed on the commit.
 class ReleaseCheck
   Result = Data.define(:version, :notes) do
     def tag = "v#{version}"
@@ -7,10 +8,14 @@ class ReleaseCheck
 
   class Refusal < StandardError; end
 
-  VERSION_TAG = /\Av(\d+\.\d+\.\d+)\z/
-  VERSION_HEADING = /\A## \[(\d+\.\d+\.\d+)\] - \d{4}-\d{2}-\d{2}\s*\z/
+  UNRELEASED = "## [Unreleased]"
+  VERSION = /\d+\.\d+\.\d+/
+  VERSION_TAG = /\Av(#{VERSION})\z/
+  VERSION_HEADING = /\A## \[(#{VERSION})\] - \d{4}-\d{2}-\d{2}\s*\z/
+  # Keep a Changelog link definitions, such as "[0.1.0]: https://...".
+  LINK_DEFINITION = /^\[[^\]]+\]: \S+\s*$/
 
-  # changelog is not read for a rollback.
+  # changelog is the text of CHANGELOG.md; it is not used for a rollback.
   def initialize(changelog:, tags:, rollback: nil)
     @changelog = changelog
     @tags = tags
@@ -18,14 +23,15 @@ class ReleaseCheck
   end
 
   def call
-    return rollback if @rollback
+    return rollback_result if @rollback
 
+    raise Refusal, "no #{UNRELEASED} section in the changelog." unless sections.key?(UNRELEASED)
     if unreleased_entries?
-      raise Refusal, "## [Unreleased] has entries: open a release pull request first (docs/workflow.md, Releases)."
+      raise Refusal, "#{UNRELEASED} has entries: open a release pull request first (docs/workflow.md, Releases)."
     end
 
-    heading = sections.keys.find { |h| h != "## [Unreleased]" }
-    raise Refusal, "no version heading below ## [Unreleased] in the changelog." unless heading
+    heading = sections.keys.find { |h| h != UNRELEASED }
+    raise Refusal, "no version heading below #{UNRELEASED} in the changelog." unless heading
     unless heading.match?(VERSION_HEADING)
       raise Refusal, "the top version heading must look like \"## [0.1.0] - 2026-12-06\", got: #{heading}"
     end
@@ -40,7 +46,7 @@ class ReleaseCheck
 
   private
 
-  def rollback
+  def rollback_result
     raise Refusal, "#{@rollback} is not a version tag like v0.1.0." unless @rollback.match?(VERSION_TAG)
     raise Refusal, "#{@rollback} does not exist, so there is nothing to roll back to." unless @tags.include?(@rollback)
 
@@ -49,16 +55,16 @@ class ReleaseCheck
 
   # Empty subheadings such as a leftover "### Added" are not entries.
   def unreleased_entries?
-    sections.fetch("## [Unreleased]", "").lines.any? { |line| !line.strip.empty? && !line.start_with?("### ") }
+    sections.fetch(UNRELEASED).lines.any? { |line| !line.strip.empty? && !line.start_with?("### ") }
   end
 
   # "## ..." heading line => the text below it, up to the next "## " heading.
   def sections
-    @sections ||= @changelog.call.split(/^(?=## )/).filter_map do |chunk|
+    @sections ||= @changelog.split(/^(?=## )/).filter_map do |chunk|
       next unless chunk.start_with?("## ")
 
       heading, body = chunk.split("\n", 2)
-      [ heading.strip, body.to_s.strip ]
+      [ heading.strip, body.to_s.gsub(LINK_DEFINITION, "").strip ]
     end.to_h
   end
 end
