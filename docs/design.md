@@ -37,7 +37,7 @@ A personal website that works as a business card. It shows a live CV, has a Vari
 - A free external uptime check on `/up` sends an email on failure
 - GitHub Actions CI: `test` (RSpec), `lint` (RuboCop) and `brakeman` are required; `bundler_audit` and `scan_js` are optional (see `docs/workflow.md`)
 - The first deploy is a manual `bin/kamal setup` from the owner's machine. After that, every deploy is a release: a hand-started Deploy workflow deploys `main`, tags the version and moves the `production` branch (see ADR 0003 and `docs/workflow.md`)
-- Secrets live in Rails credentials and are pulled into `.kamal/secrets` from the environment or a password manager, never stored in git
+- Secrets live in Rails credentials and are pulled into `.kamal/secrets` from the environment (GitHub Actions) or, on the owner's machine, from files in `~/.secrets/cv-app/` and the git-ignored `config/master.key`, with originals in 1Password; never stored in git
 
 ## Content model
 
