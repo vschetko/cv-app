@@ -105,12 +105,11 @@ skills:
   - group_en: Practices
     group_pl: Praktyki
     items_en: >-
-      TDD, code review, performance optimization, feature flags, Agile (Scrum),
-      mentoring, technical interviewing, on-call and incident response
+      TDD, BDD, SOLID, code review, performance optimization, feature flags,
+      Agile (Scrum), on-call and incident response
     items_pl: >-
-      TDD, code review, optymalizacja wydajności, feature flagi, Agile (Scrum),
-      mentoring, prowadzenie rozmów technicznych, dyżury on-call i obsługa
-      incydentów
+      TDD, BDD, SOLID, code review, optymalizacja wydajności, feature flagi,
+      Agile (Scrum), dyżury on-call i obsługa incydentów
 
 experiences:
   - company: AirHelp
