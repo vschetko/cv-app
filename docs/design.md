@@ -23,18 +23,20 @@ A personal website that works as a business card. It shows a live CV, has a Vari
   - Chosen on price and availability: the usual budget providers had their cheapest plans sold out or unorderable, and the next tier up was far over budget
   - Kamal and Litestream make the server disposable, so moving to another host is cheap: change the host in `deploy.yml`, run `litestream restore` and `kamal setup`, then update DNS
 - Domain: **shchetkov.dev**, with DNS on Cloudflare's free plan
-- TLS: the Cloudflare proxy is on, with SSL mode **Full (strict)**
-  - kamal-proxy serves a wildcard **Cloudflare Origin Certificate** through Kamal's custom-certificate setting instead of Let's Encrypt, and future services reuse it
-  - The certificate files are read from outside the repo
+- Web traffic reaches the server only through a **Cloudflare Tunnel** (see ADR 0005)
+  - A `cloudflared` Kamal accessory, pinned to an exact version, connects out to Cloudflare; kamal-proxy publishes no ports (`publish: false`) and does no TLS (`ssl: false`)
+  - The tunnel's routing rule lives in Cloudflare's dashboard (Zero Trust → Networks → Tunnels): public hostname `shchetkov.dev` → `http://kamal-proxy:80`. `shchetkov.dev` is a CNAME to the tunnel, so the server's IP is not in DNS
+  - The only open port on the server is SSH (ufw: `22/tcp` LIMIT, everything else denied)
+- TLS: Cloudflare serves HTTPS to visitors, with "Always Use HTTPS" on; the tunnel encrypts the hop to the server, so no origin certificate is needed
+  - A Cloudflare redirect rule sends `www.shchetkov.dev` to `https://shchetkov.dev`
   - Rails sets `config.assume_ssl = true` and `config.force_ssl = true`
   - `.dev` is HSTS-preloaded, so HTTPS is mandatory everywhere
-- The origin accepts HTTP(S) only from Cloudflare's IP ranges. Because Docker bypasses ufw for published ports, this is enforced in the `DOCKER-USER` iptables chain.
 - Litestream replicates the SQLite database continuously to Cloudflare R2 (free tier). It runs as a Kamal accessory.
 - Active Storage stores images (photo, project screenshots) directly in R2; libvips makes the image variants
 - The admin area can export everything as one YAML file, as a backup a person can read
 - A free external uptime check on `/up` sends an email on failure
 - GitHub Actions CI: `test` (RSpec), `lint` (RuboCop) and `brakeman` are required; `bundler_audit` and `scan_js` are optional (see `docs/workflow.md`)
-- The first deploy is a manual `bin/kamal deploy`. After that, every deploy is a release: a hand-started Deploy workflow deploys `main`, tags the version and moves the `production` branch (see ADR 0003 and `docs/workflow.md`)
+- The first deploy is a manual `bin/kamal setup` from the owner's machine. After that, every deploy is a release: a hand-started Deploy workflow deploys `main`, tags the version and moves the `production` branch (see ADR 0003 and `docs/workflow.md`)
 - Secrets live in Rails credentials and are pulled into `.kamal/secrets` from the environment or a password manager, never stored in git
 
 ## Content model
@@ -105,7 +107,7 @@ All content is edited in the admin area and stored in the database, so updates g
 ## Microservices: hub architecture (see ADR 0001)
 
 - Each service has its own repo and its own Kamal deploy to the **same VPS**
-- kamal-proxy routes requests to `<service>.shchetkov.dev` by hostname
+- Each service is one more public hostname on the same Cloudflare Tunnel, pointing at kamal-proxy, which routes requests to `<service>.shchetkov.dev` by hostname (ADR 0005)
 - Services may use any language or stack; TypeScript is planned first
 - The CV app only links to services and, later, shows their health on the services board; it doesn't host or embed them
 
@@ -113,7 +115,7 @@ All content is edited in the admin area and stored in the database, so updates g
 
 `rails new`, the switch to RSpec and CI are done. The rest, agreed on 2026-12-05:
 
-1. **Walking skeleton:** the first Kamal deploy, serving a "coming soon" page at `/`, with the domain, the Cloudflare Origin Certificate (Full strict) and the `DOCKER-USER` rule that lets only Cloudflare reach ports 80 and 443
+1. **Walking skeleton:** the first Kamal deploy, serving a "coming soon" page at `/` through the Cloudflare Tunnel, with no web ports open on the server
 2. **Deploy workflow** (issue #10), so every later step ships as a release
 3. **Admin authentication** with the Rails 8 generator
 4. **Litestream** to R2, before any real content is entered in production

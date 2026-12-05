@@ -1,6 +1,6 @@
 # Microservices live beside the CV app, not inside it
 
-The site should grow into a hub for small services built later, in any language (TypeScript first), on a budget of at most $100 a year. Each Service gets its own repo and its own Kamal deploy to the same VPS as the CV app, and kamal-proxy routes to it by hostname (`<service>.shchetkov.dev`). The CV app only links to Services and shows their health on a services board that is a separate page from the CV; it never hosts or embeds them, and a Service appears on the CV only if it is also written up as a Project.
+The site should grow into a hub for small services built later, in any language (TypeScript first), on a budget of at most $100 a year. Each Service gets its own repo and its own Kamal deploy to the same VPS as the CV app, and kamal-proxy routes to it by hostname (`<service>.shchetkov.dev`); since ADR 0005, each Service is one more public hostname on the same Cloudflare Tunnel. The CV app only links to Services and shows their health on a services board that is a separate page from the CV; it never hosts or embeds them, and a Service appears on the CV only if it is also written up as a Project.
 
 ## Considered Options
 
