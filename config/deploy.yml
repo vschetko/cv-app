@@ -5,8 +5,8 @@ service: cv_app
 image: cv_app
 
 # Deploy to these servers.
-# The host comes from the environment so the origin IP (hidden behind the
-# Cloudflare proxy) never lands in git. bin/kamal loads it from .env
+# The host comes from the environment so the origin IP (not in DNS: traffic
+# arrives through the Cloudflare Tunnel, ADR 0005) never lands in git. bin/kamal loads it from .env
 # (copy .env.example to .env and fill it in).
 servers:
   web:
@@ -98,17 +98,20 @@ builder:
   #   - GITHUB_TOKEN
   #   - RAILS_MASTER_KEY
 
-# Use a different ssh user than root
-# ssh:
-#   user: app
+# SSH as root for now (Kamal's default, made explicit); a non-root deploy user
+# is a follow-up in issue #10.
+ssh:
+  user: root
 
 # Use accessory services (secrets come from .kamal/secrets).
 accessories:
   # Cloudflare Tunnel connector (ADR 0005). Pinned to an exact version and
-  # updated by hand, because Dependabot doesn't read this file.
+  # updated by hand, because Dependabot doesn't read this file. `kamal deploy`
+  # never restarts accessories, so after changing the version run
+  # `bin/kamal accessory reboot cloudflared` (the site is briefly down).
   cloudflared:
     image: cloudflare/cloudflared:2026.12.0
-    host: <%= ENV.fetch("DEPLOY_HOST") %>
+    role: web
     cmd: tunnel --no-autoupdate run
     env:
       secret:
