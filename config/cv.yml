@@ -35,22 +35,14 @@ summary_en: >-
   Product engineer with 10+ years of experience building web products with Ruby
   on Rails and Go. I work across the stack (backend, frontend, data and AWS) and
   turn business goals into technical decisions by combining engineering with
-  data, user needs, UX and market insight. Most recently I led a migration from
-  AWS Lambda to Kubernetes, redesigned claim queueing to cut processing delays
-  and raise revenue, and built agentic AI workflows that my team uses across the
-  software development lifecycle. Looking to join a team whose work makes a real
-  difference to its clients.
+  data, user needs, UX and market insight. Looking to join a team whose work
+  makes a real difference to its clients.
 summary_pl: >-
   Product engineer z ponad 10-letnim doświadczeniem w tworzeniu aplikacji
   webowych w Ruby on Rails i Go. Pracuję na wszystkich warstwach aplikacji
   (backend, frontend, dane i AWS) i przekładam cele biznesowe na decyzje
   techniczne, łącząc inżynierię z danymi, potrzebami użytkowników, UX i wiedzą
-  o rynku. Ostatnie osiągnięcia: kierowanie migracją z AWS Lambda na
-  Kubernetes, przeprojektowanie kolejkowania roszczeń, które skróciło
-  opóźnienia w ich obsłudze i zwiększyło przychody, oraz workflowy oparte na
-  agentach AI, z których zespół korzysta w całym cyklu wytwarzania
-  oprogramowania (SDLC). Szukam zespołu, którego praca ma realne znaczenie dla
-  klientów.
+  o rynku. Szukam zespołu, którego praca ma realne znaczenie dla klientów.
 
 skills:
   - group_en: Languages
