@@ -11,6 +11,7 @@ en:
       name: Polski
       label: Czytaj CV po polsku
     sections:
+      navigation: Sections
       contact: Contact
       summary: Summary
       skills: Skills

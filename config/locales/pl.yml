@@ -12,6 +12,7 @@ pl:
       name: English
       label: Read the CV in English
     sections:
+      navigation: Sekcje
       contact: Kontakt
       summary: Podsumowanie
       skills: Umiejętności
