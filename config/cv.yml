@@ -14,7 +14,7 @@ profile:
   work_setup_en: Remote, hybrid or relocation within the EU
   work_setup_pl: Praca zdalna, hybrydowa lub relokacja w obrębie UE
   availability_en: "Open to work: full-time or B2B contract"
-  availability_pl: "Szukam nowej pracy: umowa o pracę lub B2B"
+  availability_pl: "Rozważam nowe oferty: umowa o pracę lub B2B"
   email: val@shchetkov.dev
   links:
     - label: LinkedIn
@@ -29,7 +29,7 @@ meta_description_en: >-
 meta_description_pl: >-
   Valerii Shchetko, product engineer z Wrocławia: ponad 10 lat doświadczenia
   z Ruby on Rails i Go, AWS, mikroserwisami i workflowami opartymi na agentach
-  AI. Szuka pracy na umowę o pracę lub B2B.
+  AI. Rozważa nowe oferty: umowa o pracę lub B2B.
 
 summary_en: >-
   Product engineer with 10+ years of experience building web products with Ruby
