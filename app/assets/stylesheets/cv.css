@@ -224,7 +224,8 @@ a {
   }
 }
 
-.cv-contact-text {
+.cv-contact-text,
+.cv-visually-hidden {
   position: absolute;
   width: 1px;
   height: 1px;
@@ -273,10 +274,33 @@ a {
   }
 }
 
+/* The language switch: the other language's flag, grayed out like the
+   contact icons until hovered or focused. */
 .cv-language {
+  display: inline-flex;
+  align-self: flex-start;
   margin-top: auto;
   padding-top: 2rem;
-  font-size: 0.9rem;
+  -webkit-tap-highlight-color: transparent;
+
+  &:hover .cv-flag,
+  &:focus-visible .cv-flag,
+  &:active .cv-flag {
+    filter: none;
+    opacity: 1;
+    transform: scale(1.15);
+  }
+}
+
+.cv-flag {
+  display: block;
+  width: 2rem;
+  height: 1.25rem;
+  border-radius: 0.2rem;
+  box-shadow: 0 0 0 1px var(--cv-border);
+  filter: grayscale(1);
+  opacity: 0.6;
+  transition: transform 0.15s ease, filter 0.15s, opacity 0.15s;
 }
 
 /* The CV itself: one column. */
@@ -460,7 +484,8 @@ a {
 
   /* Keep the colour change, drop the growing. */
   .cv-chips li,
-  .cv-contact-link {
+  .cv-contact-link,
+  .cv-flag {
     transform: none !important;
   }
 }

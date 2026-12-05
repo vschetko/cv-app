@@ -42,8 +42,12 @@
     </nav>
 
     <% other = t("cv.other_language.locale") %>
-    <%= link_to t("cv.other_language.name"), root_path(locale: other == "en" ? nil : other),
-          class: "cv-language", hreflang: other, lang: other, title: t("cv.other_language.label") %>
+    <%# A flag, named in text for screen readers; like the contact icons. %>
+    <%= link_to root_path(locale: other == "en" ? nil : other),
+          class: "cv-language", hreflang: other, lang: other, title: t("cv.other_language.label") do %>
+      <%= render "cv/icons/flag_#{other}" %>
+      <span class="cv-visually-hidden"><%= t("cv.other_language.name") %></span>
+    <% end %>
   </header>
 
   <main class="cv-content">
