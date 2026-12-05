@@ -14,8 +14,12 @@ OptionParser.new do |o|
   o.on("--required LIST") { |v| required = v.split(",").map(&:strip).reject(&:empty?) }
 end.parse!
 
-abort "--required LIST is required." if required.empty?
+abort "Refusing to deploy: --required LIST is required." if required.empty?
 
 result = CiStatus.new(check_runs: JSON.parse($stdin.read).fetch("check_runs"), required:).call
-puts result.message
+if result.state == :failed
+  warn "Refusing to deploy: #{result.message}"
+else
+  puts result.message
+end
 exit({ passed: 0, failed: 1, pending: 2 }.fetch(result.state))

@@ -73,7 +73,7 @@ Versions are `0.MINOR.PATCH`: raise MINOR when the release adds or changes somet
 
 The Deploy workflow ([`.github/workflows/deploy.yml`](../.github/workflows/deploy.yml)) is started by hand (`workflow_dispatch`). Runs queue: only one runs at a time, and a run in progress is never cancelled. GitHub keeps only one waiting run, so a third click replaces the waiting one. With no input it deploys the latest commit on `main`, and only if:
 
-1. the required checks passed on that commit (it waits up to 10 minutes for them to finish);
+1. the required checks passed on that commit (it waits up to 10 minutes for them to finish). A run CI cancelled because a newer commit was pushed counts as failed, so deploy the newer commit;
 2. the top version in `CHANGELOG.md` has no tag yet (a failed earlier attempt at the same version is allowed);
 3. `Unreleased` is empty, so nothing merged after the release pull request ships under the wrong version.
 
@@ -90,14 +90,14 @@ Secrets come from a GitHub Environment named `production`, which only accepts ru
 | `DEPLOY_KEY` | secret | The private half of the repository's only write deploy key, which pushes tags and `production` |
 | `SSH_KNOWN_HOSTS` | variable | The server's host key line; a host key that doesn't match it fails the deploy |
 
-No personal key is stored on GitHub. The workflow uses no third-party actions, and pins `actions/checkout` and `ruby/setup-ruby` to full commit SHAs.
+`SSH_PRIVATE_KEY` and `DEPLOY_KEY` are two separate, newly generated key pairs, used only by the workflow; no personal key is stored on GitHub. The workflow uses no third-party actions, and pins `actions/checkout` and `ruby/setup-ruby` to full commit SHAs.
 
 ufw allows at most 6 new SSH connections in 30 seconds from one address. If a deploy fails with "connection refused" on port 22, raise the limit or find out why Kamal opens so many connections.
 
 ## Rollback
 
 - **Normal:** run Deploy from `main` with `ref` set to an earlier version tag. It rebuilds and deploys that tag, moves `production` back to it (the only force push, with `--force-with-lease`) and creates no new tag. The next run with no input is refused while the top changelog version is tagged, so the fix goes forward through `main` as a new patch release.
-- **Emergency, when GitHub is unavailable:** `bin/kamal rollback <version>` from the owner's machine, using one of the last 3 images kept on the server. `production` then needs moving back by the next Deploy run.
+- **Emergency, when GitHub is unavailable:** `bin/kamal rollback <version>` from the owner's machine, using one of the last 5 versions Kamal keeps on the server (its default). `production` then needs moving back by the next Deploy run.
 
 A rollback runs the tag's own `config/deploy.yml` and `.kamal/secrets`. Once new secrets or accessories are added, the Environment must still provide everything older versions expect.
 
