@@ -13,7 +13,7 @@ The owner's header details within the CV: name, headline, summary and Availabili
 _Avoid_: About, bio, CV (for the whole thing)
 
 **Live Widget**:
-Live content shown on the site next to the CV but not part of it, such as Current Focus and recent GitHub activity. It never appears in a printed CV.
+Live content shown on the site next to the CV but not part of it, such as Current Focus and recent GitHub activity. It never appears in the CV PDF.
 _Avoid_: Page extra, CV section
 
 **Variant**:
@@ -43,3 +43,7 @@ _Avoid_: Status, currently working on
 **Availability**:
 Whether the owner is open to new work. It is separate from Current Focus: either can be set without the other.
 _Avoid_: Status, open to work flag
+
+**CV PDF**:
+The downloadable PDF of the Base CV or of a Variant, made from the same page a visitor sees.
+_Avoid_: Résumé, printout, download, printed CV
