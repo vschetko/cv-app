@@ -12,6 +12,7 @@ RSpec.describe "Coming-soon page", type: :request do
   it "asks search engines not to index the placeholder" do
     get root_path
 
-    expect(response.body).to include('<meta name="robots" content="noindex">')
+    page = Capybara.string(response.body)
+    expect(page).to have_css('meta[name="robots"][content="noindex"]', visible: :all)
   end
 end
