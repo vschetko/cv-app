@@ -1,0 +1,43 @@
+#!/usr/bin/env ruby
+# Applies the Deploy workflow's changelog and tag rules (lib/release_check.rb).
+# On success prints GitHub Actions outputs (version=..., tag=...) and writes the
+# release notes to --notes-out; on refusal prints the reason and exits 1.
+#
+#   bin/release-check --changelog CHANGELOG.md --tags "$(git tag -l 'v*')" \
+#     [--rollback vX.Y.Z] [--notes-out notes.md]
+#
+# --tags takes tags separated by commas, spaces or newlines.
+require "optparse"
+require_relative "../lib/release_check"
+
+options = { tags: "" }
+OptionParser.new do |o|
+  o.on("--changelog PATH") { |v| options[:changelog] = v }
+  o.on("--tags LIST") { |v| options[:tags] = v }
+  o.on("--rollback TAG") { |v| options[:rollback] = v }
+  o.on("--notes-out PATH") { |v| options[:notes_out] = v }
+end.parse!
+
+def refuse(reason)
+  warn "Refusing to deploy: #{reason}"
+  exit 1
+end
+
+changelog =
+  unless options[:rollback]
+    path = options[:changelog] or refuse("--changelog PATH is required unless --rollback is given.")
+    begin
+      File.read(path)
+    rescue SystemCallError => e
+      refuse("cannot read #{path} (#{e.message}).")
+    end
+  end
+
+begin
+  result = ReleaseCheck.new(changelog:, tags: options[:tags].split(/[\s,]+/).reject(&:empty?), rollback: options[:rollback]).call
+rescue ReleaseCheck::Refusal => e
+  refuse(e.message)
+end
+
+File.write(options[:notes_out], "#{result.notes}\n") if options[:notes_out] && result.notes
+puts "version=#{result.version}", "tag=#{result.tag}"
