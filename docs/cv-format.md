@@ -1,0 +1,174 @@
+# CV format: web page and PDF
+
+How the Base CV is structured and how it looks on the web and in the PDF. Each rule is either backed by a source (numbered, listed at the end) or marked **(our choice)** where no source settled it.
+
+Research done on 2026-12-05 and refreshed the same day to swap old sources for recent ones where possible. The source list at the end shows each source's date. I read only primary or accountable sources: Google Search Central, MDN, the Open Graph spec, the Puppeteer docs, the ATS vendors' own help centres (Greenhouse, Workable), university career services, the German Federal Employment Agency, the EU's Europass, and a Polish legal-trade article by a named legal adviser (radca prawny). Résumé-builder blogs and "ATS checker" vendors were left out because they sell the fix for the problem they describe.
+
+## 1. Who reads it, and how
+
+| Reader | Reads | What they need |
+|---|---|---|
+| Recruiter, first pass | Web page or PDF, for a few seconds | Name, current title and company, dates, a clear reason to keep reading |
+| ATS parser | The PDF the recruiter uploads | Plain text in reading order that it can split into fields |
+| Hiring engineer | Web page, then GitHub and projects | Depth: what you built, how, and with what result |
+| Search engines and link previews | Web page | Title, description, structured data, Open Graph tags |
+
+- **Humans still read, with an ATS alongside.** A survey of 1,000 US hiring managers in early 2026 [20]:
+  - 71% of their companies use an ATS.
+  - 49% "still personally review resumes and use the ATS to flag, rank, or organize them".
+  - 37% let the ATS screen out applications on criteria they set.
+  - 19% use AI to screen applications out before a human sees them.
+- **What gets a CV rejected** (same survey [20]):
+  - missing required skills or poor fit with the job description: 42%
+  - missing relevant keywords: 28%
+  - a CV that is "too long or dense": 20%
+- **What hiring managers expect** (same survey [20]):
+  - 85% expect a skills section.
+  - 43% "won't read resumes longer than two pages".
+  - "Text-based PDFs with no images or complex formatting" are named most often as working best with an ATS (53%, vs .docx 43%).
+- **Gaming the screen backfires.** Employers report candidates "hiding text in resumes aimed at AI reviewers" (28% of those who saw screening tricks), and most have added human interviews in response [21]. Rule: **no hidden or white-on-white text, ever**. The PDF contains only what a reader sees.
+- **The first scan is short.** I found no new independent eye-tracking study. The most cited one is still the Ladders study from 2018 (via HR Dive): an average first screen of 7.4 s. Layouts that did well were "simple layouts, with clear sections and heading titles". Layouts that did badly had "multiple columns and long sentences" [9]. It is old, from a vendor, and used a small sample, so I use it only for the layout pattern, which matches the parser rules below anyway. The newer figures I found (11 s, 30–60 s) come from résumé-product vendors with no published method, so I don't use them.
+- An ATS first reduces the file to text and then sorts that text into fields. Layout that breaks the reading order breaks the parse [1][2].
+- The often-quoted claim that "75% of CVs are rejected by an ATS before a human sees them" has no primary source that I could find.
+
+## 2. Structure (shared by the web page and the PDF)
+
+There is one source of content and one HTML document. The print stylesheet turns it into the PDF. Sections, in this order:
+
+1. **Header (Profile)**: name, headline (target role, e.g. "Senior Ruby on Rails Engineer"), city and country, Availability, email, links (GitHub, LinkedIn, the site).
+2. **Summary**: 2–4 sentences: who you are, your years of experience and main stack, and what you're looking for. Europass recommends an "About Me" that says "why you are the best person for the job" [8].
+3. **Skills**: plain text, grouped, e.g. `Languages | Frameworks | Data | Infrastructure | Tools` [4]. Write terms out in full with the acronym alongside them, as a posting would ("Continuous Integration (CI)") [4]. No skill bars or percentages **(our choice)**: they carry no information and can't be parsed. Kept compact (3–5 grouped lines) so it fits on page 1 with the current roles: 85% of hiring managers expect a skills section [20], and ATS searches often filter by skills first.
+4. **Experience**: reverse chronological [4][8]. Per role:
+   - Job title spelled out in full ("Senior Software Engineer", not "Sr. SWE") [1]
+   - Company name, city or "Remote"
+   - Dates as `Mon YYYY – Mon YYYY` / `– Present`, in the same format everywhere [4][5]
+   - 3–6 bullets, each **action verb + task + result**, quantified where honest [4]. Don't start every bullet with the same verb [4].
+   - Older roles get fewer bullets. Europass: "Do not include a full detailed history. Focus on facts and main points that match the job" [8].
+5. **Projects**: name, one line on what it is, stack, link. Career services treat projects as expected on a software CV [4].
+6. **Education**: degree, school, years. It goes after Experience because experienced engineers lead with work **(our choice)**. The university guides that put Education first are written for students [4].
+7. **Languages**: e.g. "English: C1, Polish: native" **(our choice)**. It's relevant to EU hiring.
+
+Left out on purpose:
+- **Photo in the PDF**: Greenhouse lists photos and graphics as a cause of failed parses [1]. In Germany a photo "is not required, but can be advantageous" [7], and Europass suggests one [8]. Decision: no photo in the CV PDF. The web page shows one in the header, in the Open Graph image and in the JSON-LD `image`.
+- **Phone number**: left out of both the page and the PDF; email and links are enough. A Variant can add one through its contact overrides.
+- **Date of birth, marital status, full address**: not required in Germany [7]. They only add privacy risk on a public page **(our choice)**.
+- **References / "available on request"** **(our choice)**.
+- **Polish GDPR (RODO) consent clause**: as a rule it isn't needed, because an employer processes candidate data under art. 22¹ of the Labour Code. The author, a radca prawny, calls the practice of forcing such clauses "błędna" (mistaken) [10]. That source is from 2020. The Polish data-protection authority's own guidance (uodo.gov.pl) couldn't be fetched (TLS error), so this is **not confirmed against a current official source**. Many Polish recruiters still ask for the clause [10]. Decision: the **Polish CV PDF** ends with a short consent line for the current recruitment only, in small type, because it costs one line and its absence can get a CV filtered out. The English PDF has none.
+
+**Variant hook:** the advice to "align the CV with the language of the job posting" [4] is what Variants are for: Highlight, Hide and order per company. The Base CV stays general.
+
+## 3. The web page
+
+### Layout
+- **One column** for the CV content, at most ~70 characters per line, centred **(our choice)**. Multi-column layouts did badly in the eye-tracking study [9]. A sidebar on wide screens may hold only Live Widgets (Current Focus, GitHub), never CV content.
+- On a laptop screen, the header and the start of Experience are visible without scrolling (the 7-second scan) **(our choice)**.
+- Title, company and dates are bold and aligned the same way in every role, so the eye can scan down one edge (the F-pattern [9]).
+- Mobile first. On a phone the dates move under the title.
+- A **Download PDF** button in the header next to the links, a plain `<a href="…pdf" download>`.
+- Plain CSS, system font stack or one self-hosted font, generous white space, one accent colour **(our choice)**.
+
+### Markup
+- `<header>` (Profile), `<main>`, a `<section>` per CV section with an `<h2>`, an `<article>` per role. Bullets in `<ul>`, dates in `<time datetime="2021-03">`. Exactly one `<h1>`: your name [11].
+- Links are real `<a>` elements whose visible text is readable (e.g. `github.com/…`), so they still make sense when printed.
+
+### Search engines and link previews
+- `<title>`: `Name – Senior Ruby on Rails Engineer`. Google says to avoid vague titles like "Profile" for a person's page [11].
+- `<meta name="description">`: written by hand, different for EN and PL, not a list of keywords [12].
+- **JSON-LD `ProfilePage`** with `mainEntity` → `Person` [13]. The page qualifies as a page "whose primary focus is a single person affiliated with the site" [13].
+  - required: `name`
+  - recommended: `description` (the headline), `sameAs` (GitHub, LinkedIn), `image` (only if there's a real photo: "don't include a default image … or placeholder" [13]), and `dateCreated`/`dateModified` on `ProfilePage`
+  - Validate with the Rich Results Test [13]. Google doesn't promise to show it [13].
+- **hreflang**: `/` (en) and `/pl` each list **both** versions **and themselves**, with full URLs, plus `x-default` → `/`. Pages that don't point at each other have their tags ignored [14].
+- **Open Graph**: `og:title`, `og:type`, `og:image`, `og:url` are required [15]. `og:type=profile` adds `profile:first_name` and `profile:last_name` [15]. `og:locale` is `en_US` / `pl_PL`. `og:image` is a 1200×630 card with name and headline **(our choice)**.
+- Variant pages (`?for=…`) are `noindex` (already decided in the design).
+- Google indexes PDFs [16]. The CV PDF is sent with `X-Robots-Tag: noindex`, so search results point to the page, which is richer and always current.
+- Languages: `/` is English and `/pl` Polish; `/en` redirects (301) to `/`. hreflang: `en` → `/`, `pl` → `/pl`, `x-default` → `/`. No automatic redirect by browser language: Googlebot sends no language preference, and recruiters share links.
+
+## 4. The PDF
+
+### Content and layout rules (for parsers and people)
+- **Text, not an image**: the PDF is rendered from HTML, so the text is real and selectable [1][3].
+- **Name and contact details in the body**, not in a page header, footer or text box. Greenhouse names "name and contact information in the header, footer, or text box" as a parse failure [1]. So no `@page` margin boxes and no Chrome header/footer templates (`displayHeaderFooter: false` [17]).
+- **One column**, no layout tables, no icons in place of words [1][3][4]. Write "Email:", or show the address itself, rather than an envelope icon.
+- Standard section headings: "Experience", "Education", "Skills" [3].
+- No letter-spacing tricks: Greenhouse lists "spaces between the letters" as a failure, and Workable's ATS guide warns against changing character spacing [1][3]. So no `letter-spacing` on the name.
+- One font family [3]: body **10–12 pt**, margins at least **0.5 in / 12.7 mm** [4]. Our values: A4, 15 mm margins, 10.5 pt body, 16–18 pt name.
+- **Length**: at most 2 pages. 43% of hiring managers won't read past two pages [20]. University guides say one page for students and early-career roles [4]. The German agency accepts "no more than two to three pages" [7]. Our choice: 2 pages at most, with page 1 standing alone.
+- No breaks inside a role: `break-inside: avoid` on each `<article>`, and `break-after: avoid` on headings [19].
+- **Size under 2.5 MB**. Greenhouse can't parse anything larger [1]. Without photos, a text PDF is well under 200 KB.
+- Links are clickable, and the URL text is visible as well, for people who print it.
+- Hidden in print: the Download button, nav, language switcher, Live Widgets (they "never appear in a printed CV", see the glossary), and the Variant highlight marks except as bold.
+- Black text on white. Backgrounds aren't needed (`printBackground` stays false [17]).
+
+### File and metadata
+- **URLs and file names**: `/cv.pdf` and `/pl/cv.pdf`, served as `Firstname-Lastname-CV.pdf` and `…-CV-PL.pdf`. Workable: "Put your name in the filename of your CV" [3].
+- The PDF title comes from the page `<title>`.
+- Rendering: pre-rendered (ADR 0006) by headless Chrome, driven by Ferrum, with `preferCSSPageSize: true` (so `@page { size: A4 }` applies), `tagged: true` (an accessible, tagged PDF; experimental, on by default in Puppeteer), `outline: true` (bookmarks) [17]. *Still to check:* the matching options in Ferrum.
+
+### Format: PDF or DOCX?
+Greenhouse accepts `.doc .docx .pdf .rtf .txt` [2]. Hiring managers name text-based PDFs as the format that works best with an ATS more often than .docx (53% vs 43%) [20]. Workable (2023) prefers `.doc/.docx` but accepts a PDF "exported from your word processor", not scanned [3]. UF says ".docx or .pdf", with PDF preserving the formatting [4]. A text-based PDF that follows the rules above is accepted everywhere we checked. **No DOCX for now (our choice).**
+
+### Automated check (a spec)
+UF's ".txt test": the CV should still read correctly with all formatting removed [4]. In CI we'll run `pdftotext` (or `pdf-reader`) on the generated PDF and check that:
+- the name is on the first line
+- headings, titles and dates come out in source order
+- the email address appears as plain text
+- there are at most 2 pages
+- the file is smaller than 2.5 MB
+- there is no text a visitor can't see
+
+## 5. One source, two outputs
+
+| | Web | PDF |
+|---|---|---|
+| Content | Base CV or Variant | Same |
+| Live Widgets | Shown | Hidden |
+| Photo | In the header | None |
+| Download button, nav, language switch | Shown | Hidden |
+| Links | Text links | Clickable, URL text visible |
+| Columns | One for the CV, sidebar for widgets only | One |
+| Page size | Fluid | A4, 15 mm margins |
+| Typography | Screen sizes (rem) | pt sizes from `@media print` |
+
+## 6. Decisions taken (2026-12-05)
+
+1. **Photo**: on the web page, in the Open Graph image and in the JSON-LD; never in the CV PDF.
+2. **Phone number**: nowhere by default; a Variant may add one.
+3. **CV PDF indexing**: `noindex`.
+4. **RODO clause**: on the Polish CV PDF only.
+5. **Paper size**: A4 only.
+
+## Sources
+
+Trust notes: a vendor help centre is authoritative about its own product only. University guides are aimed at students. Vendor surveys [20][21] are opt-in panels, not probability samples, and both vendors sell hiring or résumé products. I use them for direction, not for exact figures.
+
+Freshness (as of 2026-12-05):
+- **2026:** [1][2][4][7][20][21]. Google [11]–[16], MDN [19] and Puppeteer [17] are documentation kept continuously up to date.
+- **Older, still used:**
+  - [3] Workable (2023): describes how parsing works, which hasn't changed.
+  - [9] Ladders (2018): used only for the layout pattern, which [1] confirms.
+  - [10] Infor (2020): the only legal source I could read on the RODO clause.
+  - [18] Orosz (c. 2020): no longer relied on for any rule.
+- **Undated:** [5][6][8].
+
+1. Greenhouse Support, "Unsuccessful resume parse", updated 2026-11-30. https://support.greenhouse.io/hc/en-us/articles/200989175-Unsuccessful-resume-parse
+2. Greenhouse Support, "Supported formats for resumes, cover letters and other candidate uploads", updated 2026-08-19. https://support.greenhouse.io/hc/en-us/articles/360052218132-Supported-file-types-for-resumes-and-cover-letters
+3. Workable, "What is resume parsing and how an ATS reads a resume", 2023-09. https://resources.workable.com/stories-and-insights/how-ATS-reads-resumes
+4. University of Florida Career Connections Center, "Technical Resume Guide" (© 2026). https://careerhub.ufl.edu/resources/technical-resume-guide/
+5. Pitzer College Career Services, "Resume Introduction and Format" (search snippet only). https://www.pitzer.edu/offices/career-services/resumecv-writing-guide/resume-introduction-and-format
+6. Dartmouth Engineering Career Services, "Resumes" (search snippet only). https://engineering.dartmouth.edu/career-services/students/resumes
+7. Bundesagentur für Arbeit (ZAV), "Formalities related to job applications in Germany", issue 06/2026. https://www.arbeitsagentur.de/vor-ort/zav/working-and-living-in-germany/iss-en/issue-06-2026/formalities
+8. Europass (European Union), "Create your Europass CV". https://europass.europa.eu/en/create-europass-cv
+9. HR Dive, "Eye-tracking study shows recruiters look at resumes for 7 seconds", 2018-11-08 (reports TheLadders 2018 study; the original PDF is no longer online). https://www.hrdive.com/news/eye-tracking-study-shows-recruiters-look-at-resumes-for-7-seconds/541582/
+10. Infor.pl Kadry, P. B. Ludwiczak (radca prawny), "Czy jest potrzebna zgoda na przetwarzanie danych osobowych w CV", 2020-11-12. https://kadry.infor.pl/kadry/hrm/rekrutacja/4724041,Czy-jest-potrzebna-zgoda-na-przetwarzanie-danych-osobowych-w-CV.html
+11. Google Search Central, "Influencing your title links". https://developers.google.com/search/docs/appearance/title-link
+12. Google Search Central, "Control your snippets in search results". https://developers.google.com/search/docs/appearance/snippet
+13. Google Search Central, "Profile page (ProfilePage) structured data". https://developers.google.com/search/docs/appearance/structured-data/profile-page
+14. Google Search Central, "Tell Google about localized versions of your page". https://developers.google.com/search/docs/specialty/international/localized-versions
+15. The Open Graph protocol. https://ogp.me/
+16. Google Search Central, "File types indexable by Google". https://developers.google.com/search/docs/crawling-indexing/indexable-file-types
+17. Puppeteer, `PDFOptions` (v26). https://pptr.dev/api/puppeteer.pdfoptions
+18. G. Orosz, *The Tech Resume Inside Out* (book page; content c. 2020). https://thetechresume.com/
+19. MDN, "Printing", `@page`, `break-inside`. https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Media_queries/Printing
+20. Resume Genius, "2026 Hiring Insights Report: ATS, AI, and Employer Expectations", published 2026-01-29, updated 2026-03-24. Pollfish survey of 1,000 US hiring managers. https://resumegenius.com/blog/job-hunting/hiring-insights-report
+21. Greenhouse press release on its "2026 Future of Hiring Employer Report", 2026-11-19. Survey of 1,347 hiring managers and recruiters in the US, UK, DE, AU and IE, fielded 2026-09-24 to 10-12. https://www.greenhouse.com/newsroom/nine-in-ten-employers-believe-theyve-turned-away-real-candidates-as-ai-floods-job-applications

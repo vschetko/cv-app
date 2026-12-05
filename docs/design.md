@@ -32,9 +32,10 @@ A personal website that works as a business card. It shows a live CV, has a Vari
   - Rails sets `config.assume_ssl = true` and `config.force_ssl = true`
   - `.dev` is HSTS-preloaded, so HTTPS is mandatory everywhere
 - Litestream replicates the SQLite database continuously to Cloudflare R2 (free tier). It runs as a Kamal accessory.
-- Active Storage stores images (photo, project screenshots) directly in R2; libvips makes the image variants
+- Active Storage stores images (photo, project screenshots) directly in R2; libvips makes the image variants. Until the Profile model exists, the photo is a static asset in the repo
 - The admin area can export everything as one YAML file, as a backup a person can read
 - A free external uptime check on `/up` sends an email on failure
+- Errors are reported to **Sentry** (free plan, EU region), from the server side only (`sentry-ruby` and `sentry-rails`): no browser SDK, so the site loads no third-party scripts. `send_default_pii` stays off and IP address storage is disabled in the Sentry project. The DSN lives in Rails credentials
 - GitHub Actions CI: `test` (RSpec), `lint` (RuboCop) and `brakeman` are required; `bundler_audit` and `scan_js` are optional (see `docs/workflow.md`)
 - The first deploy is a manual `bin/kamal setup` from the owner's machine. After that, every deploy is a release: a hand-started Deploy workflow deploys `main`, tags the version and moves the `production` branch (see ADR 0003 and `docs/workflow.md`)
 - Secrets live in Rails credentials and are pulled into `.kamal/secrets` from the environment (GitHub Actions) or, on the owner's machine, from files in `~/.secrets/cv-app/` and the git-ignored `config/master.key`, with originals in 1Password; never stored in git
@@ -42,6 +43,8 @@ A personal website that works as a business card. It shows a live CV, has a Vari
 ## Content model
 
 All content is edited in the admin area and stored in the database, so updates go live without a deploy.
+
+Until the models exist, the Base CV's content is one YAML file in the repo, with `_en`/`_pl` field pairs as in ADR 0002 and the same PL→EN fallback. The views read it through a small plain Ruby object, so the models can replace the file later without changing the views. Changing the content then means a deploy.
 
 - Models: `Profile` (name, headline, summary and Availability, an "open to work" flag), `Experience`, `Education`, `Skill`, `Project`, `Link`, `CurrentFocus`
 - Each list model has an explicit ordering; description fields hold Markdown
@@ -63,22 +66,27 @@ All content is edited in the admin area and stored in the database, so updates g
 - URL: `?for=acme-k7f3q9`. The token is readable but unguessable: the company name followed by a value from `has_secure_token`. It can be regenerated from the admin area.
 - An unknown or invalid token quietly shows the Base CV, with no error
 - Variant pages are marked `noindex`
-- The admin area has "preview as this company", on screen and in print
-- Visits are tracked per Variant: time, locale, and whether the print view was used
+- The admin area has "preview as this company", on screen and as its CV PDF
+- Visits are tracked per Variant: time, locale, and whether the CV PDF was downloaded
   - No IP addresses or cookies are stored, so no consent banner is needed
   - Visits by the logged-in admin are not counted
   - The numbers appear on each Variant's admin page
 
 ## Public pages
 
-- `/` and `/en` serve English; `/pl` serves Polish. There is a language switch and `<link hreflang>` tags.
+- `/` serves English and `/pl` serves Polish; `/en` redirects (301) to `/`. There is no automatic redirect by browser language. A plain-link language switch and `<link hreflang>` tags (`en` → `/`, `pl` → `/pl`, `x-default` → `/`) connect them.
 - A Variant opens in its default locale
 - Interface strings live in `config/locales/{en,pl}.yml`
-- The Base CV is public and indexed, with a proper `<title>`, Open Graph tags and JSON-LD `Person` markup
-- Print CSS gives a clean one-page PDF through the browser's "Save as PDF", plus a "Download PDF" link
-  - Live Widgets are hidden in print
-  - A Variant prints with its own changes
-- Contact is by links only: email as a lightly obfuscated `mailto:`, LinkedIn and GitHub. There is no contact form.
+- The Base CV is public and indexed, with a proper `<title>` and meta description per language, Open Graph tags, and JSON-LD `ProfilePage` markup with the owner as `Person`
+- The CV's structure, the page layout and the PDF rules are in `docs/cv-format.md`. Section order: Profile header, Summary, Skills, Experience, Projects, Education, Languages
+- The photo appears in the page header, the Open Graph image and the JSON-LD, never in the CV PDF
+- The **CV PDF** is pre-rendered by headless Chrome from the page and its print stylesheet (ADR 0006), one per language, behind a "Download PDF" link:
+  - `/cv.pdf` and `/pl/cv.pdf`, sent with a `<First>-<Last>-CV[-PL].pdf` file name and `X-Robots-Tag: noindex`, so search results point to the page
+  - A4, at most 2 pages, with the most important content on page 1; one column; name and contact details in the body, not in page headers or footers
+  - The Polish CV PDF ends with a short consent clause for processing personal data in the current recruitment (RODO)
+  - Live Widgets are left out
+  - A Variant gets its own CV PDF with its changes
+- Contact is by links only: email as a lightly obfuscated `mailto:` (assembled by a Stimulus controller, so the CV PDF still contains the plain address), LinkedIn and GitHub. There is no contact form and no phone number; a Variant may add one through its contact overrides.
 
 ## Live widgets
 
@@ -113,15 +121,18 @@ All content is edited in the admin area and stored in the database, so updates g
 
 ## Build order
 
-`rails new`, the switch to RSpec and CI are done. The rest, agreed on 2026-12-05:
+`rails new`, the switch to RSpec and CI are done. Agreed on 2026-12-05 and revised the same day, so the live domain shows a CV soon:
 
-1. **Walking skeleton:** the first Kamal deploy, serving a "coming soon" page at `/` through the Cloudflare Tunnel, with no web ports open on the server
-2. **Deploy workflow** (issue #10), so every later step ships as a release
-3. **Admin authentication** with the Rails 8 generator
-4. **Litestream** to R2, before any real content is entered in production
-5. **Base CV, one section at a time:** each slice adds a model, its admin screen and its public section. Profile comes first, together with the translation concern and the `/`, `/en` and `/pl` routes; then Experience, Education, Skill, Project and Link. The public CV is visible only to the logged-in admin until enough content exists; then `/` switches from "coming soon" to the Base CV
-6. SEO tags and print CSS
-7. Variants: model, token URL, how they change the Base CV, preview and visit stats
+1. **Walking skeleton** (done, release 0.1.0): the first Kamal deploy, serving a "coming soon" page at `/` through the Cloudflare Tunnel, with no web ports open on the server
+2. **Deploy workflow** (done, issue #10), so every later step ships as a release
+3. **Release 0.2.0: the Base CV goes live**, in three issues
+   - Sentry
+   - the CV page in EN and PL, with content from the YAML file, SEO tags and the print stylesheet; it replaces "coming soon"
+   - the pre-rendered CV PDF
+4. **Admin authentication** with the Rails 8 generator
+5. **Litestream** to R2, before any content is entered in production
+6. **Base CV models, one section at a time:** each slice adds a model, its admin screen and the translation concern where needed, and moves that section's content from the YAML file into the database. Profile comes first; then Experience, Education, Skill, Project and Link. The CV PDF is then re-rendered by a job when content changes (ADR 0006)
+7. Variants: model, token URL, how they change the Base CV, preview, their own CV PDF and visit stats
 8. Current Focus line with the countdown
 9. GitHub widget (recurring job and cache)
-10. Active Storage on R2 and uptime monitoring
+10. Active Storage on R2 (the photo moves there with Profile) and uptime monitoring
