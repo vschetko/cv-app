@@ -278,7 +278,15 @@ a {
    contact icons until hovered or focused. */
 .cv-language {
   display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
   align-self: flex-start;
+  color: var(--cv-muted);
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-decoration: none;
+  transition: color 0.15s;
   margin-top: auto;
   padding-top: 2rem;
   -webkit-tap-highlight-color: transparent;
@@ -289,6 +297,12 @@ a {
     filter: none;
     opacity: 1;
     transform: scale(1.15);
+  }
+
+  &:hover,
+  &:focus-visible,
+  &:active {
+    color: var(--cv-heading);
   }
 }
 

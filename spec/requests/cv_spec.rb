@@ -44,11 +44,11 @@ RSpec.describe "Base CV page", type: :request do
   it "links each language version to the other, as a flag named in text" do
     get "/"
     expect(page).to have_link("Polski", href: "/pl")
-    expect(page).to have_css('a.cv-language[href="/pl"] svg.cv-flag[aria-hidden="true"]')
+    expect(page).to have_css('a.cv-language[href="/pl"] svg.cv-flag[aria-hidden="true"] + .cv-language-code', text: "PL")
 
     get "/pl"
     expect(page).to have_link("English", href: "/")
-    expect(page).to have_css('a.cv-language[href="/"] svg.cv-flag[aria-hidden="true"]')
+    expect(page).to have_css('a.cv-language[href="/"] svg.cv-flag[aria-hidden="true"] + .cv-language-code', text: "EN")
   end
 
   it "keeps the email address out of the HTML as one string" do
