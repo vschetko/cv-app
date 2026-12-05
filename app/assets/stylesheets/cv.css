@@ -1,0 +1,263 @@
+/*
+ * The CV page and its print version, which becomes the CV PDF.
+ * Layout rules: docs/cv-format.md (sections 3 and 4).
+ */
+
+:root {
+  --cv-background: #f7f6f3; /* also the photo's background */
+  --cv-text: #1d1d1f;
+  --cv-muted: #5c5c63;
+  --cv-accent: #1f4e8c;
+  --cv-rule: #dddbd5;
+  --cv-font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+body {
+  margin: 0;
+  background: var(--cv-background);
+  color: var(--cv-text);
+  font-family: var(--cv-font);
+  font-size: 1rem;
+  line-height: 1.55;
+}
+
+a {
+  color: var(--cv-accent);
+}
+
+.cv {
+  max-width: 46rem;
+  margin: 0 auto;
+  padding: 2.5rem 1.25rem 4rem;
+
+  h1 {
+    margin: 0;
+    font-size: 2rem;
+    line-height: 1.2;
+  }
+
+  h2 {
+    margin: 2.25rem 0 0.75rem;
+    padding-bottom: 0.25rem;
+    border-bottom: 1px solid var(--cv-rule);
+    font-size: 0.85rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--cv-muted);
+  }
+
+  h3 {
+    margin: 1.5rem 0 0.25rem;
+    font-size: 1.1rem;
+  }
+
+  p {
+    margin: 0 0 0.5rem;
+  }
+
+  ul {
+    margin: 0.5rem 0 0;
+    padding-left: 1.25rem;
+  }
+
+  li {
+    margin-bottom: 0.35rem;
+  }
+}
+
+.cv-header {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 1.5rem;
+  align-items: start;
+
+  p {
+    margin: 0.15rem 0;
+  }
+}
+
+.cv-actions {
+  margin-bottom: 0.5rem;
+  text-align: right;
+}
+
+.cv-photo {
+  width: 160px;
+  height: 160px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.cv-headline {
+  font-size: 1.15rem;
+  font-weight: 600;
+}
+
+.cv-availability {
+  color: var(--cv-accent);
+  font-weight: 600;
+}
+
+.cv .cv-contact,
+.cv .cv-inline-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.25rem;
+  padding: 0;
+  list-style: none;
+
+  li {
+    margin: 0;
+  }
+}
+
+.cv-contact {
+  margin-top: 0.5rem;
+}
+
+.cv-skills {
+  margin: 0;
+
+  div {
+    display: grid;
+    grid-template-columns: 10rem 1fr;
+    gap: 1rem;
+    padding: 0.2rem 0;
+  }
+
+  dt {
+    font-weight: 600;
+  }
+
+  dd {
+    margin: 0;
+  }
+}
+
+.cv-role {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 1rem;
+}
+
+.cv-period,
+.cv-muted {
+  color: var(--cv-muted);
+  font-weight: normal;
+}
+
+.print-only {
+  display: none;
+}
+
+@media (max-width: 40rem) {
+  .cv-header {
+    grid-template-columns: 1fr;
+  }
+
+  .cv-photo {
+    width: 120px;
+    height: 120px;
+  }
+
+  .cv-skills div {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+
+  .cv-role {
+    flex-direction: column;
+  }
+}
+
+/* The CV PDF: A4, one column, no photo, no screen-only controls. */
+@page {
+  size: A4;
+  margin: 15mm;
+}
+
+@media print {
+  :root {
+    --cv-background: #fff;
+    --cv-text: #000;
+    --cv-muted: #333;
+    --cv-accent: #000;
+  }
+
+  body {
+    font-size: 10.5pt;
+    line-height: 1.35;
+  }
+
+  .cv {
+    max-width: none;
+    padding: 0;
+
+    h1 {
+      font-size: 18pt;
+    }
+
+    h2 {
+      margin: 12pt 0 5pt;
+      font-size: 10pt;
+      letter-spacing: normal;
+      break-after: avoid;
+    }
+
+    h3 {
+      margin: 8pt 0 2pt;
+      font-size: 11pt;
+      break-after: avoid;
+    }
+
+    li {
+      margin-bottom: 2pt;
+    }
+
+    p,
+    li {
+      orphans: 2;
+      widows: 2;
+    }
+  }
+
+  .cv-header {
+    display: block;
+  }
+
+  .cv-headline {
+    font-size: 12pt;
+  }
+
+  .cv-photo,
+  .cv-actions {
+    display: none;
+  }
+
+  .cv-role {
+    margin-bottom: 1pt;
+    break-after: avoid;
+  }
+
+  .cv-skills div {
+    grid-template-columns: 9rem 1fr;
+    gap: 0.75rem;
+    padding: 1pt 0;
+    break-inside: avoid;
+  }
+
+  a {
+    text-decoration: none;
+  }
+
+  .print-only {
+    display: block;
+  }
+
+  .cv-consent {
+    margin-top: 14pt;
+    font-size: 8pt;
+    color: var(--cv-muted);
+  }
+}

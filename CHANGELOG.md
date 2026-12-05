@@ -7,6 +7,12 @@ versions are `0.MINOR.PATCH` (see [`docs/workflow.md`](docs/workflow.md#releases
 
 ## [Unreleased]
 
+### Added
+
+- The site shows the CV: in English at `/` and in Polish at `/pl`, replacing the coming-soon page. `/en` redirects to `/`.
+- Search engines and link previews get a title, description, Open Graph tags, `hreflang` links and structured data (`ProfilePage`) for each language.
+- Printing the page gives a clean A4 CV of at most 2 pages.
+
 ## [0.1.0] - 2026-12-05
 
 ### Added

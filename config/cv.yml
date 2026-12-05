@@ -1,0 +1,259 @@
+# Content of the Base CV, until the models and the admin area exist
+# (see docs/design.md, "Content model"). Read through BaseCv.
+#
+# Translated fields come in pairs, `<field>_en` and `<field>_pl` (as in
+# ADR 0002); a missing or empty `_pl` value falls back to `_en`.
+# Dates are "YYYY-MM"; an experience role without `end` is current.
+
+profile:
+  name: Valerii Shchetko
+  headline_en: Product Engineer · Ruby on Rails, full-stack
+  headline_pl: Product Engineer · Ruby on Rails, full-stack
+  location_en: Wrocław, Poland
+  location_pl: Wrocław, Polska
+  work_setup_en: Remote, hybrid or relocation within the EU
+  work_setup_pl: Praca zdalna, hybrydowa lub relokacja w obrębie UE
+  availability_en: "Open to work: full-time or B2B contract"
+  availability_pl: "Szukam nowej pracy: umowa o pracę lub B2B"
+  email: val@shchetkov.dev
+  links:
+    - label: LinkedIn
+      url: https://www.linkedin.com/in/valeriy-shchetko/
+      display: linkedin.com/in/valeriy-shchetko
+
+meta_description_en: >-
+  Valerii Shchetko, product engineer in Wrocław, Poland: 10+ years with Ruby on
+  Rails and Go, AWS, microservices and agentic AI workflows. Open to full-time
+  or B2B work.
+meta_description_pl: >-
+  Valerii Shchetko, product engineer z Wrocławia: ponad 10 lat doświadczenia
+  z Ruby on Rails i Go, AWS, mikroserwisami i workflowami opartymi na agentach
+  AI. Szuka pracy na umowę o pracę lub B2B.
+
+summary_en: >-
+  Product engineer with 10+ years of experience building web products with Ruby
+  on Rails and Go. I work across the stack (backend, frontend, data and AWS) and
+  turn business goals into technical decisions by combining engineering with
+  data, user needs, UX and market insight. Most recently I led a migration from
+  AWS Lambda to Kubernetes, redesigned claim queueing to cut processing delays
+  and raise revenue, and built agentic AI workflows that my team uses across the
+  software development lifecycle. Looking to join a team whose work makes a real
+  difference to its clients.
+summary_pl: >-
+  Product engineer z ponad 10-letnim doświadczeniem w tworzeniu aplikacji
+  webowych w Ruby on Rails i Go. Pracuję na wszystkich warstwach aplikacji
+  (backend, frontend, dane i AWS) i przekładam cele biznesowe na decyzje
+  techniczne, łącząc inżynierię z danymi, potrzebami użytkowników, UX i wiedzą
+  o rynku. Ostatnie osiągnięcia: kierowanie migracją z AWS Lambda na
+  Kubernetes, przeprojektowanie kolejkowania roszczeń, które skróciło
+  opóźnienia w ich obsłudze i zwiększyło przychody, oraz workflowy oparte na
+  agentach AI, z których zespół korzysta w całym cyklu wytwarzania
+  oprogramowania (SDLC). Szukam zespołu, którego praca ma realne znaczenie dla
+  klientów.
+
+skills:
+  - group_en: Languages
+    group_pl: Języki programowania
+    items_en: Ruby, Go, JavaScript, TypeScript, SQL, HTML, CSS, Bash
+  - group_en: Backend
+    group_pl: Backend
+    items_en: >-
+      Ruby on Rails, Hotwire (Turbo, Stimulus), Active Record, Active Job,
+      Sidekiq, RSpec · Go: Gin, Echo, chi, gRPC, concurrency
+    items_pl: >-
+      Ruby on Rails, Hotwire (Turbo, Stimulus), Active Record, Active Job,
+      Sidekiq, RSpec · Go: Gin, Echo, chi, gRPC, współbieżność
+  - group_en: APIs & architecture
+    group_pl: API i architektura
+    items_en: >-
+      microservices, REST, GraphQL, gRPC, webhooks, OpenAPI (Swagger), OAuth
+      2.0, JWT · event-driven architecture, domain-driven design (DDD), system
+      design · RabbitMQ, Amazon SQS
+    items_pl: >-
+      mikroserwisy, REST, GraphQL, gRPC, webhooki, OpenAPI (Swagger), OAuth
+      2.0, JWT · architektura sterowana zdarzeniami (event-driven),
+      domain-driven design (DDD), projektowanie systemów (system design) ·
+      RabbitMQ, Amazon SQS
+  - group_en: Data
+    group_pl: Dane
+    items_en: >-
+      PostgreSQL, MySQL, SQLite, Redis, MongoDB, DynamoDB, Elasticsearch,
+      OpenSearch, ClickHouse · BigQuery, Snowflake, dbt, A/B testing
+    items_pl: >-
+      PostgreSQL, MySQL, SQLite, Redis, MongoDB, DynamoDB, Elasticsearch,
+      OpenSearch, ClickHouse · BigQuery, Snowflake, dbt, testy A/B
+  - group_en: Cloud & DevOps
+    group_pl: Chmura i DevOps
+    items_en: >-
+      AWS (EC2, ECS, EKS, Lambda, S3, RDS, Aurora, SQS, SNS, EventBridge,
+      CloudWatch, IAM, API Gateway), Docker, Kubernetes, Terraform, Heroku,
+      Kamal, Nginx, Linux · GitHub Actions, GitLab CI, CircleCI · Sentry,
+      Datadog, New Relic, Grafana, Prometheus, ELK Stack
+  - group_en: AI
+    group_pl: AI
+    items_en: >-
+      agentic workflows and multi-agent systems, AI code review, AI coding
+      agents (Claude Code, GitHub Copilot, OpenCode), custom agent skills
+    items_pl: >-
+      workflowy agentowe (agentic workflows) i systemy wieloagentowe
+      (multi-agent), code review wspierane przez AI, agenci AI do programowania
+      (Claude Code, GitHub Copilot, OpenCode), tworzenie własnych skilli dla
+      agentów
+  - group_en: Frontend
+    group_pl: Frontend
+    items_en: React, Vue.js, Next.js, Tailwind CSS, jQuery, Webpack
+  - group_en: Practices
+    group_pl: Praktyki
+    items_en: >-
+      TDD, code review, performance optimization, feature flags, Agile (Scrum),
+      mentoring, technical interviewing, on-call and incident response
+    items_pl: >-
+      TDD, code review, optymalizacja wydajności, feature flagi, Agile (Scrum),
+      mentoring, prowadzenie rozmów technicznych, dyżury on-call i obsługa
+      incydentów
+
+experiences:
+  - company: AirHelp
+    location_en: Remote
+    location_pl: Zdalnie
+    roles:
+      - title: Product Engineer
+        start: 2025-06
+      - title: Ruby on Rails Backend Developer
+        start: 2023-06
+        end: 2025-06
+    bullets_en:
+      - >-
+        Led the migration of a core service of ~12 AWS Lambda functions to
+        Kubernetes (Amazon EKS) after it reached end of life; removing Lambda's
+        limits and improving observability made it easier to support and
+        extend, with fewer incidents and lower running costs.
+      - >-
+        Removed throttling that delayed confirmed compensation claims by
+        redesigning the queueing of claim emails and confirmations (new queue
+        storage and a custom, data-driven prioritisation algorithm), reducing
+        LeadLag (the delay before a confirmed claim is processed) and increasing
+        revenue without sending customers more messages.
+      - >-
+        Designed and built PiiService, a microservice between applications that
+        need personal data (PII) and the service that stores it: caching and
+        filtering out duplicate requests to cut storage load, plus one shared
+        flow for requesting the personal data the company legally needs from
+        external partners, mostly online travel agencies (OTAs), so no other
+        application implements it.
+      - >-
+        Designed an asynchronous system for requesting, fetching, storing and
+        assigning the documents from online travel agencies that the operations
+        team needs to handle each claim.
+      - >-
+        Built AI agent workflows used by the team: one turns a rough Jira ticket
+        into an agent-ready specification, with investigation, an implementation
+        plan and an assessment.
+      - >-
+        Built a configurable AI code reviewer that reports only confirmed
+        findings, explained so developers can learn from them; it suggests
+        fixes, posts review comments and checks that requested changes were
+        made.
+      - >-
+        Designed a multi-agent setup that works in separate git worktrees and
+        creates, assesses, plans and implements tasks autonomously within shared
+        constraints.
+    bullets_pl:
+      - >-
+        Kierowanie migracją kluczowego serwisu (ok. 12 funkcji AWS Lambda) na
+        Kubernetes (Amazon EKS) po wygaśnięciu wsparcia technologii (EOL):
+        usunięcie ograniczeń Lambdy i lepsza obserwowalność ułatwiły utrzymanie
+        i rozwój serwisu, zmniejszyły liczbę incydentów i obniżyły koszty.
+      - >-
+        Wyeliminowanie throttlingu opóźniającego obsługę potwierdzonych roszczeń
+        o odszkodowanie dzięki przeprojektowaniu kolejkowania e-maili
+        i potwierdzeń (zmiana mechanizmu przechowywania kolejki, własny algorytm
+        priorytetyzacji oparty na danych): krótszy LeadLag (czas od
+        potwierdzenia roszczenia do jego obsługi) i wyższe przychody bez
+        wysyłania klientom większej liczby wiadomości.
+      - >-
+        Zaprojektowanie i budowa PiiService – mikroserwisu pośredniczącego
+        między aplikacjami potrzebującymi danych osobowych (PII) a serwisem,
+        który je przechowuje: cache'owanie i deduplikacja zapytań, które
+        zmniejszają obciążenie serwisu przechowującego dane, oraz jeden wspólny
+        proces pozyskiwania danych osobowych, których firma prawnie potrzebuje
+        od partnerów zewnętrznych, głównie internetowych biur podróży (OTA),
+        dzięki czemu inne aplikacje nie muszą go implementować.
+      - >-
+        Zaprojektowanie asynchronicznego systemu wysyłania próśb o dokumenty do
+        internetowych biur podróży oraz ich pobierania, przechowywania
+        i przypisywania do spraw. Zespół operacyjny potrzebuje tych dokumentów
+        do obsługi każdej sprawy.
+      - >-
+        Budowa workflowów opartych na agentach AI, używanych przez zespół, m.in.
+        zamieniającego wstępny ticket w Jirze w specyfikację gotową dla agenta
+        (analiza, plan implementacji, ocena).
+      - >-
+        Budowa konfigurowalnego narzędzia do code review opartego na AI, które
+        zgłasza tylko potwierdzone uwagi, wyjaśnione tak, by programiści mogli
+        się z nich uczyć; proponuje poprawki, dodaje komentarze w pull
+        requestach i sprawdza, czy zmiany zostały wprowadzone.
+      - >-
+        Zaprojektowanie systemu wieloagentowego działającego w osobnych git
+        worktrees, który samodzielnie tworzy, ocenia, planuje i implementuje
+        zadania w ramach wspólnych ograniczeń.
+
+  - company: Flyforsinkelse.dk
+    location_en: Wrocław, Poland
+    location_pl: Wrocław
+    roles:
+      - title: Ruby on Rails Developer (Junior → Mid)
+        start: 2017-04
+        end: 2023-05
+    bullets_en:
+      - >-
+        Covered development, infrastructure and data, leading technical work and
+        collaborating with external teams.
+      - >-
+        Designed and implemented integrations with airlines, data providers,
+        internal tools, and customer-support and CRM platforms (Zendesk).
+    bullets_pl:
+      - >-
+        Odpowiedzialność za development, infrastrukturę i dane; prowadzenie prac
+        technicznych i współpraca z zespołami zewnętrznymi.
+      - >-
+        Zaprojektowanie i wdrożenie integracji z liniami lotniczymi, dostawcami
+        danych, platformami obsługi klienta i CRM (Zendesk) oraz narzędziami
+        wewnętrznymi.
+
+  - company: Codica
+    location_en: Kharkiv, Ukraine
+    location_pl: Charków, Ukraina
+    roles:
+      - title: Junior Ruby on Rails Developer
+        start: 2016-03
+        end: 2016-12
+
+education:
+  - degree_en: Master of Computer Science
+    degree_pl: Magister informatyki
+    school_en: Donetsk National University
+    school_pl: Doniecki Uniwersytet Narodowy
+    start: 2011
+    end: 2015
+
+languages:
+  - name_en: English
+    name_pl: angielski
+    level_en: C1
+  - name_en: Polish
+    name_pl: polski
+    level_en: B2
+  - name_en: Ukrainian
+    name_pl: ukraiński
+    level_en: native
+    level_pl: ojczysty
+  - name_en: Russian
+    name_pl: rosyjski
+    level_en: native
+    level_pl: ojczysty
+
+# Printed at the end of the Polish CV PDF only (docs/design.md, Public pages).
+recruitment_consent_pl: >-
+  Wyrażam zgodę na przetwarzanie moich danych osobowych dla potrzeb procesu
+  rekrutacji zgodnie z RODO.
