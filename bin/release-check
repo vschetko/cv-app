@@ -1,0 +1,29 @@
+#!/usr/bin/env ruby
+# Decides whether the Deploy workflow may release. Prints GitHub Actions
+# outputs (version=..., tag=...) on success; prints the reason and exits 1
+# on refusal. Usage:
+#   bin/release-check --changelog CHANGELOG.md --tags v0.1.0,v0.2.0 \
+#     [--rollback vX.Y.Z] [--notes-out notes.md]
+require "optparse"
+require_relative "../lib/release_check"
+
+options = { tags: [] }
+OptionParser.new do |o|
+  o.on("--changelog PATH") { |v| options[:changelog] = v }
+  o.on("--tags LIST", Array) { |v| options[:tags] = v }
+  o.on("--rollback TAG") { |v| options[:rollback] = v }
+  o.on("--notes-out PATH") { |v| options[:notes_out] = v }
+end.parse!
+
+begin
+  result = ReleaseCheck.new(
+    changelog: -> { File.read(options.fetch(:changelog)) },
+    tags: options[:tags],
+    rollback: options[:rollback]
+  ).call
+rescue ReleaseCheck::Refusal => e
+  warn "Refusing to deploy: #{e.message}"
+  exit 1
+end
+File.write(options[:notes_out], "#{result.notes}\n") if options[:notes_out] && result.notes
+puts "version=#{result.version}", "tag=#{result.tag}"
