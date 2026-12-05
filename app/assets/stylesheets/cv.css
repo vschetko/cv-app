@@ -254,13 +254,25 @@ a {
 
 .cv-skills {
   display: grid;
-  gap: 0.9rem;
-  margin: 0;
+  gap: 0.25rem;
+  margin: 0 -1rem;
 
+  /* A skill group lights up as a whole under the pointer, like the cards. */
   div {
     display: grid;
     grid-template-columns: 10rem 1fr;
     gap: 1rem;
+    padding: 0.6rem 1rem;
+    border: 1px solid transparent;
+    border-radius: 0.75rem;
+    transition: background-color 0.2s, border-color 0.2s;
+
+    @media (hover: hover) {
+      &:hover {
+        border-color: var(--cv-border);
+        background: var(--cv-surface);
+      }
+    }
   }
 
   dt {
@@ -272,11 +284,6 @@ a {
 
   dd {
     margin: 0;
-  }
-
-  div:hover li {
-    border-color: rgb(251 191 36 / 0.35);
-    color: var(--cv-heading);
   }
 }
 
@@ -548,10 +555,14 @@ a {
 
   .cv-skills {
     gap: 1pt;
+    margin: 0;
 
     div {
       grid-template-columns: 9rem 1fr;
       gap: 0.75rem;
+      padding: 0;
+      border: 0;
+      background: none;
       break-inside: avoid;
     }
 
