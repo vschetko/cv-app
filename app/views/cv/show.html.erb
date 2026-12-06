@@ -57,7 +57,7 @@
 
     <% other = t("cv.other_language.locale") %>
     <%# A flag, named in text for screen readers; like the contact icons. %>
-    <%= link_to root_path(locale: other == "en" ? nil : other),
+    <%= link_to root_path(locale: other == I18n.default_locale.to_s ? nil : other),
           class: "cv-language", hreflang: other, lang: other, title: t("cv.other_language.label") do %>
       <%= render "cv/icons/flag_#{other}" %>
       <span class="cv-language-code" aria-hidden="true"><%= other.upcase %></span>
@@ -87,7 +87,7 @@
               <dd>
                 <ul class="cv-chips">
                   <% cv_skill_items(group.items).each do |item| %>
-                    <li><span class="cv-chip" data-chips-target="chip"><%= item %></span></li>
+                    <%= cv_chip(item) %>
                   <% end %>
                 </ul>
               </dd>
@@ -139,7 +139,7 @@
       <div class="cv-section-body">
         <ul class="cv-chips cv-chips-plain" data-controller="chips">
           <% @cv.languages.each do |language| %>
-            <li><span class="cv-chip" data-chips-target="chip"><%= language.name %>: <strong><%= language.level %></strong></span></li>
+            <%= cv_chip(safe_join([ "#{language.name}: ", tag.strong(language.level) ])) %>
           <% end %>
         </ul>
       </div>
@@ -163,7 +163,7 @@
             <p class="cv-project-description"><%= project.description %></p>
             <ul class="cv-chips">
               <% cv_skill_items(project.stack).each do |item| %>
-                <li><span class="cv-chip" data-chips-target="chip"><%= item %></span></li>
+                <%= cv_chip(item) %>
               <% end %>
             </ul>
           </article>

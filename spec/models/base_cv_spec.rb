@@ -62,6 +62,16 @@ RSpec.describe BaseCv do
     expect(earlier).not_to be_current
   end
 
+  it "knows the current role and where it is held, and none once it has ended" do
+    expect(cv.current_role.title).to eq("Lead")
+    expect(cv.current_experience.company).to eq("Analytical Engines")
+
+    content["experiences"].first["roles"].first["end"] = "2024-01"
+    ended = described_class.new(content)
+    expect(ended.current_role).to be_nil
+    expect(ended.current_experience).to be_nil
+  end
+
   it "reads projects in the current locale, with an optional link and context" do
     engine, notes = cv.projects
 

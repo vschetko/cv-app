@@ -3,9 +3,10 @@
 <% first_name, last_name = profile.name.split(" ", 2) %>
 <meta name="description" content="<%= cv.meta_description %>">
 <link rel="canonical" href="<%= root_url %>">
-<link rel="alternate" hreflang="en" href="<%= root_url(locale: nil) %>">
-<link rel="alternate" hreflang="pl" href="<%= root_url(locale: :pl) %>">
-<link rel="alternate" hreflang="x-default" href="<%= root_url(locale: nil) %>">
+<% cv_urls.each do |locale, url| %>
+<link rel="alternate" hreflang="<%= locale %>" href="<%= url %>">
+<% end %>
+<link rel="alternate" hreflang="x-default" href="<%= cv_url(I18n.default_locale) %>">
 
 <meta property="og:type" content="profile">
 <meta property="og:title" content="<%= content_for(:title) %>">
@@ -15,8 +16,10 @@
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="<%= t("cv.photo_alt", name: profile.name) %>">
-<meta property="og:locale" content="<%= I18n.locale == :pl ? "pl_PL" : "en_US" %>">
-<meta property="og:locale:alternate" content="<%= I18n.locale == :pl ? "en_US" : "pl_PL" %>">
+<meta property="og:locale" content="<%= cv_og_locale(I18n.locale) %>">
+<% (I18n.available_locales - [ I18n.locale ]).each do |locale| %>
+<meta property="og:locale:alternate" content="<%= cv_og_locale(locale) %>">
+<% end %>
 <meta property="profile:first_name" content="<%= first_name %>">
 <meta property="profile:last_name" content="<%= last_name %>">
 <meta name="twitter:card" content="summary_large_image">

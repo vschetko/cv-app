@@ -54,6 +54,11 @@ class BaseCv
 
   def summary = translated(@content, "summary")
 
+  # Where the owner works now, and as what: the experience whose latest role
+  # hasn't ended.
+  def current_experience = experiences.find { |experience| experience.roles.first.current? }
+  def current_role = current_experience&.roles&.first
+
   def skill_groups
     @content.fetch("skills", []).map do |group|
       SkillGroup.new(name: translated(group, "group"), items: translated(group, "items"))

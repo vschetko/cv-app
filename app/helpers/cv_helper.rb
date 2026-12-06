@@ -1,4 +1,22 @@
 module CvHelper
+  OG_LOCALES = { en: "en_US", pl: "pl_PL" }.freeze
+
+  # The CV's address in a language: English at "/", the others under their
+  # code ("/pl").
+  def cv_url(locale)
+    root_url(locale: locale.to_sym == I18n.default_locale ? nil : locale)
+  end
+
+  # The CV's address in each language, keyed by language code.
+  def cv_urls
+    I18n.available_locales.to_h { |locale| [ locale.to_s, cv_url(locale) ] }
+  end
+
+  # Open Graph's name for a language ("pl_PL").
+  def cv_og_locale(locale)
+    OG_LOCALES.fetch(locale.to_sym)
+  end
+
   # "Jun 2025 – Present", with machine-readable <time> elements.
   def cv_period(role)
     to = role.current? ? t("cv.present") : cv_month(role.end_on)
@@ -34,6 +52,12 @@ module CvHelper
     tag.span(chars, class: "cv-path", aria: { hidden: true })
   end
 
+  # One skill (or language) in a list of chips: plain text in the HTML; the
+  # chips controller makes it a toggle button in the browser.
+  def cv_chip(content)
+    tag.li(tag.span(content, class: "cv-chip", data: { chips_target: "chip" }))
+  end
+
   # Splits a skills line such as "AWS (EC2, S3), Docker · GitHub Actions" into
   # items at top-level commas and middle dots, keeping parentheses together.
   def cv_skill_items(line)
@@ -59,14 +83,13 @@ module CvHelper
   # home city, school, skills and languages. The email stays out, as in the HTML.
   def cv_structured_data(cv)
     profile = cv.profile
-    current = cv.experiences.find { |experience| experience.roles.first.current? }
     person = {
       "@type": "Person",
       name: profile.name,
       description: profile.headline,
       image: image_url("profile.jpg"),
-      jobTitle: current&.roles&.first&.title,
-      worksFor: current && { "@type": "Organization", name: current.company },
+      jobTitle: cv.current_role&.title,
+      worksFor: cv.current_experience && { "@type": "Organization", name: cv.current_experience.company },
       homeLocation: { "@type": "Place", name: profile.location },
       alumniOf: cv.education.map { |entry| { "@type": "CollegeOrUniversity", name: entry.school } }.presence,
       knowsAbout: cv.skill_groups.flat_map { |group| cv_skill_items(group.items) }.presence,
