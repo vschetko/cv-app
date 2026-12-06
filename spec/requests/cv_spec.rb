@@ -1,0 +1,254 @@
+require "rails_helper"
+
+RSpec.describe "Base CV page", type: :request do
+  def page = Capybara.string(response.body)
+
+  it "shows the CV in English at /" do
+    get "/"
+
+    expect(response).to have_http_status(:ok)
+    expect(page).to have_css("html[lang=en]")
+    expect(page).to have_css("h1", text: "Valerii Shchetko", count: 1)
+    expect(page).to have_css("h2", text: "Experience")
+    expect(page).to have_text("Jun 2023 – Present")
+  end
+
+  it "shows the CV in Polish at /pl" do
+    get "/pl"
+
+    expect(response).to have_http_status(:ok)
+    expect(page).to have_css("html[lang=pl]")
+    expect(page).to have_css("h2", text: "Doświadczenie")
+    expect(page).to have_text("cze 2023 – obecnie")
+  end
+
+  it "sends /en to / for good, so English has one address" do
+    get "/en"
+
+    expect(response).to have_http_status(:moved_permanently)
+    expect(response).to redirect_to("/")
+  end
+
+  it "has no page for other locales" do
+    get "/de"
+
+    expect(response).to have_http_status(:not_found)
+  end
+
+  it "sends skills and languages as plain text, since reader modes and parsers drop buttons" do
+    get "/"
+
+    expect(page).to have_no_css("main button")
+    expect(page).to have_no_css(".cv-chip[role]")
+    expect(page).to have_css("li > span.cv-chip", text: "PostgreSQL")
+    expect(page).to have_css("li > span.cv-chip", text: "Polish: B2")
+  end
+
+  it "shows sections in the agreed order" do
+    get "/"
+
+    expect(page.all("h2").map(&:text)).to eq(%w[Summary Skills Experience Education Languages Projects])
+  end
+
+  it "links each language version to the other, as a flag named in text" do
+    get "/"
+    expect(page).to have_link("Polski", href: "/pl")
+    expect(page).to have_css('a.cv-language[href="/pl"] svg.cv-flag[aria-hidden="true"] + .cv-language-code', text: "PL")
+
+    get "/pl"
+    expect(page).to have_link("English", href: "/")
+    expect(page).to have_css('a.cv-language[href="/"] svg.cv-flag[aria-hidden="true"] + .cv-language-code', text: "EN")
+  end
+
+  it "sets the theme before the first paint and offers a day/night switch" do
+    get "/"
+
+    expect(response.body).to match(%r{<head>.*localStorage\.getItem\("theme"\).*</head>}m)
+    expect(page).to have_css('main + button.cv-theme[role="switch"][hidden]', visible: :all)
+    expect(page).to have_css(".cv-theme .cv-visually-hidden", text: "Dark theme", visible: :all)
+  end
+
+  it "keeps the email address out of the HTML as one string" do
+    get "/"
+
+    expect(response.body).not_to include("val@shchetkov.dev")
+    expect(page).to have_css("noscript", text: "Email: val (at) shchetkov.dev", visible: :all)
+    expect(page).to have_css('a[data-controller="email"][data-email-user-value="val"][data-email-domain-value="shchetkov.dev"]')
+  end
+
+  it "links the contact icons, with text for screen readers and print" do
+    get "/"
+
+    expect(page).to have_css('a[data-controller="email"] svg.cv-icon-envelope[aria-hidden="true"]')
+    expect(page).to have_css("a[title='Email'] .cv-contact-text")
+    expect(page).to have_link("LinkedIn: linkedin.com/in/valeriy-shchetko", href: "https://www.linkedin.com/in/valeriy-shchetko/")
+    expect(page).to have_css('a[href="https://www.linkedin.com/in/valeriy-shchetko/"] svg.cv-icon-linkedin')
+    expect(page).to have_link("GitHub: github.com/vschetko", href: "https://github.com/vschetko")
+    expect(page).to have_css('a[rel="me"][href="https://github.com/vschetko"] svg.cv-icon-github[aria-hidden="true"]')
+  end
+
+  it "lists the projects, linking only the one with a public repository" do
+    get "/"
+
+    projects = page.find("section[aria-labelledby='projects']")
+    expect(projects.all("h3").map { _1.text.strip }).to eq([
+      "shchetkov.dev",
+      "shipIT · In progress, coming soon",
+      "Ticket preparation agent · Internal tool at AirHelp",
+      "Multi-agent development setup · Internal tool at AirHelp"
+    ])
+    expect(projects).to have_css(
+      'h3 a.cv-project-repo[href="https://github.com/vschetko/cv-app"][target="_blank"][rel="noopener"]' \
+      '[aria-label="Source code of shchetkov.dev on GitHub"] svg.cv-icon-github[aria-hidden="true"]'
+    )
+    expect(projects).to have_css("a.cv-project-repo", count: 1)
+    expect(projects.find("article", text: "Ticket preparation agent")).to have_css("li > span.cv-chip", text: "MCP")
+    expect(page).to have_css('.cv-nav a[href="#projects"]', text: "Projects")
+
+    get "/pl"
+    expect(page).to have_css("h2", text: "Projekty")
+    expect(page).to have_css("h3", text: "Agent do przygotowania ticketów · Narzędzie wewnętrzne w AirHelp")
+  end
+
+  it "lists each title held at a company with its own dates" do
+    get "/"
+    expect(page).to have_css(".cv-role", text: "Full-stack Developer Mar 2020 – Mar 2023")
+    expect(page).to have_css(".cv-role", text: "Ruby on Rails Developer Jan 2018 – Feb 2020")
+    expect(page).to have_css(".cv-role", text: "Junior Ruby on Rails Developer Apr 2017 – Dec 2017")
+
+    get "/pl"
+    expect(page).to have_css(".cv-role", text: "Junior Ruby on Rails Developer kwi 2017 – gru 2017")
+  end
+
+  it "shows AirHelp as one title held since June 2023" do
+    get "/"
+
+    card = page.find("#experience + .cv-section-body article.cv-card", text: "AirHelp")
+    expect(card.all(".cv-role strong").map(&:text)).to eq([ "Product Engineer (Ruby on Rails)" ])
+    expect(card).to have_css(".cv-role", text: "Jun 2023 – Present")
+  end
+
+  it "puts a job's bullets right after its latest title, so parsers credit them to it" do
+    get "/"
+
+    card = page.find("article.cv-card", text: "Flyforsinkelse.dk")
+    after_bullets = card.all(".cv-bullets ~ .cv-role").map { _1.find("strong").text }
+    expect(card.first(".cv-role").find("strong").text).to eq("Full-stack Developer")
+    expect(after_bullets).to eq([ "Ruby on Rails Developer", "Junior Ruby on Rails Developer" ])
+  end
+
+  it "shows each job's company and location, the separator kept out of the location" do
+    get "/"
+
+    expect(page).to have_css("h3 .cv-muted", exact_text: "· Wrocław, Poland")
+    expect(page).to have_css("h3 .cv-muted .cv-separator", text: "·")
+  end
+
+  it "ends with a footer that says when the CV was last updated" do
+    get "/"
+    expect(page).to have_css("footer p", exact_text: "© #{Date.current.year} · Valerii Shchetko · Updated Dec 2026")
+    expect(page).to have_css('footer time[datetime="2026-12-06"]', text: "Dec 2026")
+
+    get "/pl"
+    expect(page).to have_css("footer p", text: "Aktualizacja: gru 2026")
+  end
+
+  it "gives the site's address in the current language, for print only" do
+    get "/"
+    expect(page).to have_css('.cv-contact li.print-only a[href="http://www.example.com/"]', text: "Website: www.example.com", visible: :all)
+
+    get "/pl"
+    expect(page).to have_css('.cv-contact li.print-only a[href="http://www.example.com/pl"]', text: "Strona: www.example.com/pl", visible: :all)
+  end
+
+  it "has the recruitment consent line on the Polish page only, for print" do
+    get "/pl"
+    expect(page).to have_css(".cv-consent.print-only", text: "RODO", visible: :all)
+
+    get "/"
+    expect(page).to have_no_css(".cv-consent", visible: :all)
+  end
+
+  describe "tags for search engines and link previews" do
+    it "lets the page be indexed, with its own title and description per language" do
+      get "/"
+      expect(page).to have_no_css('meta[name="robots"]', visible: :all)
+      expect(page).to have_title("Valerii Shchetko – Product Engineer · Ruby on Rails, full-stack")
+      english_description = page.find('meta[name="description"]', visible: :all)[:content]
+
+      get "/pl"
+      polish_description = page.find('meta[name="description"]', visible: :all)[:content]
+
+      expect([ english_description, polish_description ]).to all(be_present)
+      expect(polish_description).not_to eq(english_description)
+    end
+
+    it "lists both language versions and x-default with absolute URLs, the same on both pages" do
+      sets = [ "/", "/pl" ].map do |path|
+        get path
+        page.all('link[rel="alternate"][hreflang]', visible: :all).to_h { |link| [ link[:hreflang], link[:href] ] }
+      end
+
+      expect(sets.uniq.size).to eq(1)
+      expect(sets.first).to eq(
+        "en" => "http://www.example.com/",
+        "pl" => "http://www.example.com/pl",
+        "x-default" => "http://www.example.com/"
+      )
+    end
+
+    it "points the canonical URL at the page itself" do
+      get "/pl"
+
+      expect(page).to have_css('link[rel="canonical"][href="http://www.example.com/pl"]', visible: :all)
+    end
+
+    it "has the Open Graph tags a profile needs" do
+      get "/pl"
+
+      og = page.all("meta[property]", visible: :all).to_h { |meta| [ meta[:property], meta[:content] ] }
+      expect(og).to include(
+        "og:type" => "profile",
+        "og:url" => "http://www.example.com/pl",
+        "og:locale" => "pl_PL",
+        "profile:first_name" => "Valerii",
+        "profile:last_name" => "Shchetko"
+      )
+      expect(og["og:image"]).to match(%r{\Ahttp://www\.example\.com/assets/og-image-\w+\.jpg\z})
+      expect(og["og:title"]).to be_present
+    end
+
+    it "describes the owner as a Person on a ProfilePage" do
+      get "/"
+
+      script = page.find('script[type="application/ld+json"]', visible: :all)
+      data = JSON.parse(script.text(:all))
+
+      expect(data).to include("@context" => "https://schema.org", "@type" => "ProfilePage")
+      expect(data["mainEntity"]).to include(
+        "@type" => "Person",
+        "name" => "Valerii Shchetko",
+        "sameAs" => [ "https://www.linkedin.com/in/valeriy-shchetko/", "https://github.com/vschetko" ]
+      )
+      expect(data["mainEntity"]["image"]).to match(%r{/assets/profile-\w+\.jpg\z})
+    end
+
+    it "dates the ProfilePage and describes the Person's job, home, school, skills and languages" do
+      get "/"
+
+      data = JSON.parse(page.find('script[type="application/ld+json"]', visible: :all).text(:all))
+      person = data["mainEntity"]
+
+      expect(data).to include("dateCreated" => "2026-12-05", "dateModified" => "2026-12-06")
+      expect(person).to include(
+        "jobTitle" => "Product Engineer (Ruby on Rails)",
+        "worksFor" => { "@type" => "Organization", "name" => "AirHelp" },
+        "homeLocation" => { "@type" => "Place", "name" => "Wrocław, Poland" },
+        "alumniOf" => [ { "@type" => "CollegeOrUniversity", "name" => "Donetsk National University" } ],
+        "knowsLanguage" => [ "English", "Polish", "Ukrainian", "Russian" ]
+      )
+      expect(person["knowsAbout"]).to include("Ruby on Rails", "PostgreSQL", "Domain-Driven Design (DDD)")
+      expect(person).not_to have_key("email")
+    end
+  end
+end

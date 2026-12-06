@@ -1,1 +1,8 @@
-# See https://www.robotstxt.org/robotstxt.html for documentation on how to use the robots.txt file
+# Every crawler may read the whole site, AI search crawlers included
+# (OAI-SearchBot, ChatGPT-User, PerplexityBot, ClaudeBot): the CV is public
+# and meant to be found. The CV PDF keeps itself out of search results with
+# an X-Robots-Tag header instead (docs/cv-format.md).
+User-agent: *
+Allow: /
+
+Sitemap: https://shchetkov.dev/sitemap.xml

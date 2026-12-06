@@ -1,0 +1,30 @@
+pl:
+  date:
+    abbr_month_names: [~, sty, lut, mar, kwi, maj, cze, lip, sie, wrz, paź, lis, gru]
+    formats:
+      month_year: "%b %Y"
+  cv:
+    title: "%{name} – %{headline}"
+    photo_alt: "Zdjęcie: %{name}"
+    email_title: E-mail
+    present: obecnie
+    updated: "Aktualizacja:"
+    project_source: Kod źródłowy %{name} na GitHubie
+    website: Strona
+    theme:
+      label: Ciemny motyw
+      to_light: Przełącz na jasny motyw
+      to_dark: Przełącz na ciemny motyw
+    other_language:
+      locale: en
+      name: English
+      label: Read the CV in English
+    sections:
+      navigation: Sekcje
+      contact: Kontakt
+      summary: Podsumowanie
+      skills: Umiejętności
+      experience: Doświadczenie
+      projects: Projekty
+      education: Wykształcenie
+      languages: Języki

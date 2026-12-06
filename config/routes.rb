@@ -1,17 +1,16 @@
 Rails.application.routes.draw do
-  # Define your application routes per the DSL in https://guides.rubyonrails.org/routing.html
-
   # Reveal health status on /up that returns 200 if the app boots with no exceptions, otherwise 500.
   # Can be used by load balancers and uptime monitors to verify that the app is live.
   get "up" => "rails/health#show", as: :rails_health_check
 
-  # Placeholder until the Base CV is ready (build order step 5).
-  root "coming_soon#show"
+  # The sitemap for search engines; robots.txt (in public/) points to it.
+  get "sitemap.xml", to: "sitemaps#show", as: :sitemap, defaults: { format: :xml }
 
-  # Render dynamic PWA files from app/views/pwa/* (remember to link manifest in application.html.erb)
-  # get "manifest" => "rails/pwa#manifest", as: :pwa_manifest
-  # get "service-worker" => "rails/pwa#service_worker", as: :pwa_service_worker
+  # English lives at "/", so "/en" would be a duplicate URL: send it home for good.
+  get "en", to: redirect("/", status: 301)
 
-  # Defines the root path route ("/")
-  # root "posts#index"
+  # The Base CV: "/" in English, "/pl" in Polish.
+  scope "(:locale)", locale: /pl/ do
+    root "cv#show"
+  end
 end

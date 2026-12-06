@@ -46,7 +46,7 @@ All content is edited in the admin area and stored in the database, so updates g
 
 Until the models exist, the Base CV's content is one YAML file in the repo, with `_en`/`_pl` field pairs as in ADR 0002 and the same PL→EN fallback. The views read it through a small plain Ruby object, so the models can replace the file later without changing the views. Changing the content then means a deploy.
 
-- Models: `Profile` (name, headline, summary and Availability, an "open to work" flag), `Experience`, `Education`, `Skill`, `Project`, `Link`, `CurrentFocus`
+- Models: `Profile` (name, headline, summary, location, email and Availability, an "open to work" flag), `Experience`, `Education`, `Skill`, `Project`, `Link`, `CurrentFocus`
 - Each list model has an explicit ordering; description fields hold Markdown
 - Translations (see ADR 0002): explicit `*_en` and `*_pl` columns, read through a small hand-written concern, so `record.title` returns the current locale's value. A missing PL value falls back to EN.
 - `CurrentFocus`: text in EN and PL and an `eta_at` timestamp
@@ -78,7 +78,7 @@ Until the models exist, the Base CV's content is one YAML file in the repo, with
 - A Variant opens in its default locale
 - Interface strings live in `config/locales/{en,pl}.yml`
 - The Base CV is public and indexed, with a proper `<title>` and meta description per language, Open Graph tags, and JSON-LD `ProfilePage` markup with the owner as `Person`
-- The CV's structure, the page layout and the PDF rules are in `docs/cv-format.md`. Section order: Profile header, Summary, Skills, Experience, Projects, Education, Languages
+- The CV's structure, the page layout and the PDF rules are in `docs/cv-format.md`. Section order: Profile header, Summary, Skills, Experience, Education, Languages, Projects
 - The photo appears in the page header, the Open Graph image and the JSON-LD, never in the CV PDF
 - The **CV PDF** is pre-rendered by headless Chrome from the page and its print stylesheet (ADR 0006), one per language, behind a "Download PDF" link:
   - `/cv.pdf` and `/pl/cv.pdf`, sent with a `<First>-<Last>-CV[-PL].pdf` file name and `X-Robots-Tag: noindex`, so search results point to the page
