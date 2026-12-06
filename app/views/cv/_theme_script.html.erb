@@ -1,0 +1,14 @@
+<%# Sets the theme on <html> before the first paint, so the page never
+    flashes in the wrong one: the visitor's choice (saved by the theme
+    controller), or else the system's, or else dark. Inline on purpose:
+    an external script would load too late. %>
+<%= javascript_tag nonce: true do %>
+  (function () {
+    var theme
+    try { theme = localStorage.getItem("theme") } catch (e) {}
+    if (theme !== "light" && theme !== "dark") {
+      theme = window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark"
+    }
+    document.documentElement.dataset.theme = theme
+  })()
+<% end %>

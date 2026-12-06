@@ -8,6 +8,12 @@ pl:
     photo_alt: "Zdjęcie: %{name}"
     email_title: E-mail
     present: obecnie
+    updated: "Aktualizacja:"
+    project_source: Kod źródłowy %{name} na GitHubie
+    theme:
+      label: Ciemny motyw
+      to_light: Przełącz na jasny motyw
+      to_dark: Przełącz na ciemny motyw
     other_language:
       locale: en
       name: English
@@ -18,5 +24,6 @@ pl:
       summary: Podsumowanie
       skills: Umiejętności
       experience: Doświadczenie
+      projects: Projekty
       education: Wykształcenie
       languages: Języki

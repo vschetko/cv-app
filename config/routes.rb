@@ -3,6 +3,9 @@ Rails.application.routes.draw do
   # Can be used by load balancers and uptime monitors to verify that the app is live.
   get "up" => "rails/health#show", as: :rails_health_check
 
+  # The sitemap for search engines; robots.txt (in public/) points to it.
+  get "sitemap.xml", to: "sitemaps#show", as: :sitemap, defaults: { format: :xml }
+
   # English lives at "/", so "/en" would be a duplicate URL: send it home for good.
   get "en", to: redirect("/", status: 301)
 

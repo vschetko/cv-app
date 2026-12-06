@@ -26,6 +26,11 @@ RSpec.describe BaseCv do
           "bullets_en" => [ "Built the engine." ]
         }
       ],
+      "projects" => [
+        { "name_en" => "Engine", "name_pl" => "Silnik", "description_en" => "Computes.", "stack" => "Ruby, Go",
+          "url" => "https://example.com/engine" },
+        { "name_en" => "Notes", "context_en" => "Internal", "description_en" => "Annotates.", "stack" => "SQL" }
+      ],
       "recruitment_consent_pl" => "Zgoda."
     }
   end
@@ -57,6 +62,17 @@ RSpec.describe BaseCv do
     expect(earlier).not_to be_current
   end
 
+  it "reads projects in the current locale, with an optional link and context" do
+    engine, notes = cv.projects
+
+    expect(engine).to have_attributes(name: "Engine", stack: "Ruby, Go", url: "https://example.com/engine", context: nil)
+    expect(notes).to have_attributes(name: "Notes", context: "Internal", url: nil)
+    I18n.with_locale(:pl) do
+      expect(cv.projects.map(&:name)).to eq(%w[Silnik Notes])
+      expect(cv.projects.last.description).to eq("Annotates.")
+    end
+  end
+
   it "returns empty lists for sections the content leaves out" do
     expect(cv.skill_groups).to eq([])
     expect(cv.education).to eq([])
@@ -71,8 +87,10 @@ RSpec.describe BaseCv do
         I18n.with_locale(locale) do
           expect(cv.profile.name).to eq("Valerii Shchetko")
           expect([ cv.profile.headline, cv.summary, cv.meta_description ]).to all(be_present)
+          expect(cv.meta_description.length).to be <= 160 # longer gets cut off in search results
           expect(cv.skill_groups).to all(have_attributes(name: be_present, items: be_present))
           expect(cv.experiences).to all(have_attributes(company: be_present, roles: be_present))
+          expect(cv.projects).to all(have_attributes(name: be_present, description: be_present, stack: be_present))
           expect(cv.education).to be_present
           expect(cv.languages).to all(have_attributes(name: be_present, level: be_present))
         end

@@ -41,16 +41,90 @@
   color-scheme: dark;
 
   --cv-background: #0b1220;
+  --cv-glow: rgb(59 130 246 / 0.2);
   --cv-surface: rgb(148 163 184 / 0.06);
+  --cv-shade: rgb(148 163 184 / 0.04);
+  --cv-shade-item: rgb(148 163 184 / 0.05);
   --cv-border: rgb(148 163 184 / 0.14);
   --cv-heading: #f1f5f9;
   --cv-text: #cbd5e1;
   --cv-muted: #8b9bb4;
   --cv-accent: #fbbf24;
   --cv-accent-soft: rgb(251 191 36 / 0.12);
+  --cv-accent-border: rgb(251 191 36 / 0.6);
   --cv-available: #34d399;
+  --cv-available-soft: rgb(52 211 153 / 0.1);
+  --cv-available-ring: rgb(52 211 153 / 0.25);
+  --cv-available-border: rgb(52 211 153 / 0.35);
+  --cv-available-border-strong: rgb(52 211 153 / 0.6);
+  --cv-pill: rgb(11 18 32 / 0.8);
   --cv-font: "Geist", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
   --cv-mono: "Geist Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+}
+
+/* The light theme: a soft blue-gray, slate text, and darker amber and green,
+   each at least 4.5:1 on the background (WCAG AA). The theme is set on
+   <html data-theme> before the first paint (cv/_theme_script), from the
+   visitor's choice or else the system's; without JavaScript the page stays
+   dark. */
+:root[data-theme="light"] {
+  color-scheme: light;
+
+  --cv-background: #e8edf4;
+  --cv-glow: rgb(59 130 246 / 0.12);
+  --cv-surface: rgb(255 255 255 / 0.45);
+  --cv-shade: rgb(15 23 42 / 0.035);
+  --cv-shade-item: rgb(15 23 42 / 0.045);
+  --cv-border: rgb(15 23 42 / 0.13);
+  --cv-heading: #0f172a;
+  --cv-text: #1e293b;
+  --cv-muted: #475569;
+  --cv-accent: #a34a07;
+  --cv-accent-soft: rgb(163 74 7 / 0.08);
+  --cv-accent-border: rgb(163 74 7 / 0.5);
+  --cv-available: #036c4f;
+  --cv-available-soft: rgb(3 108 79 / 0.08);
+  --cv-available-ring: rgb(3 108 79 / 0.2);
+  --cv-available-border: rgb(3 108 79 / 0.3);
+  --cv-available-border-strong: rgb(3 108 79 / 0.5);
+  --cv-pill: rgb(232 237 244 / 0.85);
+  --cv-sun: #d99a00; /* golden yellow */
+}
+
+/* Thin, grayscale-smoothed glyphs suit light text on dark; dark text on a
+   light background reads crisper with the system's own smoothing. */
+:root[data-theme="light"] body {
+  -webkit-font-smoothing: auto;
+}
+
+/* Switching themes: the new theme spreads from the switch in a widening
+   circle with a soft, gradient edge (a View Transition, theme controller).
+   Browsers without View Transitions, and visitors who ask for reduced
+   motion, get the new theme at once. */
+@property --cv-reveal {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+::view-transition-new(root) {
+  --cv-reveal-edge: 14rem;
+  -webkit-mask-image: radial-gradient(circle at var(--cv-reveal-x, 100%) var(--cv-reveal-y, 100%),
+    #000 var(--cv-reveal), transparent calc(var(--cv-reveal) + var(--cv-reveal-edge)));
+  mask-image: radial-gradient(circle at var(--cv-reveal-x, 100%) var(--cv-reveal-y, 100%),
+    #000 var(--cv-reveal), transparent calc(var(--cv-reveal) + var(--cv-reveal-edge)));
+  animation: cv-reveal 0.8s cubic-bezier(0.4, 0, 0.2, 1) both;
+}
+
+@keyframes cv-reveal {
+  from { --cv-reveal: -14rem; }
+  to { --cv-reveal: 150vmax; }
 }
 
 * {
@@ -64,7 +138,7 @@ html {
 body {
   margin: 0;
   background:
-    radial-gradient(60rem 40rem at 0% 0%, rgb(59 130 246 / 0.12), transparent 70%),
+    radial-gradient(90rem 60rem at 0% 0%, var(--cv-glow), transparent 70%),
     var(--cv-background);
   background-attachment: fixed;
   color: var(--cv-text);
@@ -115,7 +189,7 @@ a {
   display: flex;
   flex-direction: column;
   align-self: start;
-  padding: 4rem 0 3rem;
+  padding: 4rem 0 1.5rem;
 
   h1 {
     margin: 1.25rem 0 0.25rem;
@@ -152,9 +226,9 @@ a {
   gap: 0.5rem;
   margin-top: 0.5rem;
   padding: 0.3rem 0.8rem;
-  border: 1px solid rgb(52 211 153 / 0.35);
+  border: 1px solid var(--cv-available-border);
   border-radius: 999px;
-  background: rgb(52 211 153 / 0.1);
+  background: var(--cv-available-soft);
   color: var(--cv-available);
   font-size: 0.85rem;
   font-weight: 500;
@@ -164,7 +238,7 @@ a {
     height: 0.5rem;
     border-radius: 50%;
     background: currentColor;
-    box-shadow: 0 0 0 3px rgb(52 211 153 / 0.25);
+    box-shadow: 0 0 0 3px var(--cv-available-ring);
     content: "";
   }
 }
@@ -213,6 +287,11 @@ a {
     color: var(--cv-accent);
   }
 
+  /* GitHub's mark is black on light pages; on this dark one it turns white. */
+  .cv-icon-github {
+    color: var(--cv-heading);
+  }
+
   /* LinkedIn's own colours: the blue square with a white "in". */
   .cv-icon-linkedin {
     color: #0a66c2;
@@ -221,6 +300,14 @@ a {
       fill: #fff;
     }
   }
+}
+
+/* The email address as text, for visitors without JavaScript. */
+.cv-contact-noscript {
+  margin: 0.75rem 0 0;
+  color: var(--cv-muted);
+  font-family: var(--cv-mono);
+  font-size: 0.85rem;
 }
 
 .cv-contact-text,
@@ -246,40 +333,50 @@ a {
 
   a {
     display: inline-flex;
-    align-items: center;
-    gap: 0.75rem;
+    align-items: baseline;
     color: var(--cv-muted);
     font-size: 0.75rem;
     font-weight: 600;
     letter-spacing: 0.12em;
     text-decoration: none;
     text-transform: uppercase;
-    transition: color 0.2s, transform 0.2s;
+    transition: color 0.2s;
 
+    /* A shell prompt, "~>", that slides in before the highlighted section's
+       link (and, greyed, before a hovered one), like the paths on the right.
+       Its width includes the space before the label. */
     &::before {
-      width: 2rem;
-      height: 1px;
-      background: currentColor;
-      transition: width 0.2s, background-color 0.2s;
-      content: "";
+      display: inline-block;
+      overflow: hidden;
+      width: 0;
+      color: var(--cv-available);
+      font-family: var(--cv-mono);
+      font-size: 1.1em;
+      font-weight: 500;
+      letter-spacing: 0;
+      white-space: nowrap;
+      opacity: 0;
+      transition: width 0.18s ease-out, opacity 0.18s ease-out, color 0.2s;
+      content: "~>";
     }
 
     &:hover {
       color: var(--cv-heading);
 
       &::before {
-        width: 4rem;
+        width: 3ch;
+        color: var(--cv-muted);
+        opacity: 1;
       }
     }
 
-    /* The section being read: moved right, with a longer amber line. */
-    &[aria-current] {
+    &.is-highlighted {
       color: var(--cv-heading);
-      transform: translateX(0.5rem);
 
       &::before {
-        width: 4rem;
-        background: var(--cv-accent);
+        width: 3ch;
+        color: var(--cv-available);
+        opacity: 1;
       }
     }
   }
@@ -292,13 +389,13 @@ a {
   align-items: center;
   gap: 0.6rem;
   align-self: flex-start;
+  margin-top: 2rem;
   color: var(--cv-muted);
   font-size: 0.8rem;
   font-weight: 600;
   letter-spacing: 0.12em;
   text-decoration: none;
   transition: color 0.15s;
-  margin-top: 2rem;
   -webkit-tap-highlight-color: transparent;
 
   &:hover .cv-flag,
@@ -327,12 +424,195 @@ a {
   transition: transform 0.15s ease, filter 0.15s, opacity 0.15s;
 }
 
+/* The day/night switch, pinned to the bottom right corner (clear of the
+   iPhone home bar): a small track with a sun and a moon, the knob behind
+   the current theme's. Grayed out like the flag until hovered or focused,
+   except the sun, golden while the light theme is on. */
+.cv-theme {
+  position: fixed;
+  right: max(1.25rem, env(safe-area-inset-right));
+  bottom: max(1.25rem, env(safe-area-inset-bottom));
+  z-index: 10;
+  display: inline-flex;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: var(--cv-pill);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  color: var(--cv-muted);
+  cursor: pointer;
+  transition: color 0.15s;
+  -webkit-tap-highlight-color: transparent;
+
+  &[hidden] {
+    display: none;
+  }
+
+  &:hover,
+  &:focus-visible,
+  &:active {
+    color: var(--cv-heading);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--cv-available);
+    outline-offset: 3px;
+    border-radius: 999px;
+  }
+}
+
+.cv-theme-track {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.2rem;
+  border: 1px solid var(--cv-border);
+  border-radius: 999px;
+
+  /* The knob: under the moon when the switch is on (dark), under the sun
+     when off (light). */
+  &::before {
+    position: absolute;
+    top: 0.2rem;
+    left: 0.2rem;
+    width: 1.25rem;
+    height: 1.25rem;
+    border-radius: 50%;
+    background: var(--cv-surface);
+    box-shadow: 0 0 0 1px var(--cv-border);
+    transition: transform 0.2s ease;
+    content: "";
+  }
+}
+
+.cv-theme[aria-checked="true"] .cv-theme-track::before {
+  transform: translateX(calc(1.25rem + 0.35rem));
+}
+
+.cv-theme[aria-checked="false"] .cv-theme-sun {
+  color: var(--cv-sun);
+}
+
+.cv-theme-icon {
+  position: relative; /* above the knob */
+  display: block;
+  width: 1.25rem;
+  height: 1.25rem;
+  padding: 0.15rem;
+}
+
+/* Touch screens: a larger area to tap on both controls, without changing
+   how they look (the padding is taken back with a negative margin). */
+@media (pointer: coarse) {
+  .cv-language {
+    margin: -0.6rem;
+    padding: 0.6rem;
+  }
+
+  .cv-theme {
+    padding: 0.35rem;
+  }
+}
+
 /* The CV itself: one column. */
 .cv-content {
   padding-top: 4rem;
 
+  /* Each section is a title over a box with its content. One section at a
+     time is highlighted (see the section-nav controller: the one under the
+     pointer, or else the one being read), like its link in the sidebar: its
+     box gets a faint shade. After a
+     section link is clicked, a band of light sweeps once across the box, to
+     show where the page landed. */
+  section + section {
+    margin-top: 2rem;
+  }
+
+  /* The box's left edge lines up with the start of the title's "..>". */
+  .cv-section-body {
+    position: relative;
+    isolation: isolate; /* keeps the highlight below behind the text */
+    padding: 1rem 1.5rem;
+
+    /* The highlight: a faint shade, feathered into the page so the box has
+       no visible outline. It reaches a little past the box, so the fade sits
+       around the box's edge. It's a pseudo-element so the feathering mask
+       doesn't fade the text too. */
+    &::before {
+      position: absolute;
+      inset: -0.75rem -1.5rem -0.75rem -0.75rem;
+      pointer-events: none;
+      mask-image:
+        linear-gradient(90deg, transparent, #000 1.5rem, #000 calc(100% - 1.5rem), transparent),
+        linear-gradient(transparent, #000 1.5rem, #000 calc(100% - 1.5rem), transparent);
+      mask-composite: intersect;
+      content: "";
+      z-index: -1;
+      background: var(--cv-shade);
+      opacity: 0;
+      transition: opacity 0.4s;
+    }
+  }
+
+  section.is-highlighted .cv-section-body::before {
+    opacity: 1;
+  }
+
+  /* Skills and Experience are made of items (skill groups, jobs): the item
+     under the pointer gets the shade instead of the whole section. */
+  .cv-section-body:has(.cv-skills, .cv-card h3)::before {
+    display: none;
+  }
+
+  .cv-skills > div,
+  .cv-card:has(h3) {
+    position: relative;
+    isolation: isolate;
+
+    &::before {
+      position: absolute;
+      z-index: -1;
+      inset: -0.6rem -1.5rem;
+      pointer-events: none;
+      background: var(--cv-shade-item);
+      opacity: 0;
+      mask-image:
+        linear-gradient(90deg, transparent, #000 1.25rem, #000 calc(100% - 1.25rem), transparent),
+        linear-gradient(transparent, #000 0.75rem, #000 calc(100% - 0.75rem), transparent);
+      mask-composite: intersect;
+      transition: opacity 0.3s;
+      content: "";
+    }
+  }
+
+  .cv-card:has(h3)::before {
+    inset: -0.9rem -1.5rem;
+  }
+
+  @media (hover: hover) {
+    .cv-skills > div:hover::before,
+    .cv-card:has(h3):hover::before {
+      opacity: 1;
+    }
+  }
+
+  /* On touch screens a tap marks an item instead (touch_focus_controller). */
+  .cv-skills > div.is-touched::before,
+  .cv-card.is-touched::before {
+    opacity: 1;
+  }
+
+  /* The highlighted section's title turns white and its path appears. */
+  section.is-highlighted h2 {
+    --path-open: 1;
+
+    color: var(--cv-heading);
+  }
+
   h2 {
-    margin: 3.5rem 0 1rem;
+    margin: 0 0 0.75rem;
     /* The section links jump to these headings: land them as far from the
        top as the first heading sits when the page loads. */
     scroll-margin-top: 4rem;
@@ -341,10 +621,86 @@ a {
     font-weight: 600;
     letter-spacing: 0.12em;
     text-transform: uppercase;
+    transition: color 0.3s;
+    display: flex;
+    align-items: center;
+  }
+}
+
+/* The path before a section title ("../"), a skill group ("../skl/") or a
+   job ("../exp/"): nothing while --path-open is 0, typed out in green while it
+   is 1 on an ancestor (the highlighted section's title, or a hovered skill
+   group or job). The characters appear left to right and disappear right to
+   left: a transition's delay comes from the state being entered, so each
+   character's delay depends on the switch, counted from the start (--i) when
+   opening and from the end (--r) when closing. */
+.cv-path {
+  --open: var(--path-open, 0);
+
+  display: inline-flex;
+  color: var(--cv-available);
+  font-family: var(--cv-mono);
+  font-weight: 500;
+  letter-spacing: 0;
+  white-space: nowrap;
+
+  .cv-char {
+    display: inline-block;
+    overflow: hidden;
+    width: calc(var(--open) * 1ch);
+    opacity: var(--open);
+    transition: width 0.12s ease, padding 0.12s ease, opacity 0.12s ease;
+    transition-delay: calc((var(--open) * var(--i) + (1 - var(--open)) * var(--r)) * 0.045s);
+
+    &::before {
+      content: attr(data-char);
+    }
+
+    /* The gap before the title comes and goes with the last character, so
+       the title doesn't move again after the path is gone. */
+    &:last-child {
+      box-sizing: content-box; /* the gap adds to the character's width */
+      padding-right: calc(var(--open) * 0.35em);
+    }
   }
 
-  section:first-child h2 {
-    margin-top: 0;
+  .cv-char:nth-child(1) { --i: 0; }
+  .cv-char:nth-child(2) { --i: 1; }
+  .cv-char:nth-child(3) { --i: 2; }
+  .cv-char:nth-child(4) { --i: 3; }
+  .cv-char:nth-child(5) { --i: 4; }
+  .cv-char:nth-child(6) { --i: 5; }
+  .cv-char:nth-child(7) { --i: 6; }
+  .cv-char:nth-child(8) { --i: 7; }
+  .cv-char:nth-last-child(1) { --r: 0; }
+  .cv-char:nth-last-child(2) { --r: 1; }
+  .cv-char:nth-last-child(3) { --r: 2; }
+  .cv-char:nth-last-child(4) { --r: 3; }
+  .cv-char:nth-last-child(5) { --r: 4; }
+  .cv-char:nth-last-child(6) { --r: 5; }
+  .cv-char:nth-last-child(7) { --r: 6; }
+  .cv-char:nth-last-child(8) { --r: 7; }
+}
+
+/* Skill groups and jobs show their path under the pointer, or after a tap
+   on touch screens. */
+@media (hover: hover) {
+  .cv-skills > div:hover,
+  .cv-card:hover {
+    --path-open: 1;
+  }
+}
+
+.cv-skills > div.is-touched,
+.cv-card.is-touched {
+  --path-open: 1;
+}
+
+/* Touch screens: the section title's "../" waits until the page has stopped
+   scrolling (touch_focus_controller). */
+@media (hover: none) {
+  .is-scrolling section.is-highlighted h2 {
+    --path-open: 0;
   }
 }
 
@@ -352,31 +708,25 @@ a {
   font-size: 1.05rem;
 }
 
+/* Compact, so less of the first screen goes to Skills: the group's name
+   beside its skills, as in the PDF, with tight gaps (narrow screens put the
+   name on top again). */
 .cv-skills {
   display: grid;
-  gap: 0.25rem;
-  margin: 0 -1rem;
+  gap: 0.6rem;
+  margin: 0;
 
-  /* A skill group lights up as a whole under the pointer, like the cards. */
   div {
     display: grid;
-    grid-template-columns: 10rem 1fr;
-    gap: 1rem;
-    padding: 0.6rem 1rem;
-    border: 1px solid transparent;
-    border-radius: 0.75rem;
-    transition: background-color 0.2s, border-color 0.2s;
-
-    @media (hover: hover) {
-      &:hover {
-        border-color: var(--cv-border);
-        background: var(--cv-surface);
-      }
-    }
+    grid-template-columns: 11rem 1fr;
+    gap: 0.75rem;
+    align-items: start;
   }
 
   dt {
-    padding-top: 0.2rem;
+    display: flex;
+    align-items: baseline;
+    padding-top: 0.15rem; /* level with the text of the first row of chips */
     color: var(--cv-heading);
     font-size: 0.9rem;
     font-weight: 600;
@@ -390,61 +740,101 @@ a {
 .cv-chips {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.4rem;
+  gap: 0.3rem;
   margin: 0;
   padding: 0;
   list-style: none;
+}
 
-  li {
-    padding: 0.1rem 0.6rem;
-    border: 1px solid var(--cv-border);
-    border-radius: 999px;
-    background: var(--cv-surface);
-    color: var(--cv-text);
-    font-size: 0.8rem;
-    line-height: 1.6;
-    transition: transform 0.15s ease, border-color 0.15s, background-color 0.15s, color 0.15s;
-    -webkit-tap-highlight-color: transparent;
+/* A pill: a skill or a language, which the chips controller makes a toggle
+   button. It grows and turns amber under the pointer. Real hover only: on
+   touch screens a hover state sticks after a tap. */
+.cv-chip {
+  padding: 0.1rem 0.6rem;
+  border: 1px solid var(--cv-border);
+  border-radius: 999px;
+  background: var(--cv-surface);
+  color: var(--cv-text);
+  font-size: 0.8rem;
+  line-height: 1.6;
+  transition: transform 0.15s ease, border-color 0.15s, background-color 0.15s, color 0.15s;
 
-    /* A chip reacts to the pointer, or to a finger while it's pressed. Real
-       hover only: on touch screens a hover state sticks after a tap. */
-    &:active {
+  @media (hover: hover) {
+    &:hover {
       transform: scale(1.06);
-      border-color: rgb(251 191 36 / 0.6);
+      border-color: var(--cv-accent-border);
       background: var(--cv-accent-soft);
       color: var(--cv-accent);
-    }
-
-    @media (hover: hover) {
-      &:hover {
-        transform: scale(1.06);
-        border-color: rgb(251 191 36 / 0.6);
-        background: var(--cv-accent-soft);
-        color: var(--cv-accent);
-      }
     }
   }
 }
 
-.cv-chips-plain li {
+.cv-chip {
+  display: block;
+  margin: 0;
+  -webkit-tap-highlight-color: transparent;
+
+  /* Pressable only once the controller has made it a button. */
+  &[role="button"] {
+    cursor: pointer;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--cv-available);
+    outline-offset: 2px;
+  }
+
+  /* Pressed: green, like the paths. Under the pointer it still grows, but
+     stays green. */
+  &[aria-pressed="true"] {
+    &,
+    &:hover {
+      border-color: var(--cv-available-border-strong);
+      background: var(--cv-available-soft);
+      color: var(--cv-available);
+    }
+  }
+
+  /* Each press pushes the button in and lets it spring back. It animates
+     `scale`, which adds to the hover's `transform` instead of replacing it. */
+  &.is-pressed {
+    animation: cv-press 0.22s ease-out;
+  }
+}
+
+@keyframes cv-press {
+  40% {
+    scale: 0.88;
+  }
+}
+
+/* A language: its level stands out, and takes the chip's colour when the
+   chip is hovered or pressed. */
+.cv-chips-plain .cv-chip {
   font-size: 0.9rem;
 
   strong {
     color: var(--cv-heading);
+    transition: color 0.15s;
+  }
+
+  &[aria-pressed="true"] strong {
+    color: inherit;
+  }
+
+  @media (hover: hover) {
+    &:hover strong {
+      color: inherit;
+    }
   }
 }
 
-/* Experience and education: a card that lights up under the pointer. */
+/* A job or a degree. */
 .cv-card {
-  margin: 0 -1.5rem 0.75rem;
-  padding: 1.25rem 1.5rem;
-  border: 1px solid transparent;
-  border-radius: 0.75rem;
-  transition: background-color 0.2s, border-color 0.2s;
+  margin: 0;
 
-  &:hover {
-    border-color: var(--cv-border);
-    background: var(--cv-surface);
+  & + & {
+    margin-top: 1.5rem;
   }
 
   h3 {
@@ -466,6 +856,13 @@ a {
   }
 }
 
+/* A job's title: a step grayer than the company above it. */
+.cv-role-title {
+  strong {
+    color: var(--cv-text);
+  }
+}
+
 .cv-period {
   color: var(--cv-muted);
   font-family: var(--cv-mono);
@@ -482,13 +879,59 @@ a {
   margin: 0.75rem 0 0;
   padding-left: 1.1rem;
 
+  /* Earlier titles at the same company, listed after the bullets. */
+  & + .cv-role {
+    margin-top: 0.75rem;
+  }
+
   li {
     margin-bottom: 0.45rem;
     padding-left: 0.25rem;
 
+    /* Gray, and green while the job is active: under the pointer, or
+       tapped on touch screens (like its path, "../exp/"). */
     &::marker {
-      color: var(--cv-accent);
+      color: var(--cv-muted);
     }
+  }
+}
+
+/* A project: what it is and its stack as chips; a link to its repository
+   sits on the right of the title, as GitHub's mark, grayed out until
+   hovered or focused, like the contact icons. */
+.cv-project-description {
+  margin: 0.35rem 0 0.75rem;
+}
+
+.cv-project-repo {
+  float: right;
+  margin-left: 1rem;
+  color: var(--cv-muted);
+  opacity: 0.75;
+  transition: transform 0.15s ease, color 0.15s, opacity 0.15s;
+
+  .cv-icon {
+    width: 1.35rem;
+    height: 1.35rem;
+  }
+
+  &:hover,
+  &:focus-visible {
+    color: var(--cv-heading);
+    opacity: 1;
+    transform: scale(1.15);
+  }
+}
+
+@media screen {
+  @media (hover: hover) {
+    .cv-card:hover .cv-bullets li::marker {
+      color: var(--cv-available);
+    }
+  }
+
+  .cv-card.is-touched .cv-bullets li::marker {
+    color: var(--cv-available);
   }
 }
 
@@ -505,8 +948,12 @@ a {
     transition: none !important;
   }
 
-  /* Keep the colour change, drop the growing. */
-  .cv-chips li,
+  /* Keep the colour change, drop the growing and the press. */
+  .cv-chip.is-pressed {
+    animation: none;
+  }
+
+  .cv-chip,
   .cv-contact-link,
   .cv-flag {
     transform: none !important;
@@ -518,7 +965,6 @@ a {
   margin-top: 3.5rem;
   padding: 2rem 0;
   text-align: center;
-  border-top: 1px solid var(--cv-border);
   color: var(--cv-muted);
   font-size: 0.8rem;
 
@@ -570,7 +1016,34 @@ a {
 }
 
 /* Too short even for that: the sidebar scrolls away with the page. */
+/* Very short desktop windows: no photo, so the sidebar still fits and
+   stays on screen. */
 @media (min-width: 64.01rem) and (max-height: 38.5rem) {
+  .cv-sidebar {
+    padding-top: 1.5rem;
+    padding-bottom: 1.5rem;
+
+    h1 {
+      margin-top: 0;
+    }
+  }
+
+  .cv-photo {
+    display: none;
+  }
+
+  .cv-content {
+    padding-top: 1.5rem;
+
+    h2 {
+      scroll-margin-top: 1.5rem;
+    }
+  }
+}
+
+/* Below that the sidebar can't fit: it scrolls away with the page, so
+   nothing in it is cut off. */
+@media (min-width: 64.01rem) and (max-height: 30rem) {
   .cv-sidebar {
     position: static;
   }
@@ -578,9 +1051,44 @@ a {
 
 /* Narrow screens: the Profile goes on top and scrolls away. */
 @media (max-width: 64rem) {
+  /* No room beside the chips: a skill group's name goes on top of them. */
+  .cv-skills div {
+    grid-template-columns: 1fr;
+    gap: 0.35rem;
+  }
+
+  .cv-skills dt {
+    padding-top: 0;
+  }
+
   .cv {
     display: block;
     padding: 0 1.25rem;
+    /* Nothing may make the page pan sideways: that would also move the
+       fixed language switch. */
+    overflow-x: clip;
+  }
+
+  /* The location goes on its own line, so the company line fits even with
+     its path ("../exp/") open: opening a path never changes a height, which
+     would shift the page under the reader. Screens only: an A4 page is
+     narrower than this breakpoint too, and the PDF keeps one line. */
+  @media screen {
+    .cv-card h3 .cv-muted {
+      display: block;
+      font-size: 0.9rem;
+      font-weight: 400;
+    }
+
+    .cv-separator {
+      display: none;
+    }
+
+    /* Project names are longer than company names: with "../prj/" before
+       them they would need a second line, so the path stays off here. */
+    .cv-project h3 .cv-path {
+      display: none;
+    }
   }
 
   .cv-sidebar {
@@ -602,24 +1110,35 @@ a {
     padding: 0.45rem 0.7rem;
     border: 1px solid var(--cv-border);
     border-radius: 999px;
-    background: rgb(11 18 32 / 0.8);
+    background: var(--cv-pill);
     -webkit-backdrop-filter: blur(8px);
     backdrop-filter: blur(8px);
   }
 
+  /* No sidebar links to match here, so no highlight, and the content isn't
+     indented under its title. */
   .cv-content {
     padding-top: 2.5rem;
+
+    .cv-section-body {
+      padding: 0.25rem 0 0;
+    }
+
+    section {
+      &.is-highlighted .cv-section-body::before {
+        opacity: 0;
+      }
+    }
+
+    /* The page margin is narrower here: keep the item shade inside it. */
+    .cv-skills > div::before,
+    .cv-card:has(h3)::before {
+      left: -1rem;
+      right: -1rem;
+    }
   }
 
-  .cv-skills div {
-    grid-template-columns: 1fr;
-    gap: 0.4rem;
-  }
 
-  .cv-card {
-    margin-inline: -1rem;
-    padding-inline: 1rem;
-  }
 }
 
 /* The CV PDF: A4, plain black on white, one column, no photo or controls. */
@@ -629,7 +1148,9 @@ a {
 }
 
 @media print {
-  :root {
+  /* Black on white whatever the screen theme. */
+  :root,
+  :root[data-theme="light"] {
     color-scheme: light;
 
     --cv-background: #fff;
@@ -659,12 +1180,16 @@ a {
     h1 {
       margin: 0;
       font-size: 18pt;
+      /* The tight screen spacing would make text extractors (and so ATS
+         parsers) read the name without its space. */
+      letter-spacing: normal;
     }
   }
 
   .cv-photo,
   .cv-nav,
-  .cv-language {
+  .cv-language,
+  .cv-theme {
     display: none;
   }
 
@@ -717,12 +1242,26 @@ a {
     text-decoration: none;
   }
 
-  .cv-footer {
+  .cv-footer,
+  .cv-path {
     display: none;
   }
 
   .cv-content {
     padding: 0;
+
+    section + section {
+      margin: 0;
+    }
+
+    .cv-section-body {
+      padding: 0;
+      background: none;
+
+      &::before {
+        display: none;
+      }
+    }
 
     h2 {
       margin: 12pt 0 5pt;
@@ -743,17 +1282,24 @@ a {
     font-size: inherit;
   }
 
+  /* Each skill group a row: its name centred beside its skills, the rows
+     parted by a thin gray line. */
   .cv-skills {
-    gap: 1pt;
+    gap: 0;
     margin: 0;
 
     div {
       grid-template-columns: 9rem 1fr;
       gap: 0.75rem;
-      padding: 0;
+      align-items: center;
+      padding: 2.5pt 0;
       border: 0;
       background: none;
       break-inside: avoid;
+    }
+
+    div + div {
+      border-top: 0.5pt solid #ccc;
     }
 
     dt {
@@ -781,6 +1327,20 @@ a {
     }
   }
 
+  /* The chip prints as if it weren't there: its text flows on in the
+     line, as plain text, which keeps the spacing and the text order
+     right for parsers. */
+  .cv-chips .cv-chip {
+    display: contents;
+    color: #000;
+    font: inherit;
+    line-height: inherit;
+
+    strong {
+      color: inherit;
+    }
+  }
+
   .cv-chips-plain li {
     border: 0;
 
@@ -793,7 +1353,8 @@ a {
     }
   }
 
-  .cv-card {
+  .cv-card,
+  .cv-card + .cv-card {
     margin: 0;
     padding: 0;
     border: 0;
@@ -808,6 +1369,10 @@ a {
   .cv-role {
     margin-bottom: 1pt;
     break-after: avoid;
+
+    & + & {
+      break-before: avoid;
+    }
   }
 
   .cv-period {
@@ -819,6 +1384,13 @@ a {
   .cv-bullets {
     margin-top: 3pt;
     padding-left: 1.25rem;
+
+    /* An earlier title stays on the page of the job's bullets, not alone
+       at the top of the next page, away from its company. */
+    & + .cv-role {
+      margin-top: 4pt;
+      break-before: avoid;
+    }
 
     li {
       margin-bottom: 2pt;
@@ -838,6 +1410,10 @@ a {
 
   .print-only {
     display: block;
+  }
+
+  .screen-only {
+    display: none;
   }
 
   .cv-consent {

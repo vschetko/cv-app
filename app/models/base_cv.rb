@@ -16,6 +16,9 @@ class BaseCv
   Experience = Data.define(:company, :location, :roles, :bullets)
   Education = Data.define(:degree, :school, :start_year, :end_year)
   Language = Data.define(:name, :level)
+  # A piece of work shown on the CV; `url` and `context` (e.g. "Internal tool
+  # at AirHelp") are optional.
+  Project = Data.define(:name, :context, :description, :stack, :url)
 
   # A job title held over a period; `end_on` is nil while it is current.
   Role = Data.define(:title, :start_on, :end_on) do
@@ -45,6 +48,10 @@ class BaseCv
 
   def meta_description = translated(@content, "meta_description")
 
+  # First published and last changed, as dates ("YYYY-MM-DD" in the file).
+  def created_on = Date.iso8601(@content.fetch("created"))
+  def updated_on = Date.iso8601(@content.fetch("updated"))
+
   def summary = translated(@content, "summary")
 
   def skill_groups
@@ -60,6 +67,18 @@ class BaseCv
         location: translated(experience, "location"),
         roles: experience.fetch("roles").map { |role| build_role(role) },
         bullets: translated(experience, "bullets") || []
+      )
+    end
+  end
+
+  def projects
+    @content.fetch("projects", []).map do |project|
+      Project.new(
+        name: translated(project, "name"),
+        context: translated(project, "context"),
+        description: translated(project, "description"),
+        stack: project.fetch("stack"),
+        url: project["url"]
       )
     end
   end

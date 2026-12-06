@@ -7,6 +7,12 @@ en:
     photo_alt: "Photo of %{name}"
     email_title: Email
     present: Present
+    updated: Updated
+    project_source: Source code of %{name} on GitHub
+    theme:
+      label: Dark theme
+      to_light: Switch to light theme
+      to_dark: Switch to dark theme
     other_language:
       locale: pl
       name: Polski
@@ -17,5 +23,6 @@ en:
       summary: Summary
       skills: Skills
       experience: Experience
+      projects: Projects
       education: Education
       languages: Languages

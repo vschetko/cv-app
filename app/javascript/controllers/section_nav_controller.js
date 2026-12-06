@@ -1,39 +1,61 @@
 import { Controller } from "@hotwired/stimulus"
 
-// Marks the sidebar link of the section being read (aria-current), so it can
-// be highlighted, and moves the mark along as the page scrolls.
+// Highlights one section at a time, with its link in the sidebar: the
+// section last under the pointer, or else the section being read. The
+// pointer leaving the CV keeps its last section highlighted; scrolling
+// hands the highlight back to the section being read. The link of the
+// section being read is also marked aria-current, for screen readers.
 export default class extends Controller {
   static targets = ["link"]
 
   connect() {
+    this.touchScreen = window.matchMedia("(hover: none)")
     this.scheduled = false
     this.pinned = null
     this.settling = false
+    this.reading = null
+    this.hovered = null
+    // A pointer resting over the page when it loads counts as hovering it;
+    // hover only counts once the visitor has moved the mouse.
+    this.pointerMoved = false
+    window.addEventListener("pointermove", this.onPointerMove, { passive: true })
 
     window.addEventListener("scroll", this.onScroll, { passive: true })
     window.addEventListener("resize", this.onScroll, { passive: true })
     for (const type of ["wheel", "touchstart", "keydown"]) {
       window.addEventListener(type, this.unpin, { passive: true })
     }
+    for (const section of this.sections) {
+      section.addEventListener("mouseenter", this.onEnter)
+    }
     this.update()
   }
 
   disconnect() {
+    window.removeEventListener("pointermove", this.onPointerMove)
     window.removeEventListener("scroll", this.onScroll)
     window.removeEventListener("resize", this.onScroll)
     for (const type of ["wheel", "touchstart", "keydown"]) {
       window.removeEventListener(type, this.unpin)
     }
+    for (const section of this.sections) {
+      section.removeEventListener("mouseenter", this.onEnter)
+    }
     clearTimeout(this.settleTimer)
   }
 
-  // A clicked link stays marked while the page scrolls to its section, so the
-  // mark doesn't run through the sections in between, and after it arrives,
-  // since the last sections can't scroll up to the top. A scroll the visitor
-  // starts afterwards hands the mark back to update().
+  get sections() {
+    return this.linkTargets.map((link) => this.sectionFor(link.hash.slice(1))).filter(Boolean)
+  }
+
+  // A clicked link stays the reading position while the page scrolls to its
+  // section, so the mark doesn't run through the sections in between, and
+  // after it arrives, since the last sections can't scroll up to the top. A
+  // scroll the visitor starts afterwards hands it back to update().
   select(event) {
     this.pinned = event.currentTarget.hash.slice(1)
-    this.mark(this.pinned)
+    this.hovered = null
+    this.setReading(this.pinned)
     this.settle()
   }
 
@@ -47,7 +69,33 @@ export default class extends Controller {
   settle() {
     this.settling = true
     clearTimeout(this.settleTimer)
-    this.settleTimer = setTimeout(() => { this.settling = false }, 200)
+    this.settleTimer = setTimeout(() => {
+      this.settling = false
+    }, 200)
+  }
+
+  // The browser also sends pointer events of its own, with the pointer
+  // where it was; a move changes its position (or reports a movement).
+  onPointerMove = (event) => {
+    const last = this.lastPointer
+    this.lastPointer = { x: event.clientX, y: event.clientY }
+    const moved = event.movementX !== 0 || event.movementY !== 0 ||
+      (last && (last.x !== event.clientX || last.y !== event.clientY))
+    if (this.pointerMoved || !moved) return
+
+    this.pointerMoved = true
+    window.removeEventListener("pointermove", this.onPointerMove)
+    this.render()
+  }
+
+  // Leaving a section changes nothing: the pointer either enters the next
+  // one (a new hover) or leaves the CV, and then its last section stays
+  // highlighted. Falling back to the section being read would jump the
+  // highlight somewhere the visitor isn't looking (at the end of the page,
+  // always to the last section).
+  onEnter = (event) => {
+    this.hovered = event.currentTarget.getAttribute("aria-labelledby")
+    this.render()
   }
 
   onScroll = () => {
@@ -56,16 +104,28 @@ export default class extends Controller {
     this.scheduled = true
     requestAnimationFrame(() => {
       this.scheduled = false
+      this.endHover()
       this.update()
     })
   }
 
-  // The current section is the last one whose heading is above a reading
+  // Scrolling ends a hover, so the reading position takes over, unless the
+  // pointer still rests on a section (the browser sends that section an
+  // enter of its own when the content moves under the pointer). On a touch
+  // screen a tap counts as hovering its section, and only scrolling ends it.
+  endHover() {
+    if (!this.touchScreen.matches && this.sections.some((section) => section.matches(":hover"))) return
+    this.hovered = null
+  }
+
+  // The section being read is the last one whose heading is above a reading
   // line. The line sits 30% down the window, but slides up near the top of
-  // the page and down near the end, so the short first and last sections are
-  // marked while they're in view.
+  // the page and down near the end, so the short first and last sections
+  // get their turn while they're in view. On a window almost as tall as the
+  // page both apply; then the line goes from one to the other as the page
+  // scrolls, so the first section is read at the top and the last at the end.
   update() {
-    if (this.pinned) return
+    if (this.pinned) return this.render()
 
     const headings = this.linkTargets.map((link) => document.getElementById(link.hash.slice(1))).filter(Boolean)
     if (headings.length === 0) return
@@ -74,25 +134,51 @@ export default class extends Controller {
     const scrolled = window.scrollY
     const left = document.documentElement.scrollHeight - height - scrolled
 
-    let line = height * 0.3
-    if (scrolled < height) line = Math.min(line, scrolled * 0.3)
-    if (left < height) line = Math.max(line, height - left * 0.7)
+    const middle = height * 0.3
+    const nearTop = scrolled < height
+    const nearEnd = left < height
+    const topLine = Math.min(middle, scrolled * 0.3)
+    const endLine = Math.max(middle, height - left * 0.7)
+
+    let line = middle
+    if (nearTop && nearEnd) {
+      const progress = scrolled + left > 0 ? scrolled / (scrolled + left) : 0
+      line = topLine + (endLine - topLine) * progress
+    } else if (nearTop) {
+      line = topLine
+    } else if (nearEnd) {
+      line = endLine
+    }
 
     let current = headings[0]
     for (const heading of headings) {
       if (heading.getBoundingClientRect().top <= line) current = heading
     }
 
-    this.mark(current.id)
+    this.setReading(current.id)
   }
 
-  mark(id) {
+  setReading(id) {
+    this.reading = id
+    this.render()
+  }
+
+  render() {
+    const highlighted = (this.pointerMoved && this.hovered) || this.reading
     for (const link of this.linkTargets) {
-      if (link.hash.slice(1) === id) {
-        link.setAttribute("aria-current", "location")
+      const id = link.hash.slice(1)
+      // Only on change: render() runs on every scroll frame.
+      if (id === this.reading) {
+        if (!link.hasAttribute("aria-current")) link.setAttribute("aria-current", "location")
       } else {
         link.removeAttribute("aria-current")
       }
+      link.classList.toggle("is-highlighted", id === highlighted)
+      this.sectionFor(id)?.classList.toggle("is-highlighted", id === highlighted)
     }
+  }
+
+  sectionFor(id) {
+    return document.getElementById(id)?.closest("section")
   }
 }

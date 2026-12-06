@@ -26,19 +26,24 @@
       <% profile.links.each do |link| %>
         <li>
           <%= link_to link.url, class: "cv-contact-link", rel: "me", title: link.label do %>
-            <%= render "cv/icons/#{link.icon}" if link.icon.in?(%w[linkedin]) %>
+            <%= render "cv/icons/#{link.icon}" if link.icon.in?(%w[linkedin github]) %>
             <span class="cv-contact-text"><%= link.label %>: <%= link.display %></span>
           <% end %>
         </li>
       <% end %>
     </ul>
+    <%# Without JavaScript the envelope icon has no link: show the address as
+        readable text instead, still not as one string for scrapers. %>
+    <noscript>
+      <p class="cv-contact-noscript"><%= t("cv.email_title") %>: <%= user %> (at) <%= domain %></p>
+    </noscript>
 
     <%# The link of the section being read is marked and highlighted. Turbo is
         off here: it would treat a section link as a page visit and re-render
         the page, resetting the mark. %>
     <nav class="cv-nav" aria-label="<%= t("cv.sections.navigation") %>" data-controller="section-nav" data-turbo="false">
       <ul>
-        <% %w[summary skills experience education languages].each do |section| %>
+        <% %w[summary skills experience education languages projects].each do |section| %>
           <li><a href="#<%= section %>" data-section-nav-target="link" data-action="section-nav#select"><%= t("cv.sections.#{section}") %></a></li>
         <% end %>
       </ul>
@@ -54,68 +59,110 @@
     <% end %>
   </header>
 
-  <main class="cv-content">
+  <main class="cv-content" data-controller="touch-focus">
     <section aria-labelledby="summary">
-      <h2 id="summary"><%= t("cv.sections.summary") %></h2>
-      <p class="cv-summary"><%= @cv.summary %></p>
+      <%= cv_section_heading("summary") %>
+      <div class="cv-section-body">
+        <p class="cv-summary"><%= @cv.summary %></p>
+      </div>
     </section>
 
     <section aria-labelledby="skills">
-      <h2 id="skills"><%= t("cv.sections.skills") %></h2>
-      <dl class="cv-skills">
-        <% @cv.skill_groups.each do |group| %>
-          <div>
-            <dt><%= group.name %></dt>
-            <dd>
-              <ul class="cv-chips">
-                <% cv_skill_items(group.items).each do |item| %>
-                  <li><%= item %></li>
-                <% end %>
-              </ul>
-            </dd>
-          </div>
-        <% end %>
-      </dl>
+      <%= cv_section_heading("skills") %>
+      <div class="cv-section-body">
+        <%# A skill is plain text in the HTML, which parsers and reader modes
+            keep (they drop buttons). In the browser the chips controller makes
+            it a toggle button: pressing it marks it green, for whoever is
+            reading the page. It changes nothing else. %>
+        <dl class="cv-skills" data-controller="chips">
+          <% @cv.skill_groups.each do |group| %>
+            <div>
+              <dt><%= cv_item_path("skills") %><%= group.name %></dt>
+              <dd>
+                <ul class="cv-chips">
+                  <% cv_skill_items(group.items).each do |item| %>
+                    <li><span class="cv-chip" data-chips-target="chip"><%= item %></span></li>
+                  <% end %>
+                </ul>
+              </dd>
+            </div>
+          <% end %>
+        </dl>
+      </div>
     </section>
 
     <section aria-labelledby="experience">
-      <h2 id="experience"><%= t("cv.sections.experience") %></h2>
-      <% @cv.experiences.each do |experience| %>
-        <article class="cv-card">
-          <h3><%= experience.company %> <span class="cv-muted">· <%= experience.location %></span></h3>
-          <% experience.roles.each do |role| %>
-            <p class="cv-role"><strong><%= role.title %></strong> <span class="cv-period"><%= cv_period(role) %></span></p>
-          <% end %>
-          <% if experience.bullets.any? %>
-            <ul class="cv-bullets">
-              <% experience.bullets.each do |bullet| %>
-                <li><%= bullet %></li>
-              <% end %>
-            </ul>
-          <% end %>
-        </article>
-      <% end %>
+      <%= cv_section_heading("experience") %>
+      <div class="cv-section-body">
+        <% @cv.experiences.each do |experience| %>
+          <article class="cv-card">
+            <h3><%= cv_item_path("experience") %><%= experience.company %> <span class="cv-muted"><span class="cv-separator">· </span><%= experience.location %></span></h3>
+            <%# The bullets follow the latest title, before the earlier ones: ATS
+                parsers credit the text after a title to that title. %>
+            <% latest, *earlier = experience.roles %>
+            <%= render "cv/role", role: latest %>
+            <% if experience.bullets.any? %>
+              <ul class="cv-bullets">
+                <% experience.bullets.each do |bullet| %>
+                  <li><%= bullet %></li>
+                <% end %>
+              </ul>
+            <% end %>
+            <%= render partial: "cv/role", collection: earlier %>
+          </article>
+        <% end %>
+      </div>
     </section>
 
     <section aria-labelledby="education">
-      <h2 id="education"><%= t("cv.sections.education") %></h2>
-      <% @cv.education.each do |entry| %>
-        <article class="cv-card">
-          <p class="cv-role">
-            <span><strong><%= entry.degree %></strong>, <%= entry.school %></span>
-            <span class="cv-period"><%= entry.start_year %> – <%= entry.end_year %></span>
-          </p>
-        </article>
-      <% end %>
+      <%= cv_section_heading("education") %>
+      <div class="cv-section-body">
+        <% @cv.education.each do |entry| %>
+          <article class="cv-card">
+            <p class="cv-role">
+              <span><strong><%= entry.degree %></strong>, <%= entry.school %></span>
+              <span class="cv-period"><%= entry.start_year %> – <%= entry.end_year %></span>
+            </p>
+          </article>
+        <% end %>
+      </div>
     </section>
 
     <section aria-labelledby="languages">
-      <h2 id="languages"><%= t("cv.sections.languages") %></h2>
-      <ul class="cv-chips cv-chips-plain">
-        <% @cv.languages.each do |language| %>
-          <li><%= language.name %>: <strong><%= language.level %></strong></li>
+      <%= cv_section_heading("languages") %>
+      <div class="cv-section-body">
+        <ul class="cv-chips cv-chips-plain" data-controller="chips">
+          <% @cv.languages.each do |language| %>
+            <li><span class="cv-chip" data-chips-target="chip"><%= language.name %>: <strong><%= language.level %></strong></span></li>
+          <% end %>
+        </ul>
+      </div>
+    </section>
+
+    <%# Not in the CV PDF: it keeps the PDF within 2 pages (docs/cv-format.md). %>
+    <section aria-labelledby="projects" class="screen-only">
+      <%= cv_section_heading("projects") %>
+      <div class="cv-section-body" data-controller="chips">
+        <% @cv.projects.each do |project| %>
+          <article class="cv-card cv-project">
+            <h3>
+              <%# The repository, as GitHub's mark on the right of the title; it opens in a new tab. %>
+              <% if project.url %>
+                <%= link_to project.url, class: "cv-project-repo", target: "_blank", rel: "noopener",
+                      title: t("cv.project_source", name: project.name), aria: { label: t("cv.project_source", name: project.name) } do %>
+                  <%= render "cv/icons/github" %>
+                <% end %>
+              <% end %>
+              <%= cv_item_path("projects") %><%= project.name %><% if project.context %> <span class="cv-muted"><span class="cv-separator">· </span><%= project.context %></span><% end %></h3>
+            <p class="cv-project-description"><%= project.description %></p>
+            <ul class="cv-chips">
+              <% cv_skill_items(project.stack).each do |item| %>
+                <li><span class="cv-chip" data-chips-target="chip"><%= item %></span></li>
+              <% end %>
+            </ul>
+          </article>
         <% end %>
-      </ul>
+      </div>
     </section>
 
     <% if @cv.recruitment_consent %>
@@ -123,7 +170,20 @@
     <% end %>
   </main>
 
+  <%# The day/night switch, pinned to the bottom right corner on every
+      screen. A switch, on for the dark theme; hidden until the theme
+      controller runs, since without JavaScript it couldn't do anything. %>
+  <button type="button" class="cv-theme" role="switch" aria-checked="true" hidden
+          data-controller="theme" data-action="theme#toggle"
+          data-theme-to-light-value="<%= t("cv.theme.to_light") %>" data-theme-to-dark-value="<%= t("cv.theme.to_dark") %>">
+    <span class="cv-theme-track" aria-hidden="true">
+      <%= render "cv/icons/sun" %>
+      <%= render "cv/icons/moon" %>
+    </span>
+    <span class="cv-visually-hidden"><%= t("cv.theme.label") %></span>
+  </button>
+
   <footer class="cv-footer">
-    <p>© <%= Date.current.year %></p>
+    <p>© <%= Date.current.year %> · <%= profile.name %> · <%= t("cv.updated") %> <%= tag.time(l(@cv.updated_on, format: :month_year), datetime: @cv.updated_on.iso8601) %></p>
   </footer>
 </div>

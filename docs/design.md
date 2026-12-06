@@ -78,7 +78,7 @@ Until the models exist, the Base CV's content is one YAML file in the repo, with
 - A Variant opens in its default locale
 - Interface strings live in `config/locales/{en,pl}.yml`
 - The Base CV is public and indexed, with a proper `<title>` and meta description per language, Open Graph tags, and JSON-LD `ProfilePage` markup with the owner as `Person`
-- The CV's structure, the page layout and the PDF rules are in `docs/cv-format.md`. Section order: Profile header, Summary, Skills, Experience, Projects, Education, Languages
+- The CV's structure, the page layout and the PDF rules are in `docs/cv-format.md`. Section order: Profile header, Summary, Skills, Experience, Education, Languages, Projects
 - The photo appears in the page header, the Open Graph image and the JSON-LD, never in the CV PDF
 - The **CV PDF** is pre-rendered by headless Chrome from the page and its print stylesheet (ADR 0006), one per language, behind a "Download PDF" link:
   - `/cv.pdf` and `/pl/cv.pdf`, sent with a `<First>-<Last>-CV[-PL].pdf` file name and `X-Robots-Tag: noindex`, so search results point to the page

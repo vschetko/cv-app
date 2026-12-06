@@ -39,14 +39,13 @@ There is one source of content and one HTML document. The print stylesheet turns
 2. **Summary**: 2–4 sentences: who you are, your years of experience and main stack, and what you're looking for. Europass recommends an "About Me" that says "why you are the best person for the job" [8].
 3. **Skills**: plain text, grouped, e.g. `Languages | Frameworks | Data | Infrastructure | Tools` [4]. Write terms out in full with the acronym alongside them, as a posting would ("Continuous Integration (CI)") [4]. No skill bars or percentages **(our choice)**: they carry no information and can't be parsed. Kept compact (3–5 grouped lines) so it fits on page 1 with the current roles: 85% of hiring managers expect a skills section [20], and ATS searches often filter by skills first.
 4. **Experience**: reverse chronological [4][8]. Per role:
-   - Job title spelled out in full ("Senior Software Engineer", not "Sr. SWE") [1]
-   - Company name, city or "Remote"
+   - Job title spelled out in full ("Senior Software Engineer", not "Sr. SWE") [1]   - Company name, city or "Remote"
    - Dates as `Mon YYYY – Mon YYYY` / `– Present`, in the same format everywhere [4][5]
    - 3–6 bullets, each **action verb + task + result**, quantified where honest [4]. Don't start every bullet with the same verb [4].
    - Older roles get fewer bullets. Europass: "Do not include a full detailed history. Focus on facts and main points that match the job" [8].
-5. **Projects**: name, one line on what it is, stack, link. Career services treat projects as expected on a software CV [4].
-6. **Education**: degree, school, years. It goes after Experience because experienced engineers lead with work **(our choice)**. The university guides that put Education first are written for students [4].
-7. **Languages**: e.g. "English: C1, Polish: native" **(our choice)**. It's relevant to EU hiring.
+5. **Education**: degree, school, years. It goes after Experience because experienced engineers lead with work **(our choice)**. The university guides that put Education first are written for students [4].
+6. **Languages**: e.g. "English: C1, Polish: native" **(our choice)**. It's relevant to EU hiring.
+7. **Projects**: name, one line on what it is, stack, link. Career services treat projects as expected on a software CV [4]. Last, after Languages, and **web page only**: the CV PDF leaves Projects out to stay within 2 pages; the experience bullets and the GitHub link carry the evidence there **(our choice)**.
 
 Left out on purpose:
 - **Photo in the PDF**: Greenhouse lists photos and graphics as a cause of failed parses [1]. In Germany a photo "is not required, but can be advantageous" [7], and Europass suggests one [8]. Decision: no photo in the CV PDF. The web page shows one in the header, in the Open Graph image and in the JSON-LD `image`.
@@ -61,12 +60,12 @@ Left out on purpose:
 
 ### Layout
 - **One column** for the CV content, at most ~70 characters per line **(our choice)**. Multi-column layouts did badly in the eye-tracking study [9]. On wide screens a sticky sidebar holds the Profile header and the section navigation, and later may hold Live Widgets (Current Focus, GitHub). It never holds other CV sections.
-- On a laptop screen, the header and the start of Experience are visible without scrolling (the 7-second scan) **(our choice)**.
+- On a laptop screen, the header, the summary and the start of Skills are visible without scrolling, and Experience starts within one scroll (the 7-second scan). Showing Experience on the first screen would leave Skills about 190px for 45 skills, so Skills is kept compact instead: each group's name beside its chips, with tight gaps (measured 2026-12-06: 632 → 486px) **(our choice)**.
 - Title, company and dates are bold and aligned the same way in every role, so the eye can scan down one edge (the F-pattern [9]).
 - Mobile first. On a phone the dates move under the title.
 - A **Download PDF** button in the header next to the links, a plain `<a href="…pdf" download>`.
-- Plain CSS; a dark theme with one accent colour; the Geist and Geist Mono fonts, self-hosted so no visitor data goes to a font service **(our choice)**.
-- Skills show as chips on screen, which grow slightly under the pointer or a pressed finger (not for visitors who ask for reduced motion), and print as plain comma-separated text.
+- Plain CSS; a dark and a light (soft blue-gray) theme. The page follows the system setting (dark when it has none) until the visitor flips the day/night switch pinned to the bottom right corner (its sun turns golden in the light theme; the new theme spreads from the switch in a soft-edged circle, a View Transition, unless the visitor asks for reduced motion); the choice is remembered in `localStorage`, and a small inline script in `<head>` applies it before the first paint. Without JavaScript the page stays dark and the switch is hidden. Every text colour is at least 4.5:1 on its background in both themes (WCAG AA; a spec checks it). Print is always black on white. The dark theme has two accents: amber for the headline, links and hover, and a terminal-style green for availability, the `../` paths, the active item's bullets and pressed chips. Two accents with overlapping meanings go against the usual one-accent advice; the terminal look is kept on purpose. The Geist and Geist Mono fonts are self-hosted so no visitor data goes to a font service **(our choice)**.
+- Skills and languages show as chips on screen, which grow slightly under the pointer (not for visitors who ask for reduced motion), and print as plain comma-separated text. A press, or Enter or Space, marks a chip green. In the HTML a chip is plain text; JavaScript makes it a toggle button, because reader modes and many AI and link-summary tools drop `<button>` elements, and with them the skills **(our choice)**.
 - Contact links show as icons on screen (an envelope and LinkedIn's logo, grayed out until hovered), named in text for screen readers. In print the text replaces the icons, as the PDF rules below require.
 
 ### Markup
@@ -96,7 +95,8 @@ Left out on purpose:
 - No letter-spacing tricks: Greenhouse lists "spaces between the letters" as a failure, and Workable's ATS guide warns against changing character spacing [1][3]. So no `letter-spacing` on the name.
 - One font family [3]: body **10–12 pt**, margins at least **0.5 in / 12.7 mm** [4]. Our values: A4, 15 mm margins, 10.5 pt body, 16–18 pt name.
 - **Length**: at most 2 pages. 43% of hiring managers won't read past two pages [20]. University guides say one page for students and early-career roles [4]. The German agency accepts "no more than two to three pages" [7]. Our choice: 2 pages at most, with page 1 standing alone.
-- No breaks inside a role: `break-inside: avoid` on each `<article>`, and `break-after: avoid` on headings [19].
+- A role may break across pages between bullets, but never right after a heading, a company or a job title (`break-after: avoid`), and no paragraph or bullet leaves a single line alone at the top or bottom of a page (`orphans` and `widows`) [19]. We chose this over `break-inside: avoid` on each `<article>`: a long role moved whole to page 2 left a large gap at the bottom of page 1, and could push the CV to 3 pages.
+- A job's bullets follow its latest title; earlier titles at the same company come after them, since parsers credit the text after a title to that title.
 - **Size under 2.5 MB**. Greenhouse can't parse anything larger [1]. Without photos, a text PDF is well under 200 KB.
 - Links are clickable, and the URL text is visible as well, for people who print it.
 - Hidden in print: the Download button, nav, language switcher, Live Widgets (they "never appear in a printed CV", see the glossary), and the Variant highlight marks except as bold.
@@ -126,9 +126,10 @@ UF's ".txt test": the CV should still read correctly with all formatting removed
 | Content | Base CV or Variant | Same |
 | Live Widgets | Shown | Hidden |
 | Photo | In the header | None |
+| Projects | Shown | Left out (length) |
 | Download button, nav, language switch | Shown | Hidden |
-| Links | Text links | Clickable, URL text visible |
-| Columns | One for the CV, sidebar for widgets only | One |
+| Links | Icons (email, LinkedIn), named in text for screen readers | Clickable, URL text visible |
+| Columns | One for the CV; a sidebar with the profile and section navigation | One |
 | Page size | Fluid | A4, 15 mm margins |
 | Typography | Screen sizes (rem) | pt sizes from `@media print` |
 
