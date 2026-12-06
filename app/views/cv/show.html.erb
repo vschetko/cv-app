@@ -119,4 +119,8 @@
       <p class="cv-consent print-only"><%= @cv.recruitment_consent %></p>
     <% end %>
   </main>
+
+  <footer class="cv-footer">
+    <p>© <%= Date.current.year %> <%= @cv.profile.name %> · <%= t("cv.footer.built_with") %></p>
+  </footer>
 </div>

@@ -7,6 +7,8 @@ en:
     photo_alt: "Photo of %{name}"
     email_title: Email
     present: Present
+    footer:
+      built_with: Built with Ruby on Rails
     other_language:
       locale: pl
       name: Polski
