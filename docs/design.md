@@ -125,14 +125,15 @@ Until the models exist, the Base CV's content is one YAML file in the repo, with
 
 1. **Walking skeleton** (done, release 0.1.0): the first Kamal deploy, serving a "coming soon" page at `/` through the Cloudflare Tunnel, with no web ports open on the server
 2. **Deploy workflow** (done, issue #10), so every later step ships as a release
-3. **Release 0.2.0: the Base CV goes live**, in three issues
-   - Sentry
-   - the CV page in EN and PL, with content from the YAML file, SEO tags and the print stylesheet; it replaces "coming soon"
-   - the pre-rendered CV PDF
-4. **Admin authentication** with the Rails 8 generator
-5. **Litestream** to R2, before any content is entered in production
-6. **Base CV models, one section at a time:** each slice adds a model, its admin screen and the translation concern where needed, and moves that section's content from the YAML file into the database. Profile comes first; then Experience, Education, Skill, Project and Link. The CV PDF is then re-rendered by a job when content changes (ADR 0006)
-7. Variants: model, token URL, how they change the Base CV, preview, their own CV PDF and visit stats
-8. Current Focus line with the countdown
-9. GitHub widget (recurring job and cache)
-10. Active Storage on R2 (the photo moves there with Profile) and uptime monitoring
+3. **Release 0.2.0: the Base CV goes live** (issue #34): the CV page in EN and PL, with content from the YAML file, SEO tags and the print stylesheet; it replaces "coming soon". It ships on its own because it is what visitors see; the rest of the original 0.2.0 plan moved to 0.3.0 (issue #38)
+4. **Release 0.3.0**, in this order:
+   - a private staging site that deploys any branch (#37)
+   - the pre-rendered CV PDF as a download (#35)
+   - Sentry (#33)
+5. **Admin authentication** with the Rails 8 generator
+6. **Litestream** to R2, before any content is entered in production
+7. **Base CV models, one section at a time:** each slice adds a model, its admin screen and the translation concern where needed, and moves that section's content from the YAML file into the database. Profile comes first; then Experience, Education, Skill, Project and Link. The CV PDF is then re-rendered by a job when content changes (ADR 0006)
+8. Variants: model, token URL, how they change the Base CV, preview, their own CV PDF and visit stats
+9. Current Focus line with the countdown
+10. GitHub widget (recurring job and cache)
+11. Active Storage on R2 (the photo moves there with Profile) and uptime monitoring
