@@ -29,6 +29,9 @@ export default class extends Controller {
       section.addEventListener("mouseenter", this.onEnter)
     }
     this.update()
+    // Again once every controller on the page has connected, for those
+    // connected after this one.
+    queueMicrotask(() => this.announce())
   }
 
   disconnect() {
@@ -158,9 +161,19 @@ export default class extends Controller {
     this.setReading(current.id)
   }
 
+  // Announces a change of the section being read as "section-nav:read"
+  // (the language switch follows it).
   setReading(id) {
+    const changed = id !== this.reading
     this.reading = id
     this.render()
+    if (changed) this.announce()
+  }
+
+  announce() {
+    if (!this.reading) return
+    const first = this.reading === this.linkTargets[0]?.hash.slice(1)
+    this.dispatch("read", { detail: { section: this.reading, first } })
   }
 
   render() {
