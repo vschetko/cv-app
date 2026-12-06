@@ -69,10 +69,7 @@ RSpec.describe "Base CV page", type: :request do
 
   it "ends with a footer" do
     get "/"
-    expect(page).to have_css("footer", text: "© #{Date.current.year} Valerii Shchetko · Built with Ruby on Rails")
-
-    get "/pl"
-    expect(page).to have_css("footer", text: "Strona zbudowana w Ruby on Rails")
+    expect(page).to have_css("footer p", exact_text: "© #{Date.current.year}")
   end
 
   it "has the recruitment consent line on the Polish page only, for print" do

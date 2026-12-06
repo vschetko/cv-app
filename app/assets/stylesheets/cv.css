@@ -319,19 +319,13 @@ a {
 .cv-content {
   padding-top: 4rem;
 
-  /* Tall enough that the section links can bring even the last sections to
-     the same place near the top of the window. */
-  section:last-of-type {
-    min-height: calc(100vh - 11rem);
-  }
-
   h2 {
     margin: 3.5rem 0 1rem;
     /* The section links jump to these headings: land them as far from the
        top as the first heading sits when the page loads. */
     scroll-margin-top: 4rem;
     color: var(--cv-muted);
-    font-size: 0.75rem;
+    font-size: 1.25rem;
     font-weight: 600;
     letter-spacing: 0.12em;
     text-transform: uppercase;
@@ -508,8 +502,10 @@ a {
 }
 
 .cv-footer {
-  grid-column: 2;
-  padding: 2.5rem 0;
+  grid-column: 1 / -1;
+  margin-top: 3.5rem;
+  padding: 2rem 0;
+  text-align: center;
   border-top: 1px solid var(--cv-border);
   color: var(--cv-muted);
   font-size: 0.8rem;
@@ -601,14 +597,6 @@ a {
 
   .cv-content {
     padding-top: 2.5rem;
-
-    section:last-of-type {
-      min-height: 0;
-    }
-  }
-
-  .cv-footer {
-    margin-top: 3rem;
   }
 
   .cv-skills div {
@@ -654,7 +642,6 @@ a {
   .cv-sidebar {
     position: static;
     display: block;
-    min-height: 0;
     padding: 0;
 
     h1 {
@@ -724,10 +711,6 @@ a {
 
   .cv-content {
     padding: 0;
-
-    section:last-of-type {
-      min-height: 0;
-    }
 
     h2 {
       margin: 12pt 0 5pt;
