@@ -1,6 +1,20 @@
 require "rails_helper"
 
 RSpec.describe CvHelper, type: :helper do
+  describe "the CV's address per language" do
+    it "puts English at the root and the other languages under their code" do
+      expect(helper.cv_url(:en)).to eq("http://test.host/")
+      expect(helper.cv_url("pl")).to eq("http://test.host/pl")
+      expect(helper.cv_link_path("en")).to eq("/")
+      expect(helper.cv_link_path(:pl)).to eq("/pl")
+      expect(helper.cv_urls).to eq("en" => "http://test.host/", "pl" => "http://test.host/pl")
+    end
+
+    it "names each language the Open Graph way" do
+      expect([ helper.cv_og_locale(:en), helper.cv_og_locale("pl") ]).to eq(%w[en_US pl_PL])
+    end
+  end
+
   describe "#cv_section_heading" do
     it "renders the section title with the path ../ before it, kept out of its text" do
       html = Capybara.string(helper.cv_section_heading("skills"))

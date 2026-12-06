@@ -2,14 +2,19 @@ module CvHelper
   OG_LOCALES = { en: "en_US", pl: "pl_PL" }.freeze
 
   # The CV's address in a language: English at "/", the others under their
-  # code ("/pl").
-  def cv_url(locale)
-    root_url(locale: locale.to_sym == I18n.default_locale ? nil : locale)
-  end
+  # code ("/pl"). cv_link_path gives the same as a path, for links within
+  # the site.
+  def cv_url(locale) = root_url(locale: cv_locale_segment(locale))
+  def cv_link_path(locale) = root_path(locale: cv_locale_segment(locale))
 
   # The CV's address in each language, keyed by language code.
   def cv_urls
     I18n.available_locales.to_h { |locale| [ locale.to_s, cv_url(locale) ] }
+  end
+
+  # The URL's language segment: none for the default language.
+  def cv_locale_segment(locale)
+    locale unless locale.to_sym == I18n.default_locale
   end
 
   # Open Graph's name for a language ("pl_PL").
