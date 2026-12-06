@@ -53,7 +53,10 @@ module CvHelper
   # drawn from its data attribute, so it stays out of the page's text (copy
   # and paste, search, parsers); the path is hidden from screen readers too.
   def cv_path(path)
-    chars = safe_join(path.chars.map { |char| tag.span(class: "cv-char", data: { char: char }) })
+    last = path.length - 1
+    chars = safe_join(path.chars.each_with_index.map do |char, i|
+      tag.span(class: "cv-char", data: { char: char }, style: "--i: #{i}; --r: #{last - i}")
+    end)
     tag.span(chars, class: "cv-path", aria: { hidden: true })
   end
 
@@ -65,21 +68,14 @@ module CvHelper
 
   # Splits a skills line such as "AWS (EC2, S3), Docker · GitHub Actions" into
   # items at top-level commas and middle dots, keeping parentheses together.
+  # (Parentheses don't nest in the content.)
   def cv_skill_items(line)
-    items = []
-    current = +""
-    depth = 0
-    line.each_char do |char|
-      depth += 1 if char == "("
-      depth -= 1 if char == ")"
-      if depth.zero? && (char == "," || char == "·")
-        items << current.strip
-        current = +""
-      else
-        current << char
-      end
-    end
-    (items << current.strip).reject(&:empty?)
+    line.split(/[,·](?![^()]*\))/).map(&:strip).reject(&:empty?)
+  end
+
+  # A muted aside after a title, such as a job's location: "· Remote".
+  def cv_aside(text)
+    tag.span(class: "cv-muted") { tag.span("· ", class: "cv-separator") + text }
   end
 
   # JSON-LD for search engines: the page is a ProfilePage about one Person

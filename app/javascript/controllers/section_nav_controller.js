@@ -29,9 +29,6 @@ export default class extends Controller {
       section.addEventListener("mouseenter", this.onEnter)
     }
     this.update()
-    // Again once every controller on the page has connected, for those
-    // connected after this one.
-    queueMicrotask(() => this.announce())
   }
 
   disconnect() {
@@ -48,7 +45,12 @@ export default class extends Controller {
   }
 
   get sections() {
-    return this.linkTargets.map((link) => this.sectionFor(link.hash.slice(1))).filter(Boolean)
+    return this.ids.map((id) => this.sectionFor(id)).filter(Boolean)
+  }
+
+  // The section ids, in the order of the links.
+  get ids() {
+    return this.linkTargets.map((link) => link.hash.slice(1))
   }
 
   // A clicked link stays the reading position while the page scrolls to its
@@ -63,8 +65,7 @@ export default class extends Controller {
   }
 
   unpin = () => {
-    if (this.settling || !this.pinned) return
-    this.pinned = null
+    if (!this.settling) this.pinned = null
   }
 
   // The scroll to a clicked section is over once no scroll event has come
@@ -130,7 +131,7 @@ export default class extends Controller {
   update() {
     if (this.pinned) return this.render()
 
-    const headings = this.linkTargets.map((link) => document.getElementById(link.hash.slice(1))).filter(Boolean)
+    const headings = this.ids.map((id) => document.getElementById(id)).filter(Boolean)
     if (headings.length === 0) return
 
     const height = window.innerHeight
@@ -171,9 +172,13 @@ export default class extends Controller {
   }
 
   announce() {
-    if (!this.reading) return
-    const first = this.reading === this.linkTargets[0]?.hash.slice(1)
-    this.dispatch("read", { detail: { section: this.reading, first } })
+    if (this.reading) this.dispatch("read", { detail: this.readingState })
+  }
+
+  // The section being read, and whether it is the first one. A controller
+  // connected later reads this through an outlet (see language-switch).
+  get readingState() {
+    return this.reading && { section: this.reading, first: this.reading === this.ids[0] }
   }
 
   render() {

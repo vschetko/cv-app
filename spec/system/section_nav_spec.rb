@@ -157,7 +157,7 @@ RSpec.describe "Section navigation", type: :system, js: true do
   end
 
   it "starts on Summary on a window almost as tall as the page" do
-    page.driver.browser.execute_cdp("Emulation.setDeviceMetricsOverride", width: 2560, height: 1440, deviceScaleFactor: 1, mobile: false)
+    cdp("Emulation.setDeviceMetricsOverride", width: 2560, height: 1440, deviceScaleFactor: 1, mobile: false)
     visit "/"
 
     expect_current("summary")
@@ -166,7 +166,7 @@ RSpec.describe "Section navigation", type: :system, js: true do
     scroll_to("document.documentElement.scrollHeight")
     expect_current("projects")
   ensure
-    page.driver.browser.execute_cdp("Emulation.clearDeviceMetricsOverride")
+    cdp("Emulation.clearDeviceMetricsOverride")
   end
 
   it "ignores a pointer resting over a section until the mouse moves" do

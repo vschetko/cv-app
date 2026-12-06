@@ -17,6 +17,6 @@ class ApplicationController < ActionController::Base
 
   # English is the default and has no prefix.
   def default_url_options
-    I18n.locale == I18n.default_locale ? {} : { locale: I18n.locale }
+    { locale: helpers.cv_locale_segment(I18n.locale) }.compact
   end
 end

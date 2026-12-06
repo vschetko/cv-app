@@ -1,8 +1,7 @@
 require "rails_helper"
 
 RSpec.describe "Light and dark theme", type: :system, js: true do
-  def cdp(command, **params) = page.driver.browser.execute_cdp(command, **params)
-  def prefer(scheme) = cdp("Emulation.setEmulatedMedia", features: [ { name: "prefers-color-scheme", value: scheme } ])
+  def prefer(scheme) = emulate_media(color_scheme: scheme)
   def theme = page.evaluate_script("document.documentElement.dataset.theme")
   # A switch animates: the theme changes once the transition has started.
   def expect_theme(name) = expect(page).to have_css("html[data-theme='#{name}']", visible: :all)
@@ -11,7 +10,7 @@ RSpec.describe "Light and dark theme", type: :system, js: true do
   # browser spec starts from a dark system setting, see system_specs.rb.)
   after do
     page.execute_script("localStorage.clear()")
-    cdp("Emulation.setEmulatedMedia", media: "", features: [ { name: "prefers-color-scheme", value: "dark" } ])
+    emulate_media
   end
 
   # A system with no preference gets dark too: the script only picks light
@@ -79,7 +78,7 @@ RSpec.describe "Light and dark theme", type: :system, js: true do
   end
 
   it "changes the theme at once when the visitor asks for reduced motion" do
-    cdp("Emulation.setEmulatedMedia", features: [ { name: "prefers-color-scheme", value: "dark" }, { name: "prefers-reduced-motion", value: "reduce" } ])
+    emulate_media(reduced_motion: "reduce")
     visit "/"
     page.execute_script("document.startViewTransition = () => { throw new Error('animated') }")
 
@@ -116,7 +115,7 @@ RSpec.describe "Light and dark theme", type: :system, js: true do
   it "prints black on white in the light theme too" do
     prefer("light")
     visit "/"
-    cdp("Emulation.setEmulatedMedia", media: "print", features: [ { name: "prefers-color-scheme", value: "light" } ])
+    emulate_media("print", color_scheme: "light")
 
     colours = page.evaluate_script("[getComputedStyle(document.body).color, getComputedStyle(document.querySelector('.cv-summary')).color]")
     expect(colours).to all(eq("rgb(0, 0, 0)"))

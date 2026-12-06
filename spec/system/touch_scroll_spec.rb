@@ -1,8 +1,6 @@
 require "rails_helper"
 
 RSpec.describe "Paths on touch screens", type: :system, js: true do
-  def cdp(command, **params) = page.driver.browser.execute_cdp(command, **params)
-
   # A phone: no hover, a coarse pointer. The browser is shared between specs.
   before do
     cdp("Emulation.setDeviceMetricsOverride", width: 390, height: 844, deviceScaleFactor: 2, mobile: true)

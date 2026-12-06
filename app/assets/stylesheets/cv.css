@@ -523,14 +523,12 @@ a {
   /* Each section is a title over a box with its content. One section at a
      time is highlighted (see the section-nav controller: the one under the
      pointer, or else the one being read), like its link in the sidebar: its
-     box gets a faint shade. After a
-     section link is clicked, a band of light sweeps once across the box, to
-     show where the page landed. */
+     box gets a faint shade. */
   section + section {
     margin-top: 2rem;
   }
 
-  /* The box's left edge lines up with the start of the title's "..>". */
+  /* The box's left edge lines up with the start of the title's "../". */
   .cv-section-body {
     position: relative;
     isolation: isolate; /* keeps the highlight below behind the text */
@@ -664,22 +662,8 @@ a {
     }
   }
 
-  .cv-char:nth-child(1) { --i: 0; }
-  .cv-char:nth-child(2) { --i: 1; }
-  .cv-char:nth-child(3) { --i: 2; }
-  .cv-char:nth-child(4) { --i: 3; }
-  .cv-char:nth-child(5) { --i: 4; }
-  .cv-char:nth-child(6) { --i: 5; }
-  .cv-char:nth-child(7) { --i: 6; }
-  .cv-char:nth-child(8) { --i: 7; }
-  .cv-char:nth-last-child(1) { --r: 0; }
-  .cv-char:nth-last-child(2) { --r: 1; }
-  .cv-char:nth-last-child(3) { --r: 2; }
-  .cv-char:nth-last-child(4) { --r: 3; }
-  .cv-char:nth-last-child(5) { --r: 4; }
-  .cv-char:nth-last-child(6) { --r: 5; }
-  .cv-char:nth-last-child(7) { --r: 6; }
-  .cv-char:nth-last-child(8) { --r: 7; }
+  /* Each character's --i (position from the start) and --r (from the end)
+     come from cv_path, so a path of any length gets its delays. */
 }
 
 /* Skill groups and jobs show their path under the pointer, or after a tap
@@ -758,6 +742,9 @@ a {
   font-size: 0.8rem;
   line-height: 1.6;
   transition: transform 0.15s ease, border-color 0.15s, background-color 0.15s, color 0.15s;
+  display: block;
+  margin: 0;
+  -webkit-tap-highlight-color: transparent;
 
   @media (hover: hover) {
     &:hover {
@@ -767,12 +754,6 @@ a {
       color: var(--cv-accent);
     }
   }
-}
-
-.cv-chip {
-  display: block;
-  margin: 0;
-  -webkit-tap-highlight-color: transparent;
 
   /* Pressable only once the controller has made it a button. */
   &[role="button"] {
@@ -1274,9 +1255,6 @@ a {
       break-after: avoid;
     }
 
-    section:first-child h2 {
-      margin-top: 12pt;
-    }
   }
 
   .cv-summary {
@@ -1294,8 +1272,6 @@ a {
       gap: 0.75rem;
       align-items: center;
       padding: 2.5pt 0;
-      border: 0;
-      background: none;
       break-inside: avoid;
     }
 
@@ -1315,12 +1291,7 @@ a {
 
     li {
       display: inline;
-      padding: 0;
-      border: 0;
-      background: none;
       color: #000;
-      font-size: inherit;
-      font-weight: normal;
 
       &:not(:last-child)::after {
         content: ", ";
@@ -1343,8 +1314,6 @@ a {
   }
 
   .cv-chips-plain li {
-    border: 0;
-
     &:not(:last-child)::after {
       content: " · ";
     }

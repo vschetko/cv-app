@@ -2,11 +2,7 @@ require "rails_helper"
 
 RSpec.describe "Print version (the CV PDF)", type: :system, js: true do
   # The browser is shared between specs, so the print emulation must not leak.
-  def emulate_media(media)
-    page.driver.browser.execute_cdp("Emulation.setEmulatedMedia", media: media)
-  end
-
-  after { emulate_media("") }
+  after { emulate_media }
 
   it "prints the name without letter-spacing, so parsers keep the space in it" do
     visit "/"
@@ -53,12 +49,12 @@ RSpec.describe "Print version (the CV PDF)", type: :system, js: true do
   end
 
   it "keeps a job's location on the company line, unlike on phones" do
-    page.driver.browser.execute_cdp("Emulation.setDeviceMetricsOverride", width: 390, height: 844, deviceScaleFactor: 2, mobile: true)
+    cdp("Emulation.setDeviceMetricsOverride", width: 390, height: 844, deviceScaleFactor: 2, mobile: true)
     visit "/"
     emulate_media("print")
 
     expect(page).to have_css("h3 .cv-muted", text: "Remote", style: { "display" => "inline" })
   ensure
-    page.driver.browser.execute_cdp("Emulation.clearDeviceMetricsOverride")
+    cdp("Emulation.clearDeviceMetricsOverride")
   end
 end
