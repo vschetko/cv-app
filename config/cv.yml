@@ -78,7 +78,7 @@ skills:
   - group_en: Cloud & DevOps
     group_pl: Chmura i DevOps
     items_en: >-
-      AWS (EC2, ECS, S3), EKS, Lambda, RDS, Aurora, SQS, SNS, EventBridge, IAM
+      AWS (EC2, ECS, S3), EKS, Lambda, RDS, Aurora, SNS, EventBridge, IAM
       · Docker, Kubernetes, Terraform, Heroku, Kamal, Nginx, Linux · GitHub
       Actions, GitLab CI, CircleCI · Sentry,
       Datadog, New Relic, Grafana, Prometheus, ELK Stack

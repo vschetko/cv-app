@@ -254,12 +254,13 @@ a {
     letter-spacing: 0.12em;
     text-decoration: none;
     text-transform: uppercase;
+    transition: color 0.2s, transform 0.2s;
 
     &::before {
       width: 2rem;
       height: 1px;
       background: currentColor;
-      transition: width 0.2s;
+      transition: width 0.2s, background-color 0.2s;
       content: "";
     }
 
@@ -268,6 +269,17 @@ a {
 
       &::before {
         width: 4rem;
+      }
+    }
+
+    /* The section being read: moved right, with a longer amber line. */
+    &[aria-current] {
+      color: var(--cv-heading);
+      transform: translateX(0.5rem);
+
+      &::before {
+        width: 4rem;
+        background: var(--cv-accent);
       }
     }
   }

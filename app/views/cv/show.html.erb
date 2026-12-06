@@ -33,10 +33,11 @@
       <% end %>
     </ul>
 
-    <nav class="cv-nav" aria-label="<%= t("cv.sections.navigation") %>">
+    <%# The link of the section being read is marked and highlighted. %>
+    <nav class="cv-nav" aria-label="<%= t("cv.sections.navigation") %>" data-controller="section-nav">
       <ul>
         <% %w[summary skills experience education languages].each do |section| %>
-          <li><a href="#<%= section %>"><%= t("cv.sections.#{section}") %></a></li>
+          <li><a href="#<%= section %>" data-section-nav-target="link" data-action="section-nav#select"><%= t("cv.sections.#{section}") %></a></li>
         <% end %>
       </ul>
     </nav>
