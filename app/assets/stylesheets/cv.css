@@ -1217,6 +1217,7 @@ a {
   }
 
   .cv-contact {
+    flex-wrap: wrap; /* the site's address goes on a second line when the first is full */
     gap: 0 1.25rem;
     margin-top: 4pt;
   }

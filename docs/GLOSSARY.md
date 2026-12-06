@@ -9,7 +9,7 @@ The full CV everyone sees when no Variant applies. It is the single source of tr
 _Avoid_: Master CV, default CV, main CV
 
 **Profile**:
-The owner's header details within the CV: name, headline, summary and Availability.
+The owner's header details within the CV: name, headline, summary, location, email and Availability.
 _Avoid_: About, bio, CV (for the whole thing)
 
 **Live Widget**:

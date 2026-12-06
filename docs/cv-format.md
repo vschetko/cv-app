@@ -35,14 +35,15 @@ Research done on 2026-12-05 and refreshed the same day to swap old sources for r
 
 There is one source of content and one HTML document. The print stylesheet turns it into the PDF. Sections, in this order:
 
-1. **Header (Profile)**: name, headline (target role, e.g. "Senior Ruby on Rails Engineer"), city and country, Availability, email, links (GitHub, LinkedIn, the site).
+1. **Header (Profile)**: name, headline (target role, e.g. "Senior Ruby on Rails Engineer"), city and country, Availability, email, links (GitHub, LinkedIn, the site). The site's address is in the PDF only, in the current language: on the web page the reader is already there.
 2. **Summary**: 2–4 sentences: who you are, your years of experience and main stack, and what you're looking for. Europass recommends an "About Me" that says "why you are the best person for the job" [8].
 3. **Skills**: plain text, grouped, e.g. `Languages | Frameworks | Data | Infrastructure | Tools` [4]. Write terms out in full with the acronym alongside them, as a posting would ("Continuous Integration (CI)") [4]. No skill bars or percentages **(our choice)**: they carry no information and can't be parsed. Kept compact (3–5 grouped lines) so it fits on page 1 with the current roles: 85% of hiring managers expect a skills section [20], and ATS searches often filter by skills first.
 4. **Experience**: reverse chronological [4][8]. Per role:
-   - Job title spelled out in full ("Senior Software Engineer", not "Sr. SWE") [1]   - Company name, city or "Remote"
+   - Job title spelled out in full ("Senior Software Engineer", not "Sr. SWE") [1]
+   - Company name, city or "Remote"
    - Dates as `Mon YYYY – Mon YYYY` / `– Present`, in the same format everywhere [4][5]
-   - 3–6 bullets, each **action verb + task + result**, quantified where honest [4]. Don't start every bullet with the same verb [4].
-   - Older roles get fewer bullets. Europass: "Do not include a full detailed history. Focus on facts and main points that match the job" [8].
+   - 3–6 bullets for recent roles, each **action verb + task + result**, quantified where honest [4]. Don't start every bullet with the same verb [4].
+   - Older roles get fewer bullets, down to one. Europass: "Do not include a full detailed history. Focus on facts and main points that match the job" [8].
 5. **Education**: degree, school, years. It goes after Experience because experienced engineers lead with work **(our choice)**. The university guides that put Education first are written for students [4].
 6. **Languages**: e.g. "English: C1, Polish: native" **(our choice)**. It's relevant to EU hiring.
 7. **Projects**: name, one line on what it is, stack, link. Career services treat projects as expected on a software CV [4]. Last, after Languages, and **web page only**: the CV PDF leaves Projects out to stay within 2 pages; the experience bullets and the GitHub link carry the evidence there **(our choice)**.
@@ -66,7 +67,7 @@ Left out on purpose:
 - A **Download PDF** button in the header next to the links, a plain `<a href="…pdf" download>`.
 - Plain CSS; a dark and a light (soft blue-gray) theme. The page follows the system setting (dark when it has none) until the visitor flips the day/night switch pinned to the bottom right corner (its sun turns golden in the light theme; the new theme spreads from the switch in a soft-edged circle, a View Transition, unless the visitor asks for reduced motion); the choice is remembered in `localStorage`, and a small inline script in `<head>` applies it before the first paint. Without JavaScript the page stays dark and the switch is hidden. Every text colour is at least 4.5:1 on its background in both themes (WCAG AA; a spec checks it). Print is always black on white. The dark theme has two accents: amber for the headline, links and hover, and a terminal-style green for availability, the `../` paths, the active item's bullets and pressed chips. Two accents with overlapping meanings go against the usual one-accent advice; the terminal look is kept on purpose. The Geist and Geist Mono fonts are self-hosted so no visitor data goes to a font service **(our choice)**.
 - Skills and languages show as chips on screen, which grow slightly under the pointer (not for visitors who ask for reduced motion), and print as plain comma-separated text. A press, or Enter or Space, marks a chip green. In the HTML a chip is plain text; JavaScript makes it a toggle button, because reader modes and many AI and link-summary tools drop `<button>` elements, and with them the skills **(our choice)**.
-- Contact links show as icons on screen (an envelope and LinkedIn's logo, grayed out until hovered), named in text for screen readers. In print the text replaces the icons, as the PDF rules below require.
+- Contact links show as icons on screen (an envelope and LinkedIn's logo, grayed out until hovered), named in text for screen readers. In print the text replaces the icons, as the PDF rules below require. Two more texts are print-only: the site's address in the contact line, and the RODO line on the Polish PDF.
 
 ### Markup
 - `<header>` (Profile), `<main>`, a `<section>` per CV section with an `<h2>`, an `<article>` per role. Bullets in `<ul>`, dates in `<time datetime="2021-03">`. Exactly one `<h1>`: your name [11].

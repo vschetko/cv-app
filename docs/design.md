@@ -46,7 +46,7 @@ All content is edited in the admin area and stored in the database, so updates g
 
 Until the models exist, the Base CV's content is one YAML file in the repo, with `_en`/`_pl` field pairs as in ADR 0002 and the same PL→EN fallback. The views read it through a small plain Ruby object, so the models can replace the file later without changing the views. Changing the content then means a deploy.
 
-- Models: `Profile` (name, headline, summary and Availability, an "open to work" flag), `Experience`, `Education`, `Skill`, `Project`, `Link`, `CurrentFocus`
+- Models: `Profile` (name, headline, summary, location, email and Availability, an "open to work" flag), `Experience`, `Education`, `Skill`, `Project`, `Link`, `CurrentFocus`
 - Each list model has an explicit ordering; description fields hold Markdown
 - Translations (see ADR 0002): explicit `*_en` and `*_pl` columns, read through a small hand-written concern, so `record.title` returns the current locale's value. A missing PL value falls back to EN.
 - `CurrentFocus`: text in EN and PL and an `eta_at` timestamp

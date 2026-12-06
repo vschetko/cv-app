@@ -9,6 +9,7 @@ en:
     present: Present
     updated: Updated
     project_source: Source code of %{name} on GitHub
+    website: Website
     theme:
       label: Dark theme
       to_light: Switch to light theme

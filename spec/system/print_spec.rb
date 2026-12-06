@@ -15,6 +15,17 @@ RSpec.describe "Print version (the CV PDF)", type: :system, js: true do
     expect(page.evaluate_script("getComputedStyle(document.querySelector('h1')).letterSpacing")).to eq("normal")
   end
 
+  it "shows the site's address in print only" do
+    visit "/"
+    site = "document.querySelector('.cv-contact li.print-only')"
+    expect(page.evaluate_script("getComputedStyle(#{site}).display")).to eq("none")
+
+    emulate_media("print")
+    expect(page.evaluate_script("getComputedStyle(#{site}).display")).not_to eq("none")
+    # Wraps onto a new line rather than running off the page.
+    expect(page.evaluate_script("#{site}.getBoundingClientRect().right <= document.querySelector('.cv-contact').getBoundingClientRect().right")).to be(true)
+  end
+
   it "leaves the Projects section out of print" do
     visit "/"
     emulate_media("print")

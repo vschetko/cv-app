@@ -31,6 +31,12 @@
           <% end %>
         </li>
       <% end %>
+      <%# The site itself, for the PDF reader; on screen the visitor is already here. %>
+      <li class="print-only">
+        <%= link_to root_url, class: "cv-contact-link" do %>
+          <span class="cv-contact-text"><%= t("cv.website") %>: <%= root_url.delete_prefix("https://").delete_prefix("http://").delete_suffix("/") %></span>
+        <% end %>
+      </li>
     </ul>
     <%# Without JavaScript the envelope icon has no link: show the address as
         readable text instead, still not as one string for scrapers. %>

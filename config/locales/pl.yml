@@ -10,6 +10,7 @@ pl:
     present: obecnie
     updated: "Aktualizacja:"
     project_source: Kod źródłowy %{name} na GitHubie
+    website: Strona
     theme:
       label: Ciemny motyw
       to_light: Przełącz na jasny motyw

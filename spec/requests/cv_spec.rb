@@ -153,6 +153,14 @@ RSpec.describe "Base CV page", type: :request do
     expect(page).to have_css("footer p", text: "Aktualizacja: gru 2026")
   end
 
+  it "gives the site's address in the current language, for print only" do
+    get "/"
+    expect(page).to have_css('.cv-contact li.print-only a[href="http://www.example.com/"]', text: "Website: www.example.com", visible: :all)
+
+    get "/pl"
+    expect(page).to have_css('.cv-contact li.print-only a[href="http://www.example.com/pl"]', text: "Strona: www.example.com/pl", visible: :all)
+  end
+
   it "has the recruitment consent line on the Polish page only, for print" do
     get "/pl"
     expect(page).to have_css(".cv-consent.print-only", text: "RODO", visible: :all)
