@@ -14,8 +14,10 @@
     <%# Enable PWA manifest for installable apps (make sure to enable in config/routes.rb too!) %>
     <%#= tag.link rel: "manifest", href: pwa_manifest_path(format: :json) %>
 
-    <%# "VS" monogram in the CV page's colours, rendered in Geist. %>
-    <link rel="icon" href="/icon.png" type="image/png">
+    <%# "VS" monogram in the CV page's colours: Geist letters as SVG outlines,
+        with a PNG for browsers without SVG icons. %>
+    <link rel="icon" href="/icon.png" type="image/png" sizes="512x512">
+    <link rel="icon" href="/icon.svg" type="image/svg+xml">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 
     <%# Includes all stylesheet files in app/assets/stylesheets %>
