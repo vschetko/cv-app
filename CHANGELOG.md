@@ -7,6 +7,8 @@ versions are `0.MINOR.PATCH` (see [`docs/workflow.md`](docs/workflow.md#releases
 
 ## [Unreleased]
 
+## [0.2.1] - 2026-12-06
+
 ### Fixed
 
 - Opera for Android and other browsers the old browser check didn't recognise get the CV instead of a "406 Not Acceptable" error.
