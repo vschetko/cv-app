@@ -3,6 +3,22 @@ require "rails_helper"
 RSpec.describe "Base CV page", type: :request do
   def page = Capybara.string(response.body)
 
+  # Opera for Android numbers its versions apart from its Chromium engine,
+  # which Rails' modern-browser check rejected with 406 (#42).
+  {
+    "Opera for Android" => "Mozilla/5.0 (Linux; Android 14; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/138.0.0.0 Mobile Safari/537.36 OPR/90.0.0.0",
+    "an old Safari" => "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/15.6 Safari/605.1.15",
+    "Internet Explorer 11" => "Mozilla/5.0 (Windows NT 10.0; Trident/7.0; rv:11.0) like Gecko"
+  }.each do |browser, user_agent|
+    it "serves the CV to #{browser}" do
+      get "/", headers: { "User-Agent" => user_agent }
+      expect(response).to have_http_status(:ok)
+
+      get "/pl", headers: { "User-Agent" => user_agent }
+      expect(response).to have_http_status(:ok)
+    end
+  end
+
   it "shows the CV in English at /" do
     get "/"
 

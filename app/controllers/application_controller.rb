@@ -1,6 +1,9 @@
 class ApplicationController < ActionController::Base
-  # Only allow modern browsers supporting webp images, web push, badges, import maps, CSS nesting, and CSS :has.
-  allow_browser versions: :modern
+  # Every browser gets the CV: recruiters use whatever their phone or company
+  # gives them, and the page reads as plain HTML and CSS (scripts only add
+  # extras). Rails' `allow_browser versions: :modern` turned away Opera for
+  # Android, whose version numbers trail its current Chromium engine (#42).
+  # If the admin area needs modern browsers, guard only its controllers.
 
   # Changes to the importmap will invalidate the etag for HTML responses
   stale_when_importmap_changes
