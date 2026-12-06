@@ -33,8 +33,10 @@
       <% end %>
     </ul>
 
-    <%# The link of the section being read is marked and highlighted. %>
-    <nav class="cv-nav" aria-label="<%= t("cv.sections.navigation") %>" data-controller="section-nav">
+    <%# The link of the section being read is marked and highlighted. Turbo is
+        off here: it would treat a section link as a page visit and re-render
+        the page, resetting the mark. %>
+    <nav class="cv-nav" aria-label="<%= t("cv.sections.navigation") %>" data-controller="section-nav" data-turbo="false">
       <ul>
         <% %w[summary skills experience education languages].each do |section| %>
           <li><a href="#<%= section %>" data-section-nav-target="link" data-action="section-nav#select"><%= t("cv.sections.#{section}") %></a></li>
