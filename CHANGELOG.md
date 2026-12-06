@@ -7,6 +7,13 @@ versions are `0.MINOR.PATCH` (see [`docs/workflow.md`](docs/workflow.md#releases
 
 ## [Unreleased]
 
+### Added
+
+- The site shows the CV: in English at `/` and in Polish at `/pl`, replacing the coming-soon page. `/en` redirects to `/`.
+- The CV page has a dark design: the profile stays in a sidebar while the CV scrolls, and skills appear as chips. The browser tab shows a "VS" icon instead of the Rails placeholder.
+- Search engines and link previews get a title, description, Open Graph tags, `hreflang` links and structured data (`ProfilePage`) for each language.
+- Printing the page gives a clean A4 CV of at most 2 pages.
+
 ## [0.1.0] - 2026-12-05
 
 ### Added

@@ -1,0 +1,22 @@
+pl:
+  date:
+    abbr_month_names: [~, sty, lut, mar, kwi, maj, cze, lip, sie, wrz, paź, lis, gru]
+    formats:
+      month_year: "%b %Y"
+  cv:
+    title: "%{name} – %{headline}"
+    photo_alt: "Zdjęcie: %{name}"
+    email_title: E-mail
+    present: obecnie
+    other_language:
+      locale: en
+      name: English
+      label: Read the CV in English
+    sections:
+      navigation: Sekcje
+      contact: Kontakt
+      summary: Podsumowanie
+      skills: Umiejętności
+      experience: Doświadczenie
+      education: Wykształcenie
+      languages: Języki
