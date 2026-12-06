@@ -321,12 +321,11 @@ a {
 .cv-content {
   padding: 4rem 0 6rem;
 
-  section {
-    scroll-margin-top: 2rem;
-  }
-
   h2 {
     margin: 3.5rem 0 1rem;
+    /* The section links jump to these headings: land them as far from the
+       top as the first heading sits when the page loads. */
+    scroll-margin-top: 4rem;
     color: var(--cv-muted);
     font-size: 0.75rem;
     font-weight: 600;
