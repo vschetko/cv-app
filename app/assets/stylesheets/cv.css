@@ -287,8 +287,7 @@ a {
   letter-spacing: 0.12em;
   text-decoration: none;
   transition: color 0.15s;
-  margin-top: auto;
-  padding-top: 2rem;
+  margin-top: 2rem;
   -webkit-tap-highlight-color: transparent;
 
   &:hover .cv-flag,
@@ -520,10 +519,19 @@ a {
     display: none;
   }
 
+  /* Stays in the top right corner while the page scrolls. */
   .cv-language {
-    align-self: flex-start;
-    margin-top: 1rem;
-    padding-top: 0;
+    position: fixed;
+    top: 0.75rem;
+    right: 0.75rem;
+    z-index: 10;
+    margin: 0;
+    padding: 0.45rem 0.7rem;
+    border: 1px solid var(--cv-border);
+    border-radius: 999px;
+    background: rgb(11 18 32 / 0.8);
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
   }
 
   .cv-content {
