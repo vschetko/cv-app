@@ -10,6 +10,7 @@ versions are `0.MINOR.PATCH` (see [`docs/workflow.md`](docs/workflow.md#releases
 ### Added
 
 - A private staging site: the owner can deploy any branch to `staging.shchetkov.dev` and try it on the real server before a release.
+- Server errors are reported to Sentry (EU region) with the release version, without visitors' IP addresses or cookies.
 
 ## [0.2.1] - 2026-12-06
 
