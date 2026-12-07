@@ -13,6 +13,9 @@
 # "kamal deploy" doesn't boot accessories, and .kamal/secrets.staging has no
 # TUNNEL_TOKEN, so "kamal accessory boot -d staging" stops before starting
 # anything. Never run "kamal setup -d staging".
+#
+# kamal-proxy is shared with production: "kamal proxy" commands with
+# "-d staging" (reboot, stop, boot) act on production's proxy too.
 service: cv_app_staging
 image: cv_app_staging
 
@@ -28,6 +31,12 @@ servers:
 
 proxy:
   host: staging.shchetkov.dev
+
+# While the server pulls the image, Kamal tunnels the registry port to the
+# server's 127.0.0.1 over SSH. Its own port lets a staging deploy and a
+# production deploy (localhost:5555) run at the same time.
+registry:
+  server: localhost:5556
 
 # Staging's database starts empty and can be thrown away; it never touches
 # production's cv_app_storage.

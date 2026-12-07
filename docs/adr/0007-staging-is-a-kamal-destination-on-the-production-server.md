@@ -14,6 +14,8 @@ Staging, the private copy of the site at `staging.shchetkov.dev`, is a second Ka
 
 - Staging's secrets (the root SSH key and the master key) open the production server too. Limiting the `staging` Environment to `main` keeps the setup tidy but is not a security boundary.
 - `cloudflared` is inherited from `deploy.yml` but never started for staging: `kamal deploy` never boots accessories, and `.kamal/secrets.staging` has no `TUNNEL_TOKEN`. `kamal setup -d staging` must never be run.
+- kamal-proxy is shared, so `kamal proxy` commands with `-d staging` act on production's proxy too.
+- Staging pulls images through its own local registry port (`localhost:5556`): Kamal tunnels the port to the server for each pull, and two deploys on the same port at the same time would fail.
 - A runaway staging container is stopped by its own memory limit before the kernel has to kill a process, which could be production's.
 - The workflow runs from `main`, so branches created before staging existed can't be deployed until they are rebased.
 - A branch needs a pull request (a draft is fine) to be deployed, because CI only runs on pull requests and `main`.

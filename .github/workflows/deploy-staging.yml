@@ -14,6 +14,11 @@ name: Deploy staging
 #
 # Known limitations:
 # - One staging slot: each run replaces whatever branch was there.
+# - GitHub keeps only one waiting run per concurrency group; a third click
+#   replaces the waiting one.
+# - Pull request CI tests the branch merged with main, while staging deploys
+#   the branch itself. A pull request with merge conflicts gets no CI, so the
+#   run waits 10 minutes and is refused.
 # - Branches without config/deploy.staging.yml (older than #37) are refused:
 #   rebase them on main.
 # - CI runs only on pull requests and main, so the branch needs a pull request
@@ -31,7 +36,7 @@ on:
         required: true
         type: string
 
-# Runs queue; a deploy in progress is never cancelled. Separate from deploy.yml's
+# Runs queue (one waiting at most); a deploy in progress is never cancelled. Separate from deploy.yml's
 # group, so a staging click can't replace a waiting production run.
 concurrency:
   group: deploy-staging
@@ -103,7 +108,7 @@ jobs:
               *) exit 1 ;;
             esac
             if (( SECONDS >= deadline )); then
-              echo "::error::CI did not finish within 10 minutes on $SHA. CI runs only on pull requests and main: open a pull request (a draft is fine) for $BRANCH."
+              echo "::error::CI did not finish within 10 minutes on $SHA. CI runs only on pull requests and main: open a pull request (a draft is fine) for $BRANCH, and resolve any merge conflicts with main."
               exit 1
             fi
             sleep 20
