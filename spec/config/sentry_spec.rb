@@ -4,17 +4,22 @@ require "sentry/test_helper"
 RSpec.describe "Sentry error reporting" do
   let(:initializer) { Rails.root.join("config/initializers/sentry.rb") }
 
-  def init_sentry_as(env, dsn:, version: nil)
+  def init_sentry_as(env, dsn:, version: nil, env_dsn: nil)
     allow(Rails).to receive(:env).and_return(ActiveSupport::EnvironmentInquirer.new(env))
     allow(Rails.application.credentials).to receive(:dig).and_call_original
     allow(Rails.application.credentials).to receive(:dig).with(:sentry, :dsn).and_return(dsn)
-    stub_const("ENV", ENV.to_h.merge("KAMAL_VERSION" => version))
+    stub_const("ENV", ENV.to_h.merge("KAMAL_VERSION" => version, "SENTRY_DSN" => env_dsn))
+    reload_sentry
+  end
+
+  def reload_sentry
+    Sentry.close
     load initializer
   end
 
   after do
     RSpec::Mocks.space.reset_all
-    load initializer
+    reload_sentry
   end
 
   it "sends nothing in the test environment" do
@@ -22,8 +27,14 @@ RSpec.describe "Sentry error reporting" do
     expect(Sentry.configuration.sending_allowed?).to be(false)
   end
 
+  it "sends nothing in test, even when SENTRY_DSN is set" do
+    init_sentry_as("test", dsn: nil, env_dsn: Sentry::TestHelper::DUMMY_DSN)
+
+    expect(Sentry.configuration.sending_allowed?).to be(false)
+  end
+
   it "sends nothing in development, even when the credentials hold a DSN" do
-    init_sentry_as("development", dsn: Sentry::TestHelper::DUMMY_DSN)
+    init_sentry_as("development", dsn: Sentry::TestHelper::DUMMY_DSN, env_dsn: Sentry::TestHelper::DUMMY_DSN)
 
     expect(Sentry.configuration.sending_allowed?).to be(false)
   end
