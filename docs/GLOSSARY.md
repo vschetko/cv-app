@@ -47,3 +47,7 @@ _Avoid_: Status, open to work flag
 **CV PDF**:
 The downloadable PDF of the Base CV or of a Variant, made from the same page a visitor sees.
 _Avoid_: Résumé, printout, download, printed CV
+
+**Staging**:
+The private copy of the site where the owner tries out a branch on the real server before releasing it. Visitors never see it, and its data can be thrown away.
+_Avoid_: Preview, test site, dev, STA
