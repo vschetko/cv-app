@@ -44,6 +44,11 @@ gem "ruby-vips", "~> 2.2", require: false # needs the libvips system library
 gem "sentry-ruby", "~> 7.3"
 gem "sentry-rails", "~> 7.3"
 
+group :pdf do
+  gem "ferrum", require: false
+  gem "pdf-reader", require: false
+end
+
 group :development, :test do
   # See https://guides.rubyonrails.org/debugging_rails_applications.html#debugging-with-the-debug-gem
   gem "debug", platforms: %i[ mri windows ], require: "debug/prelude"

@@ -11,6 +11,12 @@ versions are `0.MINOR.PATCH` (see [`docs/workflow.md`](docs/workflow.md#releases
 
 - A private staging site: the owner can deploy any branch to `staging.shchetkov.dev` and try it on the real server before a release.
 - Server errors are reported to Sentry (EU region) with the release version, without visitors' IP addresses or cookies.
+- The CV can be downloaded as a PDF in English (`/cv.pdf`) or Polish (`/pl/cv.pdf`) from a "Download PDF" link on each page, ready to forward or upload to an applicant tracking system.
+
+### Changed
+
+- The printed CV shows each skill group on one line, labels the email address and uses text bullets, so applicant tracking systems read it in order.
+- The shchetkov.dev project description no longer mentions AI tools.
 
 ## [0.2.1] - 2026-12-06
 

@@ -64,9 +64,9 @@ Left out on purpose:
 - On a laptop screen, the header, the summary and the start of Skills are visible without scrolling, and Experience starts within one scroll (the 7-second scan). Showing Experience on the first screen would leave Skills about 190px for 45 skills, so Skills is kept compact instead: each group's name beside its chips, with tight gaps (measured 2026-12-06: 632 → 486px) **(our choice)**.
 - Title, company and dates are bold and aligned the same way in every role, so the eye can scan down one edge (the F-pattern [9]).
 - Mobile first. On a phone the dates move under the title.
-- A **Download PDF** button in the header next to the links, a plain `<a href="…pdf" download>`.
+- A **Download PDF** link in the header, under the contact links: a plain `<a href="…pdf" download>` to the page's own language (`/cv.pdf` or `/pl/cv.pdf`), hidden in print.
 - Plain CSS; a dark and a light (soft blue-gray) theme. The page follows the system setting (dark when it has none) until the visitor flips the day/night switch pinned to the bottom right corner (its sun turns golden in the light theme; the new theme spreads from the switch in a soft-edged circle, a View Transition, unless the visitor asks for reduced motion); the choice is remembered in `localStorage`, and a small inline script in `<head>` applies it before the first paint. Without JavaScript the page stays dark and the switch is hidden. Every text colour is at least 4.5:1 on its background in both themes (WCAG AA; a spec checks it). Print is always black on white. The dark theme has two accents: amber for the headline, links and hover, and a terminal-style green for availability, the `../` paths, the active item's bullets and pressed chips. Two accents with overlapping meanings go against the usual one-accent advice; the terminal look is kept on purpose. The Geist and Geist Mono fonts are self-hosted so no visitor data goes to a font service **(our choice)**.
-- Skills and languages show as chips on screen, which grow slightly under the pointer (not for visitors who ask for reduced motion), and print as plain comma-separated text. A press, or Enter or Space, marks a chip green. In the HTML a chip is plain text; JavaScript makes it a toggle button, because reader modes and many AI and link-summary tools drop `<button>` elements, and with them the skills **(our choice)**.
+- Skills and languages show as chips on screen, which grow slightly under the pointer (not for visitors who ask for reduced motion), and print as plain text: each skill group on one line, its name in bold with a colon, then its skills separated by commas, so a parser reads the name and its skills together; languages separated by middle dots. A press, or Enter or Space, marks a chip green. In the HTML a chip is plain text; JavaScript makes it a toggle button, because reader modes and many AI and link-summary tools drop `<button>` elements, and with them the skills **(our choice)**.
 - Contact links show as icons on screen (an envelope and LinkedIn's logo, grayed out until hovered), named in text for screen readers. In print the text replaces the icons, as the PDF rules below require. Two more texts are print-only: the site's address in the contact line, and the RODO line on the Polish PDF.
 - The language switch is a plain link to the other language's URL (`/` or `/pl`). In the browser it carries the section being read as its fragment (`/pl#experience`), since the section ids are the same in both languages, so the reader stays where they were.
 
@@ -92,7 +92,9 @@ Left out on purpose:
 ### Content and layout rules (for parsers and people)
 - **Text, not an image**: the PDF is rendered from HTML, so the text is real and selectable [1][3].
 - **Name and contact details in the body**, not in a page header, footer or text box. Greenhouse names "name and contact information in the header, footer, or text box" as a parse failure [1]. So no `@page` margin boxes and no Chrome header/footer templates (`displayHeaderFooter: false` [17]).
-- **One column**, no layout tables, no icons in place of words [1][3][4]. Write "Email:", or show the address itself, rather than an envelope icon.
+- **One column**, no layout tables, no icons in place of words [1][3][4]. Every contact detail is labelled in text: "Email:", "LinkedIn:", "GitHub:", "Website:".
+- **Nothing side by side that reads as two columns.** A skill group's name printed beside its skills came out of the text extraction interleaved with them (checked 2026-12-08), so in print the name and its skills share one line.
+- **Bullets are text.** Chrome draws a default list marker as a shape, which leaves no bullet in the extracted text; the print stylesheet uses a `•` character as the marker, so parsers can split achievements.
 - Standard section headings: "Experience", "Education", "Skills" [3].
 - No letter-spacing tricks: Greenhouse lists "spaces between the letters" as a failure, and Workable's ATS guide warns against changing character spacing [1][3]. So no `letter-spacing` on the name.
 - One font family [3]: body **10–12 pt**, margins at least **0.5 in / 12.7 mm** [4]. Our values: A4, 15 mm margins, 10.5 pt body, 16–18 pt name.
@@ -107,19 +109,23 @@ Left out on purpose:
 ### File and metadata
 - **URLs and file names**: `/cv.pdf` and `/pl/cv.pdf`, served as `Firstname-Lastname-CV.pdf` and `…-CV-PL.pdf`. Workable: "Put your name in the filename of your CV" [3].
 - The PDF title comes from the page `<title>`.
-- Rendering: pre-rendered (ADR 0006) by headless Chrome, driven by Ferrum, with `preferCSSPageSize: true` (so `@page { size: A4 }` applies), `tagged: true` (an accessible, tagged PDF; experimental, on by default in Puppeteer), `outline: true` (bookmarks) [17]. *Still to check:* the matching options in Ferrum.
+- Rendering: pre-rendered (ADR 0006) by headless Chrome, driven by Ferrum, with `preferCSSPageSize: true` (so `@page { size: A4 }` applies), `tagged: true` (an accessible, tagged PDF; experimental, on by default in Puppeteer), `outline: true` (bookmarks) [17]. Ferrum passes its options straight to Chrome's `Page.printToPDF`, so these are `prefer_css_page_size`, `generate_tagged_pdf` and `generate_document_outline` (checked against Ferrum 1.0 on 2026-12-08). The renderer's local server hands each request to the app as `https://shchetkov.dev`, so the address in the PDF is the site's, wherever it is rendered.
 
 ### Format: PDF or DOCX?
 Greenhouse accepts `.doc .docx .pdf .rtf .txt` [2]. Hiring managers name text-based PDFs as the format that works best with an ATS more often than .docx (53% vs 43%) [20]. Workable (2023) prefers `.doc/.docx` but accepts a PDF "exported from your word processor", not scanned [3]. UF says ".docx or .pdf", with PDF preserving the formatting [4]. A text-based PDF that follows the rules above is accepted everywhere we checked. **No DOCX for now (our choice).**
 
 ### Automated check (a spec)
-UF's ".txt test": the CV should still read correctly with all formatting removed [4]. In CI we'll run `pdftotext` (or `pdf-reader`) on the generated PDF and check that:
+UF's ".txt test": the CV should still read correctly with all formatting removed [4]. `spec/pdf/cv_pdf_spec.rb` renders both PDFs in CI, reads them with `pdf-reader` and checks that:
 - the name is on the first line
-- headings, titles and dates come out in source order
-- the email address appears as plain text
+- the section headings come out in source order
+- each contact detail is labelled, and the address is the site's
+- each skill group is one line, starting with its name
+- job bullets start with a `•`
 - there are at most 2 pages
 - the file is smaller than 2.5 MB
-- there is no text a visitor can't see
+- there is no text a visitor can't see: every word in the PDF is in text that is visible on the printed page (not hidden, not 1 px, not white)
+- the file is a tagged PDF with its language and an outline
+- the Polish PDF ends with the RODO line, and the English one doesn't have it
 
 ## 5. One source, two outputs
 

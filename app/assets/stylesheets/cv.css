@@ -251,6 +251,29 @@ a {
   list-style: none;
 }
 
+.cv-download {
+  display: inline-block;
+  align-self: flex-start;
+  justify-self: start;
+  width: fit-content;
+  margin-top: 1.25rem;
+  padding: 0.35rem 0.9rem;
+  border: 1px solid var(--cv-accent-border);
+  border-radius: 999px;
+  color: var(--cv-accent);
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background-color 0.15s, border-color 0.15s;
+  -webkit-tap-highlight-color: transparent;
+
+  &:hover,
+  &:focus-visible {
+    border-color: var(--cv-accent);
+    background: var(--cv-accent-soft);
+  }
+}
+
 /* Contact links show as icons: grayed out, in full colour and a little larger
    under the pointer or keyboard focus. The text stays for screen readers and
    replaces the icons in print. */
@@ -1261,27 +1284,31 @@ a {
     font-size: inherit;
   }
 
-  /* Each skill group a row: its name centred beside its skills, the rows
-     parted by a thin gray line. */
   .cv-skills {
-    gap: 0;
+    display: block;
     margin: 0;
 
     div {
-      grid-template-columns: 9rem 1fr;
-      gap: 0.75rem;
-      align-items: center;
-      padding: 2.5pt 0;
+      display: block;
+      padding: 1.5pt 0;
       break-inside: avoid;
     }
 
-    div + div {
-      border-top: 0.5pt solid #ccc;
-    }
-
     dt {
+      display: inline;
       padding: 0;
       font-size: inherit;
+      font-weight: 700;
+
+      &::after {
+        content: ": ";
+      }
+    }
+
+    dd,
+    .cv-chips {
+      display: inline;
+      margin: 0;
     }
   }
 
@@ -1365,6 +1392,7 @@ a {
     li {
       margin-bottom: 2pt;
       padding: 0;
+      list-style-type: "\2022\00a0\00a0";
 
       &::marker {
         color: #000;
@@ -1380,6 +1408,10 @@ a {
 
   .print-only {
     display: block;
+  }
+
+  .cv-contact-text .print-only {
+    display: inline;
   }
 
   .screen-only {

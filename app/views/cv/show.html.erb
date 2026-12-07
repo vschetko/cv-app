@@ -20,7 +20,7 @@
         <%# The address is put together in the browser, so scrapers reading the HTML don't find it. %>
         <a class="cv-contact-link" title="<%= t("cv.email_title") %>" data-controller="email" data-email-user-value="<%= user %>" data-email-domain-value="<%= domain %>">
           <%= render "cv/icons/envelope" %>
-          <span class="cv-contact-text" data-email-target="address"><%= user %> (at) <%= domain %></span>
+          <span class="cv-contact-text"><span class="print-only"><%= t("cv.email_title") %>: </span><span data-email-target="address"><%= user %> (at) <%= domain %></span></span>
         </a>
       </li>
       <% profile.links.each do |link| %>
@@ -38,6 +38,7 @@
         <% end %>
       </li>
     </ul>
+    <%= link_to t("cv.download_pdf"), cv_pdf_path, class: "cv-download screen-only", download: CvPdf.filename(profile.name, I18n.locale), type: "application/pdf" %>
     <%# Without JavaScript the envelope icon has no link: show the address as
         readable text instead, still not as one string for scrapers. %>
     <noscript>

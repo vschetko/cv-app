@@ -1,0 +1,72 @@
+require "ferrum"
+require "puma"
+require "puma/server"
+
+class CvPdf
+  class Renderer
+    HOST = "shchetkov.dev"
+    READY = <<~JS
+      document.fonts.status === "loaded" &&
+        document.querySelector("[data-email-target=address]")?.textContent.includes("@")
+    JS
+    PDF_OPTIONS = {
+      prefer_css_page_size: true,
+      print_background: false,
+      display_header_footer: false,
+      generate_tagged_pdf: true,
+      generate_document_outline: true
+    }.freeze
+
+    def initialize(app: Rails.application, timeout: 30)
+      @app = app
+      @timeout = timeout
+    end
+
+    def render(directory)
+      FileUtils.mkdir_p(directory)
+      serve do |base_url|
+        browse do |page|
+          CvPdf::PAGES.map do |locale, path|
+            page.go_to(base_url + path)
+            raise "#{path} answered #{page.network.status}" unless page.network.status == 200
+
+            wait_until_ready(page)
+            File.join(directory, "#{locale}.pdf").tap do |file|
+              page.pdf(path: file, **PDF_OPTIONS)
+              yield locale, page if block_given?
+            end
+          end
+        end
+      end
+    end
+
+    private
+
+    def serve
+      app = ->(env) { @app.call(env.merge("HTTP_HOST" => HOST, "HTTP_X_FORWARDED_PROTO" => "https")) }
+      server = Puma::Server.new(app, nil, min_threads: 1, max_threads: 4, log_writer: Puma::LogWriter.null)
+      server.add_tcp_listener("127.0.0.1", 0)
+      server.run
+      yield "http://127.0.0.1:#{server.connected_ports.first}"
+    ensure
+      server&.stop(true)
+    end
+
+    def browse
+      browser = Ferrum::Browser.new(timeout: @timeout, browser_path: ENV["BROWSER_PATH"],
+        browser_options: Process.uid.zero? ? { "no-sandbox" => nil } : {})
+      yield browser.create_page
+    ensure
+      browser&.quit
+    end
+
+    def wait_until_ready(page)
+      deadline = Process.clock_gettime(Process::CLOCK_MONOTONIC) + @timeout
+      until page.evaluate(READY)
+        raise "#{page.current_url} wasn't ready to print within #{@timeout}s" if Process.clock_gettime(Process::CLOCK_MONOTONIC) > deadline
+
+        sleep 0.1
+      end
+    end
+  end
+end

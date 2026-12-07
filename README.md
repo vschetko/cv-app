@@ -46,6 +46,7 @@ bundle exec rspec   # specs (system specs tagged js: true run in headless Chrome
 bin/rubocop         # style
 bin/brakeman        # security scan
 bin/ci              # everything CI runs, locally
+bin/rails cv:pdf    # render the CV PDFs into generated/cv (needs Chrome; set BROWSER_PATH if it isn't found)
 ```
 
 ## Deployment
