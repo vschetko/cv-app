@@ -1,0 +1,49 @@
+# Staging (ADR 0007): a private copy of the site at staging.shchetkov.dev, on
+# the same server, kamal-proxy and Cloudflare Tunnel as production. Kamal merges
+# this file over config/deploy.yml when run with "-d staging": hashes merge,
+# lists and plain values replace. The Deploy staging workflow
+# (.github/workflows/deploy-staging.yml) is the normal way to deploy it.
+#
+# Its own service name keeps it apart from production on the server: Kamal's
+# post-deploy prune deletes images and old containers by service, and its
+# deploy lock is per destination, so with a shared service a staging deploy
+# could delete a production image that is pulled but not yet started.
+#
+# The cloudflared accessory from deploy.yml is inherited but never started:
+# "kamal deploy" doesn't boot accessories, and .kamal/secrets.staging has no
+# TUNNEL_TOKEN, so "kamal accessory boot -d staging" stops before starting
+# anything. Never run "kamal setup -d staging".
+#
+# kamal-proxy is shared with production: "kamal proxy" commands with
+# "-d staging" (reboot, stop, boot) act on production's proxy too.
+service: cv_app_staging
+image: cv_app_staging
+
+# A hash replaces deploy.yml's list, so the host is repeated here.
+servers:
+  web:
+    hosts:
+      - <%= ENV.fetch("DEPLOY_HOST") %>
+    options:
+      # The server has no swap: a runaway staging container must hit its own
+      # limit before the kernel picks a process to kill. Production is uncapped.
+      memory: 512m
+
+proxy:
+  host: staging.shchetkov.dev
+
+# While the server pulls the image, Kamal tunnels the registry port to the
+# server's 127.0.0.1 over SSH. Its own port lets a staging deploy and a
+# production deploy (localhost:5555) run at the same time.
+registry:
+  server: localhost:5556
+
+# Staging's database starts empty and can be thrown away; it never touches
+# production's cv_app_storage.
+volumes:
+  - "cv_app_staging_storage:/rails/storage"
+
+env:
+  clear:
+    APP_HOST: staging.shchetkov.dev
+    SENTRY_ENVIRONMENT: staging

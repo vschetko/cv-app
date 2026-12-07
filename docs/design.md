@@ -25,7 +25,7 @@ A personal website that works as a business card. It shows a live CV, has a Vari
 - Domain: **shchetkov.dev**, with DNS on Cloudflare's free plan
 - Web traffic reaches the server only through a **Cloudflare Tunnel** (see ADR 0005)
   - A `cloudflared` Kamal accessory, pinned to an exact version, connects out to Cloudflare (`kamal deploy` doesn't restart accessories: after bumping the version, run `bin/kamal accessory reboot cloudflared`); kamal-proxy publishes no ports (`publish: false`) and does no TLS (`ssl: false`)
-  - The tunnel's routing rule lives in Cloudflare's dashboard (Zero Trust → Networks → Tunnels): public hostname `shchetkov.dev` → `http://kamal-proxy:80`. `shchetkov.dev` is a CNAME to the tunnel, so the server's IP is not in DNS
+  - The tunnel's routes live in Cloudflare's dashboard (https://dash.cloudflare.com/?to=/:account/tunnels): `shchetkov.dev` and `staging.shchetkov.dev`, both → `http://kamal-proxy:80`, which routes by hostname. Both are CNAMEs to the tunnel, so the server's IP is not in DNS
   - The only open port on the server is SSH (ufw: `22/tcp` LIMIT, everything else denied)
 - TLS: Cloudflare serves HTTPS to visitors, with "Always Use HTTPS" on; the tunnel encrypts the hop to the server, so no origin certificate is needed
   - A Cloudflare redirect rule sends `www.shchetkov.dev` to `https://shchetkov.dev`
@@ -38,6 +38,7 @@ A personal website that works as a business card. It shows a live CV, has a Vari
 - Errors are reported to **Sentry** (free plan, EU region), from the server side only (`sentry-ruby` and `sentry-rails`): no browser SDK, so the site loads no third-party scripts. `send_default_pii` stays off and IP address storage is disabled in the Sentry project. The DSN lives in Rails credentials
 - GitHub Actions CI: `test` (RSpec), `lint` (RuboCop) and `brakeman` are required; `bundler_audit` and `scan_js` are optional (see `docs/workflow.md`)
 - The first deploy is a manual `bin/kamal setup` from the owner's machine. After that, every deploy is a release: a hand-started Deploy workflow deploys `main`, tags the version and moves the `production` branch (see ADR 0003 and `docs/workflow.md`)
+- **Staging** at `staging.shchetkov.dev` is a second Kamal destination on the same server, kept private by Cloudflare Access: a hand-started Deploy staging workflow deploys any branch there before it is released (see ADR 0007 and `docs/workflow.md`)
 - Secrets live in Rails credentials and are pulled into `.kamal/secrets` from the environment (GitHub Actions) or, on the owner's machine, from files in `~/.secrets/cv-app/` and the git-ignored `config/master.key`, with originals in 1Password; never stored in git
 
 ## Content model
