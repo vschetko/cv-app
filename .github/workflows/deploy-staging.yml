@@ -1,0 +1,162 @@
+name: Deploy staging
+
+# Started by hand from main with a branch name (docs/workflow.md, "Staging";
+# ADR 0007). Deploys that branch's latest commit to the private staging site,
+# https://staging.shchetkov.dev, once CI passed on it. Not a release: it never
+# tags, creates Releases or moves production.
+#
+# It always runs from main, so the deploy steps are the reviewed copy and no
+# branch can change them; the "staging" Environment accepts runs from main
+# only. The branch's own code is built and its config/deploy.staging.yml used.
+#
+# Supply chain: no third-party actions; first-party actions are pinned to full
+# commit SHAs, the same ones as deploy.yml.
+#
+# Known limitations:
+# - One staging slot: each run replaces whatever branch was there.
+# - Branches without config/deploy.staging.yml (older than #37) are refused:
+#   rebase them on main.
+# - CI runs only on pull requests and main, so the branch needs a pull request
+#   (a draft is fine) before it can be deployed.
+# - The branch's code runs with the staging secrets, which open the production
+#   server too: the Environment rule is a convenience, not a security boundary.
+# - The main-only check, the CI wait and the SSH setup repeat deploy.yml's
+#   steps; move them into a shared action if a third workflow needs them.
+
+on:
+  workflow_dispatch:
+    inputs:
+      branch:
+        description: "Branch to deploy to staging"
+        required: true
+        type: string
+
+# Runs queue; a deploy in progress is never cancelled. Separate from deploy.yml's
+# group, so a staging click can't replace a waiting production run.
+concurrency:
+  group: deploy-staging
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  checks: read # wait for CI on the commit
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    environment: staging
+    env:
+      # Only ever read from the environment, never ${{ }}-interpolated into a
+      # script, so a crafted branch name can't run commands.
+      BRANCH: ${{ inputs.branch }}
+      GH_TOKEN: ${{ github.token }}
+
+    steps:
+      - name: Refuse runs not started from main
+        if: github.ref != 'refs/heads/main'
+        run: |
+          echo "::error::Start the Deploy staging workflow from main (got $GITHUB_REF) and name the branch in its input."
+          exit 1
+
+      - name: Check out main
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Ruby for the CI check
+        uses: ruby/setup-ruby@7eaac3fe3108dfb746bef3a3c1a21344d57923c7 # v1.348.0
+
+      # The commit is fixed here once: CI is checked on it and exactly it is
+      # deployed, even if the branch moves during the run.
+      - name: Resolve the branch to a commit
+        id: branch
+        run: |
+          if ! git check-ref-format --branch "$BRANCH" > /dev/null 2>&1; then
+            echo "::error::The branch input is not a valid branch name."
+            exit 1
+          fi
+          encoded=$(jq -rn --arg b "$BRANCH" '$b | @uri')
+          if ! sha=$(gh api "repos/$GITHUB_REPOSITORY/branches/$encoded" --jq .commit.sha); then
+            echo "::error::Branch \"$BRANCH\" not found."
+            exit 1
+          fi
+          if [[ ! "$sha" =~ ^[0-9a-f]{40}$ ]]; then
+            echo "::error::Unexpected commit id for \"$BRANCH\": $sha"
+            exit 1
+          fi
+          echo "Deploying $BRANCH at $sha"
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+
+      - name: Wait for CI (test, lint, brakeman)
+        env:
+          SHA: ${{ steps.branch.outputs.sha }}
+        run: |
+          deadline=$((SECONDS + 600))
+          while true; do
+            gh api "repos/$GITHUB_REPOSITORY/commits/$SHA/check-runs?per_page=100" > "$RUNNER_TEMP/check-runs.json"
+            status=0
+            bin/ci-status --required test,lint,brakeman < "$RUNNER_TEMP/check-runs.json" || status=$?
+            case $status in
+              0) exit 0 ;;
+              2) ;;
+              *) exit 1 ;;
+            esac
+            if (( SECONDS >= deadline )); then
+              echo "::error::CI did not finish within 10 minutes on $SHA. CI runs only on pull requests and main: open a pull request (a draft is fine) for $BRANCH."
+              exit 1
+            fi
+            sleep 20
+          done
+
+      - name: Check out the branch commit
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ steps.branch.outputs.sha }}
+          persist-credentials: false
+
+      - name: Refuse branches without a staging config
+        run: |
+          if [[ ! -f config/deploy.staging.yml ]]; then
+            echo "::error::$BRANCH has no config/deploy.staging.yml: rebase it on main."
+            exit 1
+          fi
+
+      # Uses the branch's .ruby-version and Gemfile.lock, so it deploys with
+      # the Kamal version the branch has.
+      - name: Set up Ruby and gems for the deployed commit
+        uses: ruby/setup-ruby@7eaac3fe3108dfb746bef3a3c1a21344d57923c7 # v1.348.0
+        with:
+          bundler-cache: true
+
+      # StrictHostKeyChecking makes Kamal (net-ssh) refuse a server whose host key
+      # is missing from or doesn't match SSH_KNOWN_HOSTS; its default would
+      # accept an unknown host.
+      - name: Load the server SSH key and pin the host key
+        env:
+          SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+          SSH_KNOWN_HOSTS: ${{ vars.SSH_KNOWN_HOSTS }}
+        run: |
+          if [[ -z "$SSH_KNOWN_HOSTS" ]]; then
+            echo "::error::The staging Environment has no SSH_KNOWN_HOSTS variable."
+            exit 1
+          fi
+          install -d -m 700 ~/.ssh
+          printf '%s\n' "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          printf 'Host *\n  StrictHostKeyChecking yes\n  UserKnownHostsFile ~/.ssh/known_hosts\n' > ~/.ssh/config
+          chmod 600 ~/.ssh/known_hosts ~/.ssh/config
+          sock="$RUNNER_TEMP/ssh-agent.sock"
+          ssh-agent -a "$sock" > /dev/null
+          echo "SSH_AUTH_SOCK=$sock" >> "$GITHUB_ENV"
+          SSH_AUTH_SOCK="$sock" ssh-add - <<< "$SSH_PRIVATE_KEY"
+
+      - name: Deploy with Kamal
+        env:
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+          RAILS_MASTER_KEY: ${{ secrets.RAILS_MASTER_KEY }}
+        run: bin/kamal deploy -d staging
+
+      - name: Summary
+        env:
+          SHA: ${{ steps.branch.outputs.sha }}
+        run: echo "Deployed \`$BRANCH\` ($SHA) to https://staging.shchetkov.dev" >> "$GITHUB_STEP_SUMMARY"
