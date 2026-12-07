@@ -135,7 +135,8 @@ jobs:
           DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
           RAILS_MASTER_KEY: ${{ secrets.RAILS_MASTER_KEY }}
           TUNNEL_TOKEN: ${{ secrets.TUNNEL_TOKEN }}
-        run: bin/kamal deploy
+          TAG: ${{ steps.release.outputs.tag }}
+        run: bin/kamal deploy --version "$TAG"
 
       # The repository's only write deploy key: the rulesets on production and
       # v* tags exempt deploy keys, so nothing else can move them. GitHub's host

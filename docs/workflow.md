@@ -79,7 +79,7 @@ The Deploy workflow ([`.github/workflows/deploy.yml`](../.github/workflows/deplo
 2. the top version in `CHANGELOG.md` has no tag yet (a failed earlier attempt at the same version is allowed);
 3. `Unreleased` is empty, so nothing merged after the release pull request ships under the wrong version.
 
-It runs `kamal deploy`. Only if that succeeds does it tag the commit `vX.Y.Z` and move `production` forward to it (fast-forward only) in one atomic push, then create a GitHub Release with that version's changelog section as notes. The first successful run creates `production`. So `git log production..main` always shows what the next deploy would ship. If only the Release step fails, create the Release by hand from the tag.
+It runs `kamal deploy --version vX.Y.Z`, so the image and Sentry's release carry the version. Only if that succeeds does it tag the commit `vX.Y.Z` and move `production` forward to it (fast-forward only) in one atomic push, then create a GitHub Release with that version's changelog section as notes. The first successful run creates `production`. So `git log production..main` always shows what the next deploy would ship. If only the Release step fails, create the Release by hand from the tag.
 
 Secrets come from a GitHub Environment named `production`, which only accepts runs started from `main`, so an old copy of the workflow stored in a tag can never deploy. It has no approval gate.
 
