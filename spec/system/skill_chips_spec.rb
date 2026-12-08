@@ -75,5 +75,11 @@ RSpec.describe "Skill chips", type: :system, js: true do
     page.driver.browser.switch_to.active_element.send_keys(:arrow_right) # wraps around
     expect(page.evaluate_script("document.activeElement.textContent")).to eq("PostgreSQL")
     expect(data.all(".cv-chip[tabindex='0']").map(&:text)).to eq([ "PostgreSQL" ])
+
+    page.driver.browser.switch_to.active_element.send_keys(:arrow_left) # and back
+    expect(page.evaluate_script("document.activeElement.textContent")).to eq("dbt")
+
+    page.driver.browser.switch_to.active_element.send_keys(:home)
+    expect(page.evaluate_script("document.activeElement.textContent")).to eq("PostgreSQL")
   end
 end

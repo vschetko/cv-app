@@ -16,11 +16,17 @@ versions are `0.MINOR.PATCH` (see [`docs/workflow.md`](docs/workflow.md#releases
 
 ### Changed
 
+- The CV, on the page and in the PDF, shows the AirHelp job as ended in December 2026.
 - The language switch is "EN | PL", with the page's language marked, instead of a flag.
 - The language and day/night switches sit together in the top right corner on every screen. The day/night switch shows only the theme it switches to, and screen readers hear which theme is on.
 - Changing the theme fades the colours in place instead of spreading the new theme from the switch, so the text no longer looks blurry or shifts for a moment.
 - The printed CV has a new look: Inter in sharp, fixed-weight fonts, a navy accent and clearer headings. Each skill group is on one line, the email address is labelled and bullets are text, so applicant tracking systems read it in order.
 - The shchetkov.dev project description no longer mentions AI tools.
+- Skill groups, jobs and projects no longer show a path ("../skl/") under the pointer or after a tap; section titles keep their "../".
+
+### Fixed
+
+- A job's dates sit centred on its title's line instead of slightly above it.
 
 ## [0.2.1] - 2026-12-06
 

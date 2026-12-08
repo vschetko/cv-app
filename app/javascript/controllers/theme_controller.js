@@ -2,10 +2,11 @@ import { Controller } from "@hotwired/stimulus"
 
 // A day/night switch: the pill at the top, or the words in the footer. The
 // theme itself is set on <html data-theme> before the first paint
-// (cv/_theme_script); this switch flips it and remembers the visitor's
-// choice. Until someone chooses, the
-// page follows the system's setting, also when it changes.
-// The "theme" localStorage key is read in cv/_theme_script too: keep both.
+// (layouts/_theme_script); this switch flips it and remembers the
+// visitor's choice. Until someone chooses, the page follows the system's
+// setting, also when it changes.
+// The "theme" localStorage key is read in layouts/_theme_script too: keep
+// both.
 const FADE_MS = 400
 // One timer for every switch on the page: a press on one mustn't let the
 // other's timer end the fade it started.

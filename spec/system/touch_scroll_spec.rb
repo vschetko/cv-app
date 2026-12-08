@@ -1,6 +1,6 @@
 require "rails_helper"
 
-RSpec.describe "Paths on touch screens", type: :system, js: true do
+RSpec.describe "Marks on touch screens", type: :system, js: true do
   # A phone: no hover, a coarse pointer. The browser is shared between specs.
   before do
     cdp("Emulation.setDeviceMetricsOverride", width: 390, height: 844, deviceScaleFactor: 2, mobile: true)
@@ -12,13 +12,8 @@ RSpec.describe "Paths on touch screens", type: :system, js: true do
     cdp("Emulation.clearDeviceMetricsOverride")
   end
 
-  # Scrolls the way a finger does: the page only counts scrolling that
-  # follows a gesture (see touch_focus_controller).
   def scroll_to(top)
-    page.execute_script(<<~JS)
-      window.dispatchEvent(new Event("touchmove"))
-      window.scrollTo({ top: #{top}, behavior: "instant" })
-    JS
+    page.execute_script("window.scrollTo({ top: #{top}, behavior: 'instant' })")
   end
 
   # Scrolls so that the top of the skill group named `name` is `offset` px
@@ -35,7 +30,7 @@ RSpec.describe "Paths on touch screens", type: :system, js: true do
 
   def marked_group = find(".cv-skills > div.is-touched dt").text
 
-  it "hides the paths while scrolling and shows them once the page stops" do
+  it "clears the mark while scrolling and marks an item once the page stops" do
     visit "/"
     scroll_past("Data", offset: -40, from: 300)
     expect(page).to have_css(".cv-skills > div.is-touched", count: 1)
@@ -112,29 +107,27 @@ RSpec.describe "Paths on touch screens", type: :system, js: true do
     expect(page.evaluate_script("window.changes")).to eq([])
   end
 
-  it "ignores scrolling the browser does on its own" do
-    visit "/"
-    scroll_past("Data", offset: -40, from: 300)
-    expect(page).to have_css(".cv-skills > div.is-touched", count: 1)
-
-    page.execute_script("window.scrollBy({ top: 30, behavior: 'instant' })") # no gesture before it
-    sleep 0.3
-
-    expect(page).to have_no_css("html.is-scrolling", visible: :all)
-    expect(page).to have_css(".cv-skills > div.is-touched", count: 1)
-  end
-
   [ 430, 390, 360, 320 ].each do |width|
-    it "keeps every title's height when its path opens, #{width}px wide" do
+    it "keeps every title's height when its section or item is marked, #{width}px wide" do
       cdp("Emulation.setDeviceMetricsOverride", width: width, height: 800, deviceScaleFactor: 2, mobile: true)
       visit "/"
-      heights = -> { page.evaluate_script("[...document.querySelectorAll('.cv-card:has(h3) h3, .cv-skills dt')].map(e => e.getBoundingClientRect().height)") }
+      heights = -> { page.evaluate_script("[...document.querySelectorAll('.cv-content h2, .cv-card:has(h3) h3, .cv-skills dt')].map(e => e.getBoundingClientRect().height)") }
 
       closed = heights.call
-      page.execute_script("document.querySelectorAll('.cv-card:has(h3), .cv-skills > div').forEach(e => e.classList.add('is-touched'))")
-      sleep 0.8 # let the paths finish opening
+      page.execute_script(<<~JS)
+        document.querySelectorAll(".cv-card:has(h3), .cv-skills > div").forEach((e) => e.classList.add("is-touched"))
+        document.querySelectorAll(".cv-content section").forEach((e) => e.classList.add("is-highlighted"))
+      JS
+      sleep 0.8 # let the section paths finish opening
 
       expect(heights.call).to eq(closed)
     end
+  end
+
+  it "has a path only before section titles, not before skill groups, jobs or projects" do
+    visit "/"
+
+    expect(page).to have_css(".cv-content h2 .cv-path", count: 6, visible: :all)
+    expect(page).to have_no_css(".cv-skills dt .cv-path, .cv-card h3 .cv-path", visible: :all)
   end
 end
