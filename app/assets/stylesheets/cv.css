@@ -307,7 +307,7 @@ a {
   }
 
   li:has(.cv-download) {
-    margin-left: auto;
+    margin-left: 1rem;
   }
 }
 
