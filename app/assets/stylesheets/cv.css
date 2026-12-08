@@ -136,7 +136,6 @@
   --cv-available-border: rgb(3 108 79 / 0.3);
   --cv-available-border-strong: rgb(3 108 79 / 0.5);
   --cv-pill: rgb(232 237 244 / 0.85);
-  --cv-sun: #d99a00; /* golden yellow */
 }
 
 /* Thin, grayscale-smoothed glyphs suit light text on dark; dark text on a
@@ -581,25 +580,43 @@ a {
   }
 }
 
-/* The language and day/night switches, one under the other. */
+/* The language and day/night switches, pinned to the top right corner on
+   every screen while the page scrolls, each in a pill, the day/night one
+   under the language one. A pill is as tall as a line of the language
+   switch (or the icon), its padding and border. */
 .cv-pickers {
+  --cv-pill-height: calc(1.25rem + 2 * 0.45rem + 2px);
+
+  position: fixed;
+  top: 0.75rem;
+  right: max(0.75rem, env(safe-area-inset-right));
+  z-index: 10;
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
+  align-items: flex-end;
   gap: 0.75rem;
-  margin-top: 2rem;
+}
+
+.cv-language,
+.cv-theme {
+  height: var(--cv-pill-height);
+  border: 1px solid var(--cv-border);
+  border-radius: 999px;
+  background: var(--cv-pill);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
 }
 
 /* The language switch, "EN | PL": the page's language in green, like the
    mark of the section being read; the other grayed out like the contact
-   icons until hovered or focused. */
-/* Each language's tap area reaches above and below its letters (padding,
-   taken back with a negative margin), so the letters stay in line with the
-   rest of the sidebar. */
+   icons until hovered or focused. Each language's tap area fills the
+   pill's height and reaches into its padding at the sides, still 10px or
+   more apart. */
 .cv-language {
   display: inline-flex;
   align-items: center;
-  gap: 0.75rem;
+  gap: 1rem;
+  padding: 0 0.85rem;
   color: var(--cv-muted);
   font-size: 0.8rem;
   font-weight: 600;
@@ -607,8 +624,8 @@ a {
 }
 
 .cv-language-option {
-  padding-block: 0.5rem;
-  margin-block: -0.5rem;
+  padding: calc((var(--cv-pill-height) - 2px - 1lh) / 2) 0.35rem;
+  margin: 0 -0.35rem;
   color: var(--cv-muted);
   text-decoration: none;
   transition: color 0.15s;
@@ -629,15 +646,13 @@ a.cv-language-option:active {
   opacity: 0.5;
 }
 
-/* The day/night switch: a small track with a sun and a moon, the knob
-   behind the current theme's. Grayed out like the language switch until
-   hovered or focused, except the sun, golden while the light theme is on. */
+/* The day/night switch shows only the theme it switches to: the sun while
+   the theme is dark, the moon while it is light, grayed out like the
+   language it doesn't show until hovered or focused. */
 .cv-theme {
   display: inline-flex;
-  padding: 0;
-  border: 0;
-  border-radius: 999px;
-  background: none;
+  align-items: center;
+  padding: 0 0.45rem;
   color: var(--cv-muted);
   cursor: pointer;
   transition: color 0.15s;
@@ -656,63 +671,18 @@ a.cv-language-option:active {
   &:focus-visible {
     outline: 2px solid var(--cv-available);
     outline-offset: 3px;
-    border-radius: 999px;
   }
-}
-
-.cv-theme-track {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-  padding: 0.2rem;
-  border: 1px solid var(--cv-border);
-  border-radius: 999px;
-
-  /* The knob: under the moon in the dark theme, under the sun in the
-     light one. */
-  &::before {
-    position: absolute;
-    top: 0.2rem;
-    left: 0.2rem;
-    width: 1.25rem;
-    height: 1.25rem;
-    border-radius: 50%;
-    background: var(--cv-surface);
-    box-shadow: 0 0 0 1px var(--cv-border);
-    transition: transform 0.2s ease;
-    content: "";
-  }
-}
-
-:root[data-theme="dark"] .cv-theme-track::before {
-  transform: translateX(calc(1.25rem + 0.35rem));
-}
-
-:root[data-theme="light"] .cv-theme-sun {
-  color: var(--cv-sun);
 }
 
 .cv-theme-icon {
-  position: relative; /* above the knob */
   display: block;
   width: 1.25rem;
   height: 1.25rem;
-  padding: 0.15rem;
 }
 
-/* The sun turns golden with the theme's fade (see .is-theme-changing). */
-.cv-theme-sun {
-  transition: color 0.3s ease;
-}
-
-/* Touch screens beside the sidebar: a larger area to tap on the switch,
-   without changing how it looks. */
-@media (pointer: coarse) and (min-width: 64.01rem) {
-  .cv-theme {
-    margin: -0.35rem;
-    padding: 0.35rem;
-  }
+:root[data-theme="dark"] .cv-theme-moon,
+:root[data-theme="light"] .cv-theme-sun {
+  display: none;
 }
 
 /* The CV itself: one column. */
@@ -1201,7 +1171,7 @@ a.cv-language-option:active {
 }
 
 /* Short desktop windows (a laptop with the browser's toolbars): a more compact
-   sidebar, so the section links and the language switch stay in view. */
+   sidebar, so the section links stay in view. */
 @media (min-width: 64.01rem) and (max-height: 47rem) {
   .cv-sidebar {
     padding-top: 2.5rem;
@@ -1227,10 +1197,6 @@ a.cv-language-option:active {
     ul {
       gap: 0.1rem;
     }
-  }
-
-  .cv-pickers {
-    margin-top: 1.25rem;
   }
 
   .cv-content {
@@ -1267,11 +1233,8 @@ a.cv-language-option:active {
   }
 }
 
-/* Below that the sidebar can't fit: it scrolls away with the page, so
-   nothing in it is cut off. */
-/* Too short even for that (the day/night switch at the sidebar's end would
-   fall below the window): the sidebar scrolls away with the page. */
-@media (min-width: 64.01rem) and (max-height: 32.5rem) {
+/* Too short even for that: the sidebar scrolls away with the page. */
+@media (min-width: 64.01rem) and (max-height: 30rem) {
   .cv-sidebar {
     position: static;
   }
@@ -1290,10 +1253,6 @@ a.cv-language-option:active {
   }
 
   .cv {
-    /* The language and day/night pills in the top right corner: a line of
-       the language switch (or the icon), its padding and border. */
-    --cv-pill-height: calc(1.25rem + 2 * 0.45rem + 2px);
-
     display: block;
     padding: 0 1.25rem;
     /* Nothing may make the page pan sideways: that would also move the
@@ -1329,67 +1288,6 @@ a.cv-language-option:active {
   }
 
   .cv-nav {
-    display: none;
-  }
-
-  /* Both switches stay in the top right corner while the page scrolls,
-     each in a pill, the day/night one under the language one. */
-  .cv-pickers {
-    position: fixed;
-    top: 0.75rem;
-    right: 0.75rem;
-    z-index: 10;
-    align-items: flex-end;
-    margin: 0;
-  }
-
-  .cv-language,
-  .cv-theme {
-    height: var(--cv-pill-height);
-    border: 1px solid var(--cv-border);
-    border-radius: 999px;
-    background: var(--cv-pill);
-    -webkit-backdrop-filter: blur(8px);
-    backdrop-filter: blur(8px);
-  }
-
-  /* The letters' tap areas fill the pill's height and reach into its
-     padding at the sides, still 10px or more apart. */
-  .cv-language {
-    gap: 1rem;
-    padding: 0 0.85rem;
-  }
-
-  .cv-language-option {
-    padding: calc((var(--cv-pill-height) - 2px - 1lh) / 2) 0.35rem;
-    margin: 0 -0.35rem;
-  }
-
-  /* The day/night switch shows only the theme it switches to: the sun
-     while the theme is dark, the moon while it is light, grayed out like
-     the language it doesn't show. */
-  .cv-theme {
-    align-items: center;
-    padding: 0 0.45rem;
-  }
-
-  .cv-theme-track {
-    padding: 0;
-    border: 0;
-
-    &::before {
-      display: none;
-    }
-  }
-
-  .cv-theme-icon {
-    width: 1.25rem;
-    height: 1.25rem;
-    padding: 0;
-  }
-
-  :root[data-theme="dark"] .cv-theme-moon,
-  :root[data-theme="light"] .cv-theme-sun {
     display: none;
   }
 

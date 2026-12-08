@@ -61,8 +61,7 @@
       </ul>
     </nav>
 
-    <%# The language and day/night switches: under the section links on wide
-        screens, pinned to the top right corner on narrow ones. %>
+    <%# The language and day/night switches, pinned to the top right corner. %>
     <div class="cv-pickers">
       <%# The languages as codes, "EN | PL": the page's own marked, the other a
           link. Each is named in full for screen readers. %>
@@ -88,10 +87,8 @@
               data-controller="theme" data-action="theme#toggle"
               data-theme-dark-now-value="<%= t("cv.theme.dark_now") %>" data-theme-light-now-value="<%= t("cv.theme.light_now") %>"
               data-theme-to-light-value="<%= t("cv.theme.to_light") %>" data-theme-to-dark-value="<%= t("cv.theme.to_dark") %>">
-        <span class="cv-theme-track" aria-hidden="true">
-          <%= render "cv/icons/sun" %>
-          <%= render "cv/icons/moon" %>
-        </span>
+        <%= render "cv/icons/sun" %>
+        <%= render "cv/icons/moon" %>
       </button>
     </div>
   </header>

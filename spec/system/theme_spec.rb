@@ -47,22 +47,29 @@ RSpec.describe "Light and dark theme", type: :system, js: true do
     expect(page).to have_css(".cv-theme[aria-label='Motyw: ciemny. Przełącz na jasny motyw'][title='Przełącz na jasny motyw']")
   end
 
-  it "sits under the language switch in the sidebar, the sun golden while the theme is light" do
-    prefer("dark")
-    visit "/"
-    sun = -> { page.evaluate_script("getComputedStyle(document.querySelector('.cv-theme-sun')).color") }
-    dark_sun = sun.call
+  { "a wide screen" => [ 1400, 1000, false ], "a phone" => [ 390, 844, true ] }.each do |screen, (width, height, mobile)|
+    it "pins both switches to the top right corner on #{screen}, the day/night one under the language one" do
+      cdp("Emulation.setDeviceMetricsOverride", width: width, height: height, deviceScaleFactor: 2, mobile: mobile)
+      prefer("dark")
+      visit "/"
+      box = ->(selector) { page.evaluate_script("JSON.parse(JSON.stringify(document.querySelector('#{selector}').getBoundingClientRect()))") }
+      shown_icons = -> { page.evaluate_script("[...document.querySelectorAll('.cv-theme-icon')].filter((i) => getComputedStyle(i).display !== 'none').map((i) => i.classList[1])") }
 
-    language, switch = %w[.cv-language .cv-theme].map { page.evaluate_script("JSON.parse(JSON.stringify(document.querySelector('#{_1}').getBoundingClientRect()))") }
-    expect(switch["left"]).to be_within(0.5).of(language["left"])
-    expect(switch["top"] - language["bottom"]).to be_between(8, 24)
-    expect(page.evaluate_script("getComputedStyle(document.querySelector('.cv-theme')).position")).to eq("static")
+      page.execute_script("window.scrollTo({ top: 1500, behavior: 'instant' })")
+      language, switch = box.call(".cv-language"), box.call(".cv-theme")
+      expect(language["top"]).to be < 20
+      expect(page.evaluate_script("document.documentElement.clientWidth") - language["right"]).to be < 20 # inside the scrollbar
+      expect(switch["right"]).to be_within(0.5).of(language["right"])
+      expect(switch["top"] - language["bottom"]).to be_between(10, 20)
+      expect(switch["height"]).to be_within(1).of(language["height"])
+      expect(shown_icons.call).to eq([ "cv-theme-sun" ])
 
-    find(".cv-theme").click
-    expect(page).to have_css(".cv-theme[aria-label='Theme: light. Switch to dark theme']")
-    sleep 0.4 # the sun turns golden with the theme's fade
-    expect(sun.call).to eq("rgb(217, 154, 0)")
-    expect(dark_sun).not_to eq(sun.call)
+      find(".cv-theme").click
+      expect_theme("light")
+      expect(shown_icons.call).to eq([ "cv-theme-moon" ])
+    ensure
+      cdp("Emulation.clearDeviceMetricsOverride")
+    end
   end
 
   it "switches theme from the words in the footer too, keeping both switches' names in step" do
@@ -134,20 +141,6 @@ RSpec.describe "Light and dark theme", type: :system, js: true do
     expect(page.evaluate_script("document.documentElement.style.colorScheme")).to eq("dark")
   end
 
-  it "keeps the switch in view at the end of the sidebar on short desktop windows" do
-    [ 500, 540, 620, 760 ].each do |height|
-      page.current_window.resize_to(1280, height)
-      visit "/"
-      sidebar = page.evaluate_script("getComputedStyle(document.querySelector('.cv-sidebar')).position")
-      bottom = page.evaluate_script("document.querySelector('.cv-theme').getBoundingClientRect().bottom")
-      inner = page.evaluate_script("innerHeight")
-
-      expect(sidebar == "static" || bottom <= inner).to be(true), "#{height}px: #{sidebar}, switch ends at #{bottom} of #{inner}"
-    end
-  ensure
-    page.current_window.resize_to(1400, 1000)
-  end
-
   it "changes the theme at once when the visitor asks for reduced motion" do
     emulate_media(reduced_motion: "reduce")
     visit "/"
@@ -194,21 +187,6 @@ RSpec.describe "Light and dark theme", type: :system, js: true do
     before { cdp("Emulation.setDeviceMetricsOverride", width: 390, height: 844, deviceScaleFactor: 2, mobile: true) }
     after { cdp("Emulation.clearDeviceMetricsOverride") }
 
-    def box(selector) = page.evaluate_script("JSON.parse(JSON.stringify(document.querySelector('#{selector}').getBoundingClientRect()))")
-    def shown_icons = page.evaluate_script("[...document.querySelectorAll('.cv-theme-icon')].filter((i) => getComputedStyle(i).display !== 'none').map((i) => i.classList[1])")
-
-    it "sits under the language switch in the top right corner, as tall, at least 10px apart" do
-      prefer("dark")
-      visit "/"
-      language, switch = box(".cv-language"), box(".cv-theme")
-
-      expect(language["top"]).to be < 20
-      expect(page.evaluate_script("innerWidth") - language["right"]).to be < 20
-      expect(switch["right"]).to be_within(0.5).of(language["right"])
-      expect(switch["top"] - language["bottom"]).to be_between(10, 20)
-      expect(switch["height"]).to be_within(1).of(language["height"])
-    end
-
     it "lets the whole height of the language pill open the other language" do
       visit "/"
       link = page.evaluate_script("(() => { const p = document.querySelector('.cv-language').getBoundingClientRect(), l = document.querySelector('.cv-language a').getBoundingClientRect(); return [p.height, l.height, l.width] })()")
@@ -222,16 +200,6 @@ RSpec.describe "Light and dark theme", type: :system, js: true do
       edges = page.evaluate_script("[...document.querySelectorAll('.cv-language > *')].map((e) => { const r = e.getBoundingClientRect(); return [r.left, r.right] })")
 
       edges.each_cons(2) { |(_, right), (left, _)| expect(left - right).to be >= 10 }
-    end
-
-    it "shows only the theme it switches to" do
-      prefer("dark")
-      visit "/"
-      expect(shown_icons).to eq([ "cv-theme-sun" ])
-
-      find(".cv-theme").click
-      expect_theme("light")
-      expect(shown_icons).to eq([ "cv-theme-moon" ])
     end
   end
 end
