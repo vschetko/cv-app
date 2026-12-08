@@ -1,11 +1,13 @@
 import { Controller } from "@hotwired/stimulus"
 
 // A day/night switch: the pill at the top, or the words in the footer. The
-// theme itself is set on
-// <html data-theme> before the first paint (cv/_theme_script); this switch
-// flips it and remembers the visitor's choice. Until someone chooses, the
+// theme itself is set on <html data-theme> before the first paint
+// (cv/_theme_script); this switch flips it and remembers the visitor's
+// choice. Until someone chooses, the
 // page follows the system's setting, also when it changes.
 // The "theme" localStorage key is read in cv/_theme_script too: keep both.
+const FADE_MS = 400
+
 export default class extends Controller {
   static values = { darkNow: String, lightNow: String, toLight: String, toDark: String }
 
@@ -23,6 +25,7 @@ export default class extends Controller {
   disconnect() {
     this.system.removeEventListener("change", this.onSystemChange)
     this.observer.disconnect()
+    clearTimeout(this.fadeTimer)
   }
 
   toggle() {
@@ -37,20 +40,18 @@ export default class extends Controller {
     this.apply(theme)
   }
 
-  // The new theme spreads from the switch (see ::view-transition-new in
-  // cv.css), where the browser can and the visitor allows motion.
+  // The colours fade to the new theme's (see .is-theme-changing in cv.css),
+  // where the visitor allows motion. The class stays a little longer than
+  // the fade: taking it away mid-fade would end the fade at once.
   apply(theme) {
-    const change = () => {
-      document.documentElement.dataset.theme = theme
-    }
+    const root = document.documentElement
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches
-    if (!document.startViewTransition || reduced) return change()
-
-    const box = this.element.getBoundingClientRect()
-    const root = document.documentElement.style
-    root.setProperty("--cv-reveal-x", `${box.left + box.width / 2}px`)
-    root.setProperty("--cv-reveal-y", `${box.top + box.height / 2}px`)
-    document.startViewTransition(change)
+    if (!reduced) {
+      root.classList.add("is-theme-changing")
+      clearTimeout(this.fadeTimer)
+      this.fadeTimer = setTimeout(() => root.classList.remove("is-theme-changing"), FADE_MS)
+    }
+    root.dataset.theme = theme
   }
 
   // The footer's switch has no values: its words are its name, and CSS

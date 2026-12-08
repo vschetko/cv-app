@@ -81,25 +81,37 @@ RSpec.describe "Light and dark theme", type: :system, js: true do
     expect(footer).to have_text("Jasny motyw", exact: true)
   end
 
-  it "spreads the new theme from the switch with a view transition" do
+  # No View Transition: its page snapshots look blurry and can shift by a
+  # pixel on high-density screens. The live page's colours fade instead.
+  it "fades the colours to the new theme on the live page" do
     prefer("dark")
     visit "/"
     page.execute_script(<<~JS)
-      window.transitions = 0
-      const start = document.startViewTransition.bind(document)
-      document.startViewTransition = (update) => { window.transitions++; return start(update) }
+      window.snapshots = 0
+      if (document.startViewTransition) document.startViewTransition = () => { window.snapshots++ }
+      window.backgrounds = []
+      const sample = () => {
+        window.backgrounds.push(getComputedStyle(document.documentElement).getPropertyValue("--cv-background"))
+        if (window.backgrounds.length < 40) requestAnimationFrame(sample)
+      }
+      window.startSampling = () => requestAnimationFrame(sample)
     JS
 
-    find(".cv-theme").click
+    page.execute_script("window.startSampling(); document.querySelector('.cv-theme').click()")
     expect_theme("light")
-    expect(page.evaluate_script("window.transitions")).to eq(1)
-    expect(page.evaluate_script("document.documentElement.style.getPropertyValue('--cv-reveal-x')")).to end_with("px")
+    sleep 1
+
+    backgrounds = page.evaluate_script("window.backgrounds").uniq
+    expect(backgrounds.first).to eq("rgb(11, 18, 32)")
+    expect(backgrounds.last).to eq("rgb(232, 237, 244)")
+    expect(backgrounds.size).to be > 3 # colours in between
+    expect(page.evaluate_script("window.snapshots")).to eq(0)
+    expect(page).to have_no_css("html.is-theme-changing", visible: :all)
   end
 
   it "changes the theme at once when the visitor asks for reduced motion" do
     emulate_media(reduced_motion: "reduce")
     visit "/"
-    page.execute_script("document.startViewTransition = () => { throw new Error('animated') }")
 
     find(".cv-theme").click
     expect(theme).to eq("light")
