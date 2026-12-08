@@ -725,10 +725,10 @@ a {
 /* The path before a section title ("../"): nothing while --path-open is 0,
    typed out in green while it is 1 (the highlighted section's title). A
    title is one short line, so the path pushes it aside without rewrapping
-   it or changing its height. The characters appear left to right and disappear right to
-   left: a transition's delay comes from the state being entered, so each
-   character's delay depends on the switch, counted from the start (--i) when
-   opening and from the end (--r) when closing. */
+   it or changing its height. The characters appear left to right and
+   disappear right to left: a transition's delay comes from the state being
+   entered, so each character's delay depends on the switch, counted from
+   the start (--i) when opening and from the end (--r) when closing. */
 .cv-path {
   --open: var(--path-open, 0);
 
