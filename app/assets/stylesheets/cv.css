@@ -112,7 +112,7 @@
 
 /* The light theme: a soft blue-gray, slate text, and darker amber and green,
    each at least 4.5:1 on the background (WCAG AA). The theme is set on
-   <html data-theme> before the first paint (cv/_theme_script), from the
+   <html data-theme> before the first paint (layouts/_theme_script), from the
    visitor's choice or else the system's; without JavaScript the page stays
    dark. */
 :root[data-theme="light"] {
@@ -648,8 +648,11 @@ a {
     }
   }
 
-  section.is-highlighted .cv-section-body::before {
-    opacity: 1;
+  /* Only beside the sidebar: narrow screens have no sidebar link to match. */
+  @media (min-width: 64.01rem) {
+    section.is-highlighted .cv-section-body::before {
+      opacity: 1;
+    }
   }
 
   /* Skills and Experience are made of items (skill groups, jobs): the item
@@ -719,13 +722,13 @@ a {
   }
 }
 
-/* The path before a section title ("../"), a skill group ("../skl/") or a
-   job ("../exp/"): nothing while --path-open is 0, typed out in green while it
-   is 1 on an ancestor (the highlighted section's title, or a hovered skill
-   group or job). The characters appear left to right and disappear right to
-   left: a transition's delay comes from the state being entered, so each
-   character's delay depends on the switch, counted from the start (--i) when
-   opening and from the end (--r) when closing. */
+/* The path before a section title ("../"): nothing while --path-open is 0,
+   typed out in green while it is 1 (the highlighted section's title). A
+   title is one short line, so the path pushes it aside without rewrapping
+   it or changing its height. The characters appear left to right and
+   disappear right to left: a transition's delay comes from the state being
+   entered, so each character's delay depends on the switch, counted from
+   the start (--i) when opening and from the end (--r) when closing. */
 .cv-path {
   --open: var(--path-open, 0);
 
@@ -757,21 +760,7 @@ a {
   }
 
   /* Each character's --i (position from the start) and --r (from the end)
-     come from cv_path, so a path of any length gets its delays. */
-}
-
-/* Skill groups and jobs show their path under the pointer, or after a tap
-   on touch screens. */
-@media (hover: hover) {
-  .cv-skills > div:hover,
-  .cv-card:hover {
-    --path-open: 1;
-  }
-}
-
-.cv-skills > div.is-touched,
-.cv-card.is-touched {
-  --path-open: 1;
+     come from cv_path_hint, so a path of any length gets its delays. */
 }
 
 /* Touch screens: the section title's "../" waits until the page has stopped
@@ -918,10 +907,13 @@ a {
   }
 }
 
+/* A title with its dates on the right; the dates are smaller, so they are
+   centred on the title's line, not set at its top. */
 .cv-role {
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
+  align-items: center;
   gap: 0 1rem;
   margin: 0 0 0.2rem;
 
@@ -964,7 +956,7 @@ a {
     padding-left: 0.25rem;
 
     /* Gray, and green while the job is active: under the pointer, or
-       tapped on touch screens (like its path, "../exp/"). */
+       tapped on touch screens. */
     &::marker {
       color: var(--cv-muted);
     }
@@ -1144,10 +1136,9 @@ a {
     overflow-x: clip;
   }
 
-  /* The location goes on its own line, so the company line fits even with
-     its path ("../exp/") open: opening a path never changes a height, which
-     would shift the page under the reader. Screens only: an A4 page is
-     narrower than this breakpoint too, and the PDF keeps one line. */
+  /* The location goes on its own line, under the company. Screens only: an
+     A4 page is narrower than this breakpoint too, and the PDF keeps one
+     line. */
   @media screen {
     .cv-card h3 .cv-muted {
       display: block;
@@ -1156,12 +1147,6 @@ a {
     }
 
     .cv-separator {
-      display: none;
-    }
-
-    /* Project names are longer than company names: with "../prj/" before
-       them they would need a second line, so the path stays off here. */
-    .cv-project h3 .cv-path {
       display: none;
     }
   }
@@ -1190,19 +1175,12 @@ a {
     backdrop-filter: blur(8px);
   }
 
-  /* No sidebar links to match here, so no highlight, and the content isn't
-     indented under its title. */
+  /* The content isn't indented under its title. */
   .cv-content {
     padding-top: 2.5rem;
 
     .cv-section-body {
       padding: 0.25rem 0 0;
-    }
-
-    section {
-      &.is-highlighted .cv-section-body::before {
-        opacity: 0;
-      }
     }
 
     /* The page margin is narrower here: keep the item shade inside it. */

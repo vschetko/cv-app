@@ -32,27 +32,16 @@ module CvHelper
     tag.time(l(date, format: :month_year), datetime: date.strftime("%Y-%m"))
   end
 
-  # Folder-like names for the sections, used in the path before a skill
-  # group or a job ("../skl/").
-  CV_SECTION_PATHS = {
-    "skills" => "skl", "experience" => "exp", "projects" => "prj", "education" => "edu", "languages" => "lang"
-  }.freeze
-
   # A section title, with the path "../" before it.
   def cv_section_heading(section)
-    tag.h2(id: section) { cv_path("../") + t("cv.sections.#{section}") }
+    tag.h2(id: section) { cv_path_hint("../") + t("cv.sections.#{section}") }
   end
 
-  # The path before an item of a section, e.g. "../skl/" before a skill group.
-  def cv_item_path(section)
-    cv_path("../#{CV_SECTION_PATHS.fetch(section)}/")
-  end
-
-  # A path such as "../skl/", shown while its block is highlighted or hovered
-  # and typed out one character at a time (see cv.css). Each character is
-  # drawn from its data attribute, so it stays out of the page's text (copy
-  # and paste, search, parsers); the path is hidden from screen readers too.
-  def cv_path(path)
+  # A path such as "../", shown while its section is highlighted and typed
+  # out one character at a time (see cv.css). Each character is drawn from
+  # its data attribute, so it stays out of the page's text (copy and paste,
+  # search, parsers); the path is hidden from screen readers too.
+  def cv_path_hint(path)
     last = path.length - 1
     chars = safe_join(path.chars.each_with_index.map do |char, i|
       tag.span(class: "cv-char", data: { char: char }, style: "--i: #{i}; --r: #{last - i}")
@@ -61,9 +50,19 @@ module CvHelper
   end
 
   # One skill (or language) in a list of chips: plain text in the HTML; the
-  # chips controller makes it a toggle button in the browser.
+  # chips controller makes it a toggle button in the browser. Enter and
+  # Space press it, as they do a native button (Space would also scroll the
+  # page); the arrow keys, Home and End move between the chips of its list.
+  CV_CHIP_ACTIONS = %w[
+    click->chips#toggle
+    keydown.enter->chips#toggle:prevent keydown.space->chips#toggle:prevent
+    keydown.right->chips#next:prevent keydown.down->chips#next:prevent
+    keydown.left->chips#previous:prevent keydown.up->chips#previous:prevent
+    keydown.home->chips#first:prevent keydown.end->chips#last:prevent
+  ].join(" ").freeze
+
   def cv_chip(content)
-    tag.li(tag.span(content, class: "cv-chip", data: { chips_target: "chip" }))
+    tag.li(tag.span(content, class: "cv-chip", data: { chips_target: "chip", action: CV_CHIP_ACTIONS }))
   end
 
   # Splits a skills line such as "AWS (EC2, S3), Docker · GitHub Actions" into

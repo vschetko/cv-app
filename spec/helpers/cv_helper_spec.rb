@@ -24,16 +24,6 @@ RSpec.describe CvHelper, type: :helper do
     end
   end
 
-  describe "#cv_item_path" do
-    it "names the section like a folder" do
-      paths = %w[skills experience projects education languages].map do |section|
-        Capybara.string(helper.cv_item_path(section)).all("span.cv-char").map { _1["data-char"] }.join
-      end
-
-      expect(paths).to eq(%w[../skl/ ../exp/ ../prj/ ../edu/ ../lang/])
-    end
-  end
-
   describe "#cv_skill_items" do
     it "splits a skills line at commas and middle dots" do
       expect(helper.cv_skill_items("Ruby, Go · SQL")).to eq(%w[Ruby Go SQL])

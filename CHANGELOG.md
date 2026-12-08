@@ -18,6 +18,11 @@ versions are `0.MINOR.PATCH` (see [`docs/workflow.md`](docs/workflow.md#releases
 - The CV, on the page and in the PDF, shows the AirHelp job as ended in December 2026.
 - The printed CV has a new look: Inter in sharp, fixed-weight fonts, a navy accent and clearer headings. Each skill group is on one line, the email address is labelled and bullets are text, so applicant tracking systems read it in order.
 - The shchetkov.dev project description no longer mentions AI tools.
+- Skill groups, jobs and projects no longer show a path ("../skl/") under the pointer or after a tap; section titles keep their "../".
+
+### Fixed
+
+- A job's dates sit centred on its title's line instead of slightly above it.
 
 ## [0.2.1] - 2026-12-06
 

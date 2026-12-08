@@ -9,6 +9,8 @@ export default class extends Controller {
   static targets = ["link"]
 
   connect() {
+    this.headings = this.ids.map((id) => document.getElementById(id)).filter(Boolean)
+    this.sections = this.headings.map((heading) => heading.closest("section")).filter(Boolean)
     this.touchScreen = window.matchMedia("(hover: none)")
     this.scheduled = false
     this.pinned = null
@@ -42,10 +44,6 @@ export default class extends Controller {
       section.removeEventListener("mouseenter", this.onEnter)
     }
     clearTimeout(this.settleTimer)
-  }
-
-  get sections() {
-    return this.ids.map((id) => this.sectionFor(id)).filter(Boolean)
   }
 
   // The section ids, in the order of the links.
@@ -131,8 +129,7 @@ export default class extends Controller {
   update() {
     if (this.pinned) return this.render()
 
-    const headings = this.ids.map((id) => document.getElementById(id)).filter(Boolean)
-    if (headings.length === 0) return
+    if (this.headings.length === 0) return
 
     const height = window.innerHeight
     const scrolled = window.scrollY
@@ -154,8 +151,8 @@ export default class extends Controller {
       line = endLine
     }
 
-    let current = headings[0]
-    for (const heading of headings) {
+    let current = this.headings[0]
+    for (const heading of this.headings) {
       if (heading.getBoundingClientRect().top <= line) current = heading
     }
 
@@ -181,8 +178,18 @@ export default class extends Controller {
     return this.reading && { section: this.reading, first: this.reading === this.ids[0] }
   }
 
+  // The id of the highlighted section's heading.
+  get highlighted() {
+    return (this.pointerMoved && this.hovered) || this.reading
+  }
+
+  // The highlighted section. touch-focus reads this through an outlet.
+  get highlightedSection() {
+    return this.sections.find((section) => section.getAttribute("aria-labelledby") === this.highlighted)
+  }
+
   render() {
-    const highlighted = (this.pointerMoved && this.hovered) || this.reading
+    const highlighted = this.highlighted
     for (const link of this.linkTargets) {
       const id = link.hash.slice(1)
       // Only on change: render() runs on every scroll frame.
@@ -192,11 +199,9 @@ export default class extends Controller {
         link.removeAttribute("aria-current")
       }
       link.classList.toggle("is-highlighted", id === highlighted)
-      this.sectionFor(id)?.classList.toggle("is-highlighted", id === highlighted)
     }
-  }
-
-  sectionFor(id) {
-    return document.getElementById(id)?.closest("section")
+    for (const section of this.sections) {
+      section.classList.toggle("is-highlighted", section.getAttribute("aria-labelledby") === highlighted)
+    }
   }
 }
