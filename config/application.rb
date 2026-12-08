@@ -1,6 +1,11 @@
 require_relative "boot"
 
-require "rails/all"
+require "rails"
+require "active_model/railtie"
+require "active_job/railtie"
+require "active_record/railtie"
+require "action_controller/railtie"
+require "action_view/railtie"
 
 # Require the gems listed in Gemfile, including any gems
 # you've limited to :test, :development, or :production.
@@ -19,6 +24,11 @@ module CvApp
     # The site is in English ("/") and Polish ("/pl").
     config.i18n.available_locales = [ :en, :pl ]
     config.i18n.default_locale = :en
+
+    config.action_dispatch.default_headers.merge!(
+      "X-Frame-Options" => "DENY",
+      "Permissions-Policy" => "camera=(), microphone=(), geolocation=(), payment=(), usb=()"
+    )
 
     # Configuration for the application, engines, and railties goes here.
     #

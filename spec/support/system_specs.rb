@@ -26,6 +26,7 @@ RSpec.configure do |config|
   config.before(:each, :js, type: :system) do
     driven_by :selenium, using: :headless_chrome, screen_size: [ 1400, 1000 ] do |options|
       options.add_argument("--blink-settings=primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4")
+      options.add_option("goog:loggingPrefs", { browser: "ALL" })
     end
     # Headless Chrome reports a light system theme; specs start from dark,
     # the page's own default. Theme specs set their own preference.

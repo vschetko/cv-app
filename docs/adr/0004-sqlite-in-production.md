@@ -1,6 +1,6 @@
 # SQLite is the production database
 
-The CV app stores everything in SQLite files on a persistent Docker volume: the content database, plus separate databases for Solid Cache, Solid Queue and Solid Cable. One admin writes and everyone else reads, and the data stays in the megabytes, so an in-process database is fast enough, and nothing about this workload needs a database server. Litestream copies every change to Cloudflare R2 within about a second, which is both the backup and the way to move to a new server: `litestream restore`, `kamal setup`, update DNS. Running Rails 8's Solid stack on SQLite, with no Redis and no Postgres, is also one of the things this project is meant to teach.
+The CV app stores everything in SQLite files on a persistent Docker volume: the content database, plus separate databases for Solid Cache and Solid Queue (Solid Cable was dropped in 0.4.0 with Action Cable, #57). One admin writes and everyone else reads, and the data stays in the megabytes, so an in-process database is fast enough, and nothing about this workload needs a database server. Litestream copies every change to Cloudflare R2 within about a second, which is both the backup and the way to move to a new server: `litestream restore`, `kamal setup`, update DNS. Running Rails 8's Solid stack on SQLite, with no Redis and no Postgres, is also one of the things this project is meant to teach.
 
 ## Considered Options
 

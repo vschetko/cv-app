@@ -7,6 +7,10 @@ versions are `0.MINOR.PATCH` (see [`docs/workflow.md`](docs/workflow.md#releases
 
 ## [Unreleased]
 
+### Security
+
+- Pages are sent with an enforced Content Security Policy, a `Permissions-Policy` and `X-Frame-Options: DENY`; paths such as `/.env` now answer 404 instead of the CV, and the unused Active Storage, Action Mailer and Action Cable parts are no longer loaded.
+
 ## [0.3.0] - 2026-12-08
 
 ### Added

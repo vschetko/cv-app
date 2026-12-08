@@ -40,7 +40,7 @@ The work is AI-assisted with [Claude Code](https://claude.com/claude-code). The 
 
 - Ruby 3.4, Rails 8.1, Hotwire (Turbo, Stimulus), importmap, Propshaft
 - Plain modern CSS; no Node build
-- SQLite with Solid Queue, Solid Cache and Solid Cable ([ADR 0004](docs/adr/0004-sqlite-in-production.md)); Litestream backups to Cloudflare R2 are planned (build order step 6)
+- SQLite with Solid Queue and Solid Cache ([ADR 0004](docs/adr/0004-sqlite-in-production.md)); Litestream backups to Cloudflare R2 are planned (build order step 5)
 - The CV PDF is rendered by headless Chrome through Ferrum in a Docker build stage, so production carries no Chrome ([ADR 0006](docs/adr/0006-cv-pdf-is-pre-rendered.md))
 - Server errors are reported to Sentry; the server side only, with no JavaScript SDK
 - Deployed with Kamal 2 to a single VPS; visitors reach it only through a Cloudflare Tunnel ([ADR 0005](docs/adr/0005-web-traffic-only-through-a-cloudflare-tunnel.md))
