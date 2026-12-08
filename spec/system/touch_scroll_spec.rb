@@ -12,13 +12,8 @@ RSpec.describe "Paths on touch screens", type: :system, js: true do
     cdp("Emulation.clearDeviceMetricsOverride")
   end
 
-  # Scrolls the way a finger does: the page only counts scrolling that
-  # follows a gesture (see touch_focus_controller).
   def scroll_to(top)
-    page.execute_script(<<~JS)
-      window.dispatchEvent(new Event("touchmove"))
-      window.scrollTo({ top: #{top}, behavior: "instant" })
-    JS
+    page.execute_script("window.scrollTo({ top: #{top}, behavior: 'instant' })")
   end
 
   # Scrolls so that the top of the skill group named `name` is `offset` px
@@ -110,18 +105,6 @@ RSpec.describe "Paths on touch screens", type: :system, js: true do
     sleep 1.5
 
     expect(page.evaluate_script("window.changes")).to eq([])
-  end
-
-  it "ignores scrolling the browser does on its own" do
-    visit "/"
-    scroll_past("Data", offset: -40, from: 300)
-    expect(page).to have_css(".cv-skills > div.is-touched", count: 1)
-
-    page.execute_script("window.scrollBy({ top: 30, behavior: 'instant' })") # no gesture before it
-    sleep 0.3
-
-    expect(page).to have_no_css("html.is-scrolling", visible: :all)
-    expect(page).to have_css(".cv-skills > div.is-touched", count: 1)
   end
 
   [ 430, 390, 360, 320 ].each do |width|

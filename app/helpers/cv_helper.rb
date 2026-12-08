@@ -38,9 +38,10 @@ module CvHelper
     "skills" => "skl", "experience" => "exp", "projects" => "prj", "education" => "edu", "languages" => "lang"
   }.freeze
 
-  # A section title, with the path "../" before it.
+  # A section title, with the path "../" before it. The title text has its
+  # own span, which slides aside when the path opens (see cv.css).
   def cv_section_heading(section)
-    tag.h2(id: section) { cv_path_hint("../") + t("cv.sections.#{section}") }
+    tag.h2(id: section) { cv_path_hint("../") + tag.span(t("cv.sections.#{section}"), class: "cv-heading-text") }
   end
 
   # The path before an item of a section, e.g. "../skl/" before a skill group.
