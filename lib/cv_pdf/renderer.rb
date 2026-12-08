@@ -5,8 +5,13 @@ require "puma/server"
 class CvPdf
   class Renderer
     HOST = "shchetkov.dev"
+    FONT = "Inter"
+    FONT_WEIGHTS = [ 400, 600, 700 ].freeze
+    FONT_SAMPLE = "Aął"
+    LOAD_FONTS = FONT_WEIGHTS.map { |weight| %(document.fonts.load("#{weight} 12px #{FONT}", "#{FONT_SAMPLE}")) }.join(";")
     READY = <<~JS
-      document.fonts.status === "loaded" &&
+      #{FONT_WEIGHTS.map { |weight| %(document.fonts.check("#{weight} 12px #{FONT}", "#{FONT_SAMPLE}")) }.join(" && ")} &&
+        document.fonts.status === "loaded" &&
         document.querySelector("[data-email-target=address]")?.textContent.includes("@")
     JS
     PDF_OPTIONS = {
@@ -30,6 +35,8 @@ class CvPdf
             page.go_to(base_url + path)
             raise "#{path} answered #{page.network.status}" unless page.network.status == 200
 
+            page.command("Emulation.setEmulatedMedia", media: "print")
+            page.execute(LOAD_FONTS)
             wait_until_ready(page)
             File.join(directory, "#{locale}.pdf").tap do |file|
               page.pdf(path: file, **PDF_OPTIONS)

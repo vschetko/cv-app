@@ -15,7 +15,7 @@ versions are `0.MINOR.PATCH` (see [`docs/workflow.md`](docs/workflow.md#releases
 
 ### Changed
 
-- The printed CV shows each skill group on one line, labels the email address and uses text bullets, so applicant tracking systems read it in order.
+- The printed CV has a new look: Inter in sharp, fixed-weight fonts, a navy accent and clearer headings. Each skill group is on one line, the email address is labelled and bullets are text, so applicant tracking systems read it in order.
 - The shchetkov.dev project description no longer mentions AI tools.
 
 ## [0.2.1] - 2026-12-06

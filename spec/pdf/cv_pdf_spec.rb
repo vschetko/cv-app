@@ -79,6 +79,14 @@ RSpec.describe "CV PDF" do
         expect(words(pdf_text) - words(@printed_text.fetch(locale))).to be_empty
       end
 
+      it "embeds Inter as real fonts, not Type 3 drawings, which viewers blur and parsers misread" do
+        pdf = reader(locale)
+        fonts = pdf.pages.flat_map { |page| page.fonts.values.map { pdf.objects.deref(it) } }
+
+        expect(fonts.map { it[:Subtype] }.uniq).to eq([ :Type0 ])
+        expect(fonts.map { it[:BaseFont].to_s.sub(/\A[A-Z]{6}\+/, "") }.uniq).to all(start_with("Inter"))
+      end
+
       it "is a tagged PDF with its language and an outline" do
         objects = reader(locale).objects
         catalog = objects.deref(objects.trailer[:Root])
