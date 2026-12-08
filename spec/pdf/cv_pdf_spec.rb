@@ -61,6 +61,7 @@ RSpec.describe "CV PDF" do
         expect(pdf_text).to include("#{I18n.t("cv.email_title")}: #{cv.profile.email}")
         expect(pdf_text).to include("#{I18n.t("cv.website")}: shchetkov.dev")
         expect(pdf_text).not_to include("127.0.0.1")
+        expect(pdf_text).not_to include(I18n.t("cv.download_pdf"))
       end
 
       it "prints each skill group on one line with its name" do

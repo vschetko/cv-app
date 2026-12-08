@@ -299,6 +299,16 @@ a {
   margin: 1.5rem 0 0;
   padding: 0;
   list-style: none;
+
+  @media screen {
+    li:not(.print-only) {
+      display: flex;
+    }
+  }
+
+  li:has(.cv-download) {
+    order: -1;
+  }
 }
 
 .cv-download {
@@ -320,15 +330,19 @@ a {
   -webkit-tap-highlight-color: transparent;
 
   .cv-icon {
-    width: 1rem;
-    height: 1rem;
+    width: 1.125rem;
+    height: 1.125rem;
+  }
+
+  span {
+    text-box: trim-both cap alphabetic;
   }
 
   &:hover,
   &:focus-visible,
   &:active {
-    color: var(--cv-accent);
-    background: var(--cv-accent-soft);
+    color: var(--cv-available);
+    background: var(--cv-available-soft);
     opacity: 1;
   }
 }
@@ -1297,7 +1311,7 @@ a {
     display: block;
     margin-top: 5pt;
 
-    li {
+    li:not(.screen-only) {
       display: inline;
     }
 
