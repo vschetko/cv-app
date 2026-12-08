@@ -1137,6 +1137,10 @@ a {
   }
 
   .cv {
+    /* The language and day/night pills in the top right corner: the flag
+       (or the icon), its padding and border. */
+    --cv-pill-height: calc(1.25rem + 2 * 0.45rem + 2px);
+
     display: block;
     padding: 0 1.25rem;
     /* Nothing may make the page pan sideways: that would also move the
@@ -1181,6 +1185,7 @@ a {
     top: 0.75rem;
     right: 0.75rem;
     z-index: 10;
+    height: var(--cv-pill-height);
     margin: 0;
     padding: 0.45rem 0.7rem;
     border: 1px solid var(--cv-border);
@@ -1188,6 +1193,39 @@ a {
     background: var(--cv-pill);
     -webkit-backdrop-filter: blur(8px);
     backdrop-filter: blur(8px);
+  }
+
+  /* The day/night switch goes right under the language switch, in the same
+     kind of pill, showing only the theme it switches to: the sun while the
+     theme is dark, the moon while it is light. The icon is as tall as the
+     flag, and grayed like it. */
+  .cv-theme {
+    top: calc(0.75rem + var(--cv-pill-height) + 0.5rem);
+    height: var(--cv-pill-height);
+    right: 0.75rem;
+    bottom: auto;
+    padding: 0.45rem;
+    border: 1px solid var(--cv-border);
+  }
+
+  .cv-theme-track {
+    padding: 0;
+    border: 0;
+
+    &::before {
+      display: none;
+    }
+  }
+
+  .cv-theme-icon {
+    width: 1.25rem;
+    height: 1.25rem;
+    padding: 0;
+  }
+
+  .cv-theme[aria-checked="true"] .cv-theme-moon,
+  .cv-theme[aria-checked="false"] .cv-theme-sun {
+    display: none;
   }
 
   /* No sidebar links to match here, so no highlight, and the content isn't

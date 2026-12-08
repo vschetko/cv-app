@@ -120,4 +120,33 @@ RSpec.describe "Light and dark theme", type: :system, js: true do
     colours = page.evaluate_script("[getComputedStyle(document.body).color, getComputedStyle(document.querySelector('.cv-summary')).color]")
     expect(colours).to all(eq("rgb(0, 0, 0)"))
   end
+  context "on a phone" do
+    before { cdp("Emulation.setDeviceMetricsOverride", width: 390, height: 844, deviceScaleFactor: 2, mobile: true) }
+    after { cdp("Emulation.clearDeviceMetricsOverride") }
+
+    def box(selector) = page.evaluate_script("JSON.parse(JSON.stringify(document.querySelector('#{selector}').getBoundingClientRect()))")
+    def shown_icons = page.evaluate_script("[...document.querySelectorAll('.cv-theme-icon')].filter((i) => getComputedStyle(i).display !== 'none').map((i) => i.classList[1])")
+
+    it "sits under the language switch, as tall, with an icon as tall as the flag" do
+      prefer("dark")
+      visit "/"
+      language, switch = box(".cv-language"), box(".cv-theme")
+
+      expect(switch["right"]).to be_within(0.5).of(language["right"])
+      expect(switch["top"]).to be > language["bottom"]
+      expect(switch["top"] - language["bottom"]).to be < 12
+      expect(switch["height"]).to be_within(0.5).of(language["height"])
+      expect(box(".cv-theme-sun")["height"]).to be_within(0.5).of(box(".cv-flag")["height"])
+    end
+
+    it "shows only the theme it switches to" do
+      prefer("dark")
+      visit "/"
+      expect(shown_icons).to eq([ "cv-theme-sun" ])
+
+      find(".cv-theme").click
+      expect_theme("light")
+      expect(shown_icons).to eq([ "cv-theme-moon" ])
+    end
+  end
 end

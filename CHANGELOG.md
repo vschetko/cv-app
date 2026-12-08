@@ -15,6 +15,7 @@ versions are `0.MINOR.PATCH` (see [`docs/workflow.md`](docs/workflow.md#releases
 
 ### Changed
 
+- On phones the day/night switch sits under the language switch and shows only the theme it switches to.
 - The printed CV has a new look: Inter in sharp, fixed-weight fonts, a navy accent and clearer headings. Each skill group is on one line, the email address is labelled and bullets are text, so applicant tracking systems read it in order.
 - The shchetkov.dev project description no longer mentions AI tools.
 
