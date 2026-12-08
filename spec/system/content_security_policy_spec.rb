@@ -5,6 +5,8 @@ RSpec.describe "Content Security Policy", type: :system, js: true do
     page.driver.browser.logs.get(:browser).map(&:message).grep(/Content Security Policy/i)
   end
 
+  before { csp_violations }
+
   after do
     page.execute_script("localStorage.clear()")
   end
