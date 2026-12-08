@@ -8,8 +8,8 @@ import { Controller } from "@hotwired/stimulus"
 // - Scrolling clears it, and marks the html element .is-scrolling (which
 //   also hides the section title's "../"). Once the page stops, the item
 //   being read is marked, always in the highlighted section (whose title
-//   shows "../", see section_nav_controller), so the title and the item
-//   never belong to different sections. Which item depends on the
+//   shows "../"), so the title and the item never belong to different
+//   sections. The section navigation, an outlet, says which section that is. Which item depends on the
 //   direction: scrolling down, reading goes on from the top of the screen,
 //   so it's the first item that starts on screen; scrolling up, the visitor
 //   went back to what now sits at the top, so it's the topmost item that is
@@ -24,6 +24,8 @@ const SETTLE_MS = 150
 const GESTURE_MS = 120
 
 export default class extends Controller {
+  static outlets = ["section-nav"]
+
   connect() {
     this.lastY = window.scrollY
     this.direction = "down"
@@ -89,7 +91,7 @@ export default class extends Controller {
   }
 
   itemBeingRead() {
-    const section = this.element.querySelector("section.is-highlighted")
+    const section = this.hasSectionNavOutlet && this.sectionNavOutlet.highlightedSection
     if (!section) return null
 
     const height = window.innerHeight
