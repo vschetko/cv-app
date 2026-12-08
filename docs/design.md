@@ -133,6 +133,7 @@ Until the models exist, the Base CV's content is one YAML file in the repo, with
    - a private staging site that deploys any branch (#37)
    - Sentry (#33)
    - the pre-rendered CV PDF as a download (#35)
+   - the README brought up to date (#48)
 5. **Admin authentication** with the Rails 8 generator
 6. **Litestream** to R2, before any content is entered in production
 7. **Base CV models, one section at a time:** each slice adds a model, its admin screen and the translation concern where needed, and moves that section's content from the YAML file into the database. Profile comes first; then Experience, Education, Skill, Project and Link. The CV PDF is then re-rendered by a job when content changes (ADR 0006)
