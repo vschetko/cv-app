@@ -112,6 +112,21 @@ RSpec.describe "Section navigation", type: :system, js: true do
     expect(page).to have_css('section.is-highlighted[aria-labelledby="projects"]')
   end
 
+  it "shades the highlighted section only beside the sidebar, not on narrow screens" do
+    shade = "getComputedStyle(document.querySelector('#summary + .cv-section-body'), '::before').opacity"
+    visit "/"
+    expect(page).to have_css('section.is-highlighted[aria-labelledby="summary"]')
+    sleep 0.5 # let the shade fade in
+    expect(page.evaluate_script(shade)).to eq("1")
+
+    page.current_window.resize_to(800, 1000)
+    sleep 0.5
+    expect(page).to have_css('section.is-highlighted[aria-labelledby="summary"]')
+    expect(page.evaluate_script(shade)).to eq("0")
+  ensure
+    page.current_window.resize_to(1400, 1000)
+  end
+
   it "shades only the skill group under the pointer, not the whole Skills section" do
     visit "/"
     groups = all(".cv-skills > div")

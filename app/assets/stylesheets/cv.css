@@ -648,8 +648,11 @@ a {
     }
   }
 
-  section.is-highlighted .cv-section-body::before {
-    opacity: 1;
+  /* Only beside the sidebar: narrow screens have no sidebar link to match. */
+  @media (min-width: 64.01rem) {
+    section.is-highlighted .cv-section-body::before {
+      opacity: 1;
+    }
   }
 
   /* Skills and Experience are made of items (skill groups, jobs): the item
@@ -1190,19 +1193,12 @@ a {
     backdrop-filter: blur(8px);
   }
 
-  /* No sidebar links to match here, so no highlight, and the content isn't
-     indented under its title. */
+  /* The content isn't indented under its title. */
   .cv-content {
     padding-top: 2.5rem;
 
     .cv-section-body {
       padding: 0.25rem 0 0;
-    }
-
-    section {
-      &.is-highlighted .cv-section-body::before {
-        opacity: 0;
-      }
     }
 
     /* The page margin is narrower here: keep the item shade inside it. */
