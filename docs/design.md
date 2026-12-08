@@ -15,6 +15,7 @@ A personal website that works as a business card. It shows a live CV, has a Vari
 - Rails 8, Hotwire (Turbo and Stimulus), importmap, Propshaft
 - Plain modern CSS (nesting, custom properties, container queries); no Tailwind, no Node build
 - SQLite in production, with Solid Queue and Solid Cache (see ADR 0004)
+- Only the Rails frameworks the app uses are loaded: Active Record, Active Job, Action Controller and Action View. Active Storage, Action Text, Action Mailbox, Action Mailer and Action Cable are left out (since 0.4.0, #57), so their routes and JavaScript don't exist. Nothing needs a socket: Turbo works without Action Cable, and admin pages answer with Turbo Streams in their responses, not live pushes
 - Tests: RSpec (rspec-rails), factory_bot_rails and Capybara system specs. System specs use rack_test by default and headless Chrome only for JavaScript features such as the countdown and drag-to-reorder. Minitest is removed. VCR or WebMock is added when the GitHub job spec needs it; shoulda-matchers is added only when a spec needs it.
 
 ## Hosting and operations
@@ -32,8 +33,15 @@ A personal website that works as a business card. It shows a live CV, has a Vari
   - Rails sets `config.assume_ssl = true` and `config.force_ssl = true`
   - `.dev` is HSTS-preloaded, so HTTPS is mandatory everywhere
 - Litestream replicates the SQLite database continuously to Cloudflare R2 (free tier). It runs as a Kamal accessory.
-- Active Storage stores images (photo, project screenshots) directly in R2; libvips makes the image variants. Until the Profile model exists, the photo is a static asset in the repo
+- Active Storage stores images (photo, project screenshots) directly in R2; libvips makes the image variants. Both were removed in 0.4.0 because nothing used them, and come back with build step 10 (Active Storage on R2). Until the Profile model exists, the photo is a static asset in the repo
 - The admin area can export everything as one YAML file, as a backup a person can read
+- **Content Security Policy**, enforced in every environment, so violations show up in development and test too (`config/initializers/content_security_policy.rb`):
+  - `default-src`, `script-src`, `style-src`, `font-src`, `base-uri` and `form-action` are `'self'`; `img-src` adds `data:`; `object-src` and `frame-ancestors` are `'none'`
+  - Inline `<script>` and `<style>` elements need the nonce, which `SecureRandom` makes fresh for each request. It doesn't come from the session id, so public pages never create a session. `csp_meta_tag` passes it to Turbo's progress bar, and importmap adds it to its own tags
+  - The one inline exception is `style-src-attr 'unsafe-inline'`, for the `--i`/`--r` style attributes of the section-title animation. It allows `style` attributes only, never `<style>` elements. Browsers without `style-src-attr` (Safari before 15.4) block those attributes, so they show the section titles without the animation; that is accepted
+  - Not report-only: reports would go to a third party, and the site sends visitors' data to none
+  - Cloudflare's JavaScript detections inject an inline `<script>`. If Cloudflare doesn't add our nonce to it, the Owner turns JavaScript detections off; the policy is not loosened for it. Result of the check on Staging: _to be recorded before 0.4.0 is released_
+- Other headers: `Permissions-Policy` turns off camera, microphone, geolocation, payment and USB, and `X-Frame-Options: DENY` matches `frame-ancestors 'none'`. Rails' static error pages in `public/` don't get them (#61)
 - A free external uptime check on `/up` sends an email on failure
 - Errors are reported to **Sentry** (free plan, EU region), from the server side only (`sentry-ruby` and `sentry-rails`): no browser SDK, so the site loads no third-party scripts. `send_default_pii` stays off and IP address storage is disabled in the Sentry project. The DSN lives in Rails credentials; only `RAILS_ENV=production` reads it, so development and test send nothing. Errors carry the release (`vX.Y.Z`, which the Deploy workflow passes to `kamal deploy --version`; the commit SHA on Staging) and the environment from `SENTRY_ENVIRONMENT`. Only errors are sent: performance tracing and release-health session tracking are off. Header, cookie and parameter values whose names look secret (`auth`, `token`, `secret`, `session`, `password`, `key`, `csrf`, …) are replaced by the SDK, and Sentry's server-side Data Scrubber stays on. No list can scrub free text, so exception messages must never contain secrets
 - GitHub Actions CI: `test` (RSpec), `lint` (RuboCop) and `brakeman` are required; `bundler_audit` and `scan_js` are optional (see `docs/workflow.md`)
@@ -134,10 +142,12 @@ Until the models exist, the Base CV's content is one YAML file in the repo, with
    - Sentry (#33)
    - the pre-rendered CV PDF as a download (#35)
    - the README brought up to date (#48)
-5. **Admin authentication** with the Rails 8 generator
-6. **Litestream** to R2, before any content is entered in production
-7. **Base CV models, one section at a time:** each slice adds a model, its admin screen and the translation concern where needed, and moves that section's content from the YAML file into the database. Profile comes first; then Experience, Education, Skill, Project and Link. The CV PDF is then re-rendered by a job when content changes (ADR 0006)
-8. Variants: model, token URL, how they change the Base CV, preview, their own CV PDF and visit stats
-9. Current Focus line with the countdown
-10. GitHub widget (recurring job and cache)
-11. Active Storage on R2 (the photo moves there with Profile) and uptime monitoring
+5. **Release 0.4.0: ready for real content**:
+   - hardening: only the frameworks the app uses, a Content Security Policy and stricter headers (#57)
+   - admin login with the Rails 8 generator, behind Cloudflare Access (#58)
+   - Litestream to R2, before any content is entered in production (#59)
+6. **Base CV models, one section at a time:** each slice adds a model, its admin screen and the translation concern where needed, and moves that section's content from the YAML file into the database. Profile comes first; then Experience, Education, Skill, Project and Link. The CV PDF is then re-rendered by a job when content changes (ADR 0006)
+7. Variants: model, token URL, how they change the Base CV, preview, their own CV PDF and visit stats
+8. Current Focus line with the countdown
+9. GitHub widget (recurring job and cache)
+10. Active Storage on R2 (the photo moves there with Profile) and uptime monitoring
