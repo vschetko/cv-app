@@ -7,6 +7,8 @@ versions are `0.MINOR.PATCH` (see [`docs/workflow.md`](docs/workflow.md#releases
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-08
+
 ### Added
 
 - The footer repeats both switches in words ("English version | Light theme") above the copyright line.
