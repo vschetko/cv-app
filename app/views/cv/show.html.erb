@@ -91,7 +91,7 @@
         <dl class="cv-skills" data-controller="chips">
           <% @cv.skill_groups.each do |group| %>
             <div>
-              <dt><%= cv_item_path("skills") %><%= group.name %></dt>
+              <dt><%= cv_item_path_hint("skills") %><%= group.name %></dt>
               <dd>
                 <ul class="cv-chips">
                   <% cv_skill_items(group.items).each do |item| %>
@@ -110,7 +110,7 @@
       <div class="cv-section-body">
         <% @cv.experiences.each do |experience| %>
           <article class="cv-card">
-            <h3><%= cv_item_path("experience") %><%= experience.company %> <%= cv_aside(experience.location) %></h3>
+            <h3><%= cv_item_path_hint("experience") %><%= experience.company %> <%= cv_aside(experience.location) %></h3>
             <%# The bullets follow the latest title, before the earlier ones: ATS
                 parsers credit the text after a title to that title. %>
             <% latest, *earlier = experience.roles %>
@@ -167,7 +167,7 @@
                   <%= render "cv/icons/github" %>
                 <% end %>
               <% end %>
-              <%= cv_item_path("projects") %><%= project.name %><% if project.context %> <%= cv_aside(project.context) %><% end %></h3>
+              <%= cv_item_path_hint("projects") %><%= project.name %><% if project.context %> <%= cv_aside(project.context) %><% end %></h3>
             <p class="cv-project-description"><%= project.description %></p>
             <ul class="cv-chips">
               <% cv_skill_items(project.stack).each do |item| %>

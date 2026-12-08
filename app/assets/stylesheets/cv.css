@@ -757,7 +757,7 @@ a {
   }
 
   /* Each character's --i (position from the start) and --r (from the end)
-     come from cv_path, so a path of any length gets its delays. */
+     come from cv_path_hint, so a path of any length gets its delays. */
 }
 
 /* Skill groups and jobs show their path under the pointer, or after a tap
