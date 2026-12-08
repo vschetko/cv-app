@@ -60,7 +60,7 @@ class CvPdf
     end
 
     def browse
-      browser = Ferrum::Browser.new(timeout: @timeout, browser_path: ENV["BROWSER_PATH"],
+      browser = Ferrum::Browser.new(timeout: @timeout, process_timeout: @timeout, browser_path: ENV["BROWSER_PATH"],
         browser_options: Process.uid.zero? ? { "no-sandbox" => nil } : {})
       yield browser.create_page
     ensure
