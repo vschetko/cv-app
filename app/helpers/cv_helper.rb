@@ -32,26 +32,15 @@ module CvHelper
     tag.time(l(date, format: :month_year), datetime: date.strftime("%Y-%m"))
   end
 
-  # Folder-like names for the sections, used in the path before a skill
-  # group or a job ("../skl/").
-  CV_SECTION_PATHS = {
-    "skills" => "skl", "experience" => "exp", "projects" => "prj", "education" => "edu", "languages" => "lang"
-  }.freeze
-
   # A section title, with the path "../" before it.
   def cv_section_heading(section)
     tag.h2(id: section) { cv_path_hint("../") + t("cv.sections.#{section}") }
   end
 
-  # The path before an item of a section, e.g. "../skl/" before a skill group.
-  def cv_item_path_hint(section)
-    cv_path_hint("../#{CV_SECTION_PATHS.fetch(section)}/")
-  end
-
-  # A path such as "../skl/", shown while its block is highlighted or hovered
-  # and typed out one character at a time (see cv.css). Each character is
-  # drawn from its data attribute, so it stays out of the page's text (copy
-  # and paste, search, parsers); the path is hidden from screen readers too.
+  # A path such as "../", shown while its section is highlighted and typed
+  # out one character at a time (see cv.css). Each character is drawn from
+  # its data attribute, so it stays out of the page's text (copy and paste,
+  # search, parsers); the path is hidden from screen readers too.
   def cv_path_hint(path)
     last = path.length - 1
     chars = safe_join(path.chars.each_with_index.map do |char, i|
