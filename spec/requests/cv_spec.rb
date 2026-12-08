@@ -66,22 +66,27 @@ RSpec.describe "Base CV page", type: :request do
     expect(page.all("h2").map(&:text)).to eq(%w[Summary Skills Experience Education Languages Projects])
   end
 
-  it "links each language version to the other, as a flag named in text" do
+  it "offers the languages as EN | PL, the page's own marked and the other a link, each named in full" do
     get "/"
+    expect(page.all("nav.cv-language[aria-label='Language'] [aria-hidden='true']").map { _1.text.strip }).to eq(%w[EN | PL])
+    expect(page).to have_css('nav.cv-language span.cv-language-option[aria-current="true"][lang="en"]', text: "English")
     expect(page).to have_link("Polski", href: "/pl")
-    expect(page).to have_css('a.cv-language[href="/pl"] svg.cv-flag[aria-hidden="true"] + .cv-language-code', text: "PL")
+    expect(page).to have_css('nav.cv-language a.cv-language-option[hreflang="pl"] [aria-hidden="true"]', text: "PL")
+    expect(page).to have_no_css("svg.cv-flag")
 
     get "/pl"
+    expect(page).to have_css("nav.cv-language[aria-label='Język']")
+    expect(page).to have_css('span.cv-language-option[aria-current="true"][lang="pl"]', text: "Polski")
     expect(page).to have_link("English", href: "/")
-    expect(page).to have_css('a.cv-language[href="/"] svg.cv-flag[aria-hidden="true"] + .cv-language-code', text: "EN")
   end
 
   it "sets the theme before the first paint and offers a day/night switch" do
     get "/"
 
     expect(response.body).to match(%r{<head>.*localStorage\.getItem\("theme"\).*</head>}m)
-    expect(page).to have_css('main + button.cv-theme[role="switch"][hidden]', visible: :all)
-    expect(page).to have_css(".cv-theme .cv-visually-hidden", text: "Dark theme", visible: :all)
+    expect(response.body).to include('<meta name="color-scheme" content="light dark">')
+    expect(page).to have_css('.cv-pickers .cv-language + button.cv-theme[hidden]', visible: :all)
+    expect(page).to have_css('.cv-theme[aria-label="Theme: dark. Switch to light theme"]', visible: :all)
   end
 
   it "keeps the email address out of the HTML as one string" do

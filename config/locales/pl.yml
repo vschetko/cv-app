@@ -13,12 +13,12 @@ pl:
     project_source: Kod źródłowy %{name} na GitHubie
     website: Strona
     theme:
-      label: Ciemny motyw
+      dark_now: "Motyw: ciemny. Przełącz na jasny motyw"
+      light_now: "Motyw: jasny. Przełącz na ciemny motyw"
       to_light: Przełącz na jasny motyw
       to_dark: Przełącz na ciemny motyw
+    language: Język
     other_language:
-      locale: en
-      name: English
       label: Read the CV in English
     sections:
       navigation: Sekcje

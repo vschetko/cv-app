@@ -1,6 +1,9 @@
 module CvHelper
   OG_LOCALES = { en: "en_US", pl: "pl_PL" }.freeze
 
+  # Each language's name in that language, for the language switch.
+  LANGUAGE_NAMES = { en: "English", pl: "Polski" }.freeze
+
   # The CV's address in a language: English at "/", the others under their
   # code ("/pl"). cv_link_path gives the same as a path, for links within
   # the site.

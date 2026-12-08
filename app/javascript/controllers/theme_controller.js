@@ -1,12 +1,12 @@
 import { Controller } from "@hotwired/stimulus"
 
-// The day/night switch: on for the dark theme. The theme itself is set on
+// The day/night switch. The theme itself is set on
 // <html data-theme> before the first paint (cv/_theme_script); this switch
 // flips it and remembers the visitor's choice. Until someone chooses, the
 // page follows the system's setting, also when it changes.
 // The "theme" localStorage key is read in cv/_theme_script too: keep both.
 export default class extends Controller {
-  static values = { toLight: String, toDark: String }
+  static values = { darkNow: String, lightNow: String, toLight: String, toDark: String }
 
   connect() {
     this.element.hidden = false
@@ -49,7 +49,7 @@ export default class extends Controller {
 
   render() {
     const dark = this.theme === "dark"
-    this.element.setAttribute("aria-checked", String(dark))
+    this.element.setAttribute("aria-label", dark ? this.darkNowValue : this.lightNowValue)
     this.element.title = dark ? this.toLightValue : this.toDarkValue
   }
 

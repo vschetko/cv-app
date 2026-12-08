@@ -476,64 +476,58 @@ a {
   }
 }
 
-/* The language switch: the other language's flag, grayed out like the
-   contact icons until hovered or focused. */
+/* The language and day/night switches, one under the other. */
+.cv-pickers {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.75rem;
+  margin-top: 2rem;
+}
+
+/* The language switch, "EN | PL": the page's language in green, like the
+   mark of the section being read; the other grayed out like the contact
+   icons until hovered or focused. */
 .cv-language {
   display: inline-flex;
   align-items: center;
-  gap: 0.6rem;
-  align-self: flex-start;
-  margin-top: 2rem;
+  gap: 0.75rem;
   color: var(--cv-muted);
   font-size: 0.8rem;
   font-weight: 600;
   letter-spacing: 0.12em;
+}
+
+.cv-language-option {
+  color: var(--cv-muted);
   text-decoration: none;
   transition: color 0.15s;
   -webkit-tap-highlight-color: transparent;
 
-  &:hover .cv-flag,
-  &:focus-visible .cv-flag,
-  &:active .cv-flag {
-    filter: none;
-    opacity: 1;
-    transform: scale(1.15);
-  }
-
-  &:hover,
-  &:focus-visible,
-  &:active {
-    color: var(--cv-heading);
+  &[aria-current] {
+    color: var(--cv-available);
   }
 }
 
-.cv-flag {
-  display: block;
-  width: 2rem;
-  height: 1.25rem;
-  border-radius: 0.2rem;
-  box-shadow: 0 0 0 1px var(--cv-border);
-  filter: grayscale(1);
-  opacity: 0.6;
-  transition: transform 0.15s ease, filter 0.15s, opacity 0.15s;
+a.cv-language-option:hover,
+a.cv-language-option:focus-visible,
+a.cv-language-option:active {
+  color: var(--cv-heading);
 }
 
-/* The day/night switch, pinned to the bottom right corner (clear of the
-   iPhone home bar): a small track with a sun and a moon, the knob behind
-   the current theme's. Grayed out like the flag until hovered or focused,
-   except the sun, golden while the light theme is on. */
+.cv-language-separator {
+  opacity: 0.5;
+}
+
+/* The day/night switch: a small track with a sun and a moon, the knob
+   behind the current theme's. Grayed out like the language switch until
+   hovered or focused, except the sun, golden while the light theme is on. */
 .cv-theme {
-  position: fixed;
-  right: max(1.25rem, env(safe-area-inset-right));
-  bottom: max(1.25rem, env(safe-area-inset-bottom));
-  z-index: 10;
   display: inline-flex;
   padding: 0;
   border: 0;
   border-radius: 999px;
-  background: var(--cv-pill);
-  -webkit-backdrop-filter: blur(8px);
-  backdrop-filter: blur(8px);
+  background: none;
   color: var(--cv-muted);
   cursor: pointer;
   transition: color 0.15s;
@@ -565,8 +559,8 @@ a {
   border: 1px solid var(--cv-border);
   border-radius: 999px;
 
-  /* The knob: under the moon when the switch is on (dark), under the sun
-     when off (light). */
+  /* The knob: under the moon in the dark theme, under the sun in the
+     light one. */
   &::before {
     position: absolute;
     top: 0.2rem;
@@ -581,11 +575,11 @@ a {
   }
 }
 
-.cv-theme[aria-checked="true"] .cv-theme-track::before {
+:root[data-theme="dark"] .cv-theme-track::before {
   transform: translateX(calc(1.25rem + 0.35rem));
 }
 
-.cv-theme[aria-checked="false"] .cv-theme-sun {
+:root[data-theme="light"] .cv-theme-sun {
   color: var(--cv-sun);
 }
 
@@ -595,19 +589,6 @@ a {
   width: 1.25rem;
   height: 1.25rem;
   padding: 0.15rem;
-}
-
-/* Touch screens: a larger area to tap on both controls, without changing
-   how they look (the padding is taken back with a negative margin). */
-@media (pointer: coarse) {
-  .cv-language {
-    margin: -0.6rem;
-    padding: 0.6rem;
-  }
-
-  .cv-theme {
-    padding: 0.35rem;
-  }
 }
 
 /* The CV itself: one column. */
@@ -1029,8 +1010,7 @@ a {
   }
 
   .cv-chip,
-  .cv-contact-link,
-  .cv-flag {
+  .cv-contact-link {
     transform: none !important;
   }
 }
@@ -1077,7 +1057,7 @@ a {
     }
   }
 
-  .cv-language {
+  .cv-pickers {
     margin-top: 1.25rem;
   }
 
@@ -1137,8 +1117,8 @@ a {
   }
 
   .cv {
-    /* The language and day/night pills in the top right corner: the flag
-       (or the icon), its padding and border. */
+    /* The language and day/night pills in the top right corner: a line of
+       the language switch (or the icon), its padding and border. */
     --cv-pill-height: calc(1.25rem + 2 * 0.45rem + 2px);
 
     display: block;
@@ -1179,15 +1159,20 @@ a {
     display: none;
   }
 
-  /* Stays in the top right corner while the page scrolls. */
-  .cv-language {
+  /* Both switches stay in the top right corner while the page scrolls,
+     each in a pill, the day/night one under the language one. */
+  .cv-pickers {
     position: fixed;
     top: 0.75rem;
     right: 0.75rem;
     z-index: 10;
-    height: var(--cv-pill-height);
+    align-items: flex-end;
     margin: 0;
-    padding: 0.45rem 0.7rem;
+  }
+
+  .cv-language,
+  .cv-theme {
+    height: var(--cv-pill-height);
     border: 1px solid var(--cv-border);
     border-radius: 999px;
     background: var(--cv-pill);
@@ -1195,17 +1180,16 @@ a {
     backdrop-filter: blur(8px);
   }
 
-  /* The day/night switch goes right under the language switch, in the same
-     kind of pill, showing only the theme it switches to: the sun while the
-     theme is dark, the moon while it is light. The icon is as tall as the
-     flag, and grayed like it. */
+  .cv-language {
+    padding: 0 0.85rem;
+  }
+
+  /* The day/night switch shows only the theme it switches to: the sun
+     while the theme is dark, the moon while it is light, grayed out like
+     the language it doesn't show. */
   .cv-theme {
-    top: calc(0.75rem + var(--cv-pill-height) + 0.5rem);
-    height: var(--cv-pill-height);
-    right: 0.75rem;
-    bottom: auto;
-    padding: 0.45rem;
-    border: 1px solid var(--cv-border);
+    align-items: center;
+    padding: 0 0.45rem;
   }
 
   .cv-theme-track {
@@ -1223,8 +1207,8 @@ a {
     padding: 0;
   }
 
-  .cv-theme[aria-checked="true"] .cv-theme-moon,
-  .cv-theme[aria-checked="false"] .cv-theme-sun {
+  :root[data-theme="dark"] .cv-theme-moon,
+  :root[data-theme="light"] .cv-theme-sun {
     display: none;
   }
 
@@ -1306,8 +1290,7 @@ a {
 
   .cv-photo,
   .cv-nav,
-  .cv-language,
-  .cv-theme {
+  .cv-pickers {
     display: none;
   }
 

@@ -61,16 +61,39 @@
       </ul>
     </nav>
 
-    <% other = t("cv.other_language.locale") %>
-    <%# A flag, named in text for screen readers; like the contact icons. %>
-    <%= link_to cv_link_path(other),
-          class: "cv-language", hreflang: other, lang: other, title: t("cv.other_language.label"),
-          data: { controller: "language-switch", action: "section-nav:read@window->language-switch#follow",
-                  language_switch_section_nav_outlet: ".cv-nav" } do %>
-      <%= render "cv/icons/flag_#{other}" %>
-      <span class="cv-language-code" aria-hidden="true"><%= other.upcase %></span>
-      <span class="cv-visually-hidden"><%= t("cv.other_language.name") %></span>
-    <% end %>
+    <%# The language and day/night switches: under the section links on wide
+        screens, pinned to the top right corner on narrow ones. %>
+    <div class="cv-pickers">
+      <%# The languages as codes, "EN | PL": the page's own marked, the other a
+          link. Each is named in full for screen readers. %>
+      <nav class="cv-language" aria-label="<%= t("cv.language") %>">
+        <% I18n.available_locales.each_with_index do |locale, i| %>
+          <% if i.positive? %><span class="cv-language-separator" aria-hidden="true">|</span><% end %>
+          <% code = tag.span(locale.to_s.upcase, aria: { hidden: true }) + tag.span(CvHelper::LANGUAGE_NAMES.fetch(locale), class: "cv-visually-hidden") %>
+          <% if locale == I18n.locale %>
+            <span class="cv-language-option" lang="<%= locale %>" aria-current="true"><%= code %></span>
+          <% else %>
+            <%= link_to code, cv_link_path(locale),
+                  class: "cv-language-option", hreflang: locale, lang: locale, title: t("cv.other_language.label"),
+                  data: { controller: "language-switch", action: "section-nav:read@window->language-switch#follow",
+                          language_switch_section_nav_outlet: ".cv-nav" } %>
+          <% end %>
+        <% end %>
+      </nav>
+
+      <%# The day/night switch, hidden until the theme controller runs, since
+          without JavaScript it couldn't do anything. Its name says the theme
+          in use and what a press does; the controller keeps it up to date. %>
+      <button type="button" class="cv-theme" hidden aria-label="<%= t("cv.theme.dark_now") %>"
+              data-controller="theme" data-action="theme#toggle"
+              data-theme-dark-now-value="<%= t("cv.theme.dark_now") %>" data-theme-light-now-value="<%= t("cv.theme.light_now") %>"
+              data-theme-to-light-value="<%= t("cv.theme.to_light") %>" data-theme-to-dark-value="<%= t("cv.theme.to_dark") %>">
+        <span class="cv-theme-track" aria-hidden="true">
+          <%= render "cv/icons/sun" %>
+          <%= render "cv/icons/moon" %>
+        </span>
+      </button>
+    </div>
   </header>
 
   <main class="cv-content" data-controller="touch-focus">
@@ -183,19 +206,6 @@
       <p class="cv-consent print-only"><%= @cv.recruitment_consent %></p>
     <% end %>
   </main>
-
-  <%# The day/night switch, pinned to the bottom right corner on every
-      screen. A switch, on for the dark theme; hidden until the theme
-      controller runs, since without JavaScript it couldn't do anything. %>
-  <button type="button" class="cv-theme" role="switch" aria-checked="true" hidden
-          data-controller="theme" data-action="theme#toggle"
-          data-theme-to-light-value="<%= t("cv.theme.to_light") %>" data-theme-to-dark-value="<%= t("cv.theme.to_dark") %>">
-    <span class="cv-theme-track" aria-hidden="true">
-      <%= render "cv/icons/sun" %>
-      <%= render "cv/icons/moon" %>
-    </span>
-    <span class="cv-visually-hidden"><%= t("cv.theme.label") %></span>
-  </button>
 
   <footer class="cv-footer">
     <p>© <%= Date.current.year %> · <%= profile.name %> · <%= t("cv.updated") %> <%= tag.time(l(@cv.updated_on, format: :month_year), datetime: @cv.updated_on.iso8601) %></p>

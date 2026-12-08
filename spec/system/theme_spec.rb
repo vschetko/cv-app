@@ -15,12 +15,12 @@ RSpec.describe "Light and dark theme", type: :system, js: true do
 
   # A system with no preference gets dark too: the script only picks light
   # when the system asks for it.
-  it "is dark when the system is dark, with the switch on" do
+  it "is dark when the system is dark, the switch named after it" do
     prefer("dark")
     visit "/"
 
     expect(theme).to eq("dark")
-    expect(page).to have_css(".cv-theme[role='switch'][aria-checked='true']", text: "Dark theme")
+    expect(page).to have_css(".cv-theme[aria-label='Theme: dark. Switch to light theme']")
   end
 
   it "follows a light system setting until the visitor chooses" do
@@ -28,7 +28,7 @@ RSpec.describe "Light and dark theme", type: :system, js: true do
     visit "/"
 
     expect(theme).to eq("light")
-    expect(page).to have_css(".cv-theme[aria-checked='false'][title='Switch to dark theme']")
+    expect(page).to have_css(".cv-theme[aria-label='Theme: light. Switch to dark theme'][title='Switch to dark theme']")
   end
 
   it "switches theme on a click and remembers the choice on the next visit" do
@@ -37,27 +37,29 @@ RSpec.describe "Light and dark theme", type: :system, js: true do
     find(".cv-theme").click
 
     expect_theme("light")
-    expect(page).to have_css(".cv-theme[aria-checked='false']")
+    expect(page).to have_css(".cv-theme[aria-label='Theme: light. Switch to dark theme']")
 
     visit "/pl"
     expect(theme).to eq("light")
 
     find(".cv-theme").click
     expect_theme("dark")
-    expect(page).to have_css(".cv-theme[aria-checked='true'][title='Przełącz na jasny motyw']")
+    expect(page).to have_css(".cv-theme[aria-label='Motyw: ciemny. Przełącz na jasny motyw'][title='Przełącz na jasny motyw']")
   end
 
-  it "sits in the bottom right corner, the sun golden while the theme is light" do
+  it "sits under the language switch in the sidebar, the sun golden while the theme is light" do
     prefer("dark")
     visit "/"
     sun = -> { page.evaluate_script("getComputedStyle(document.querySelector('.cv-theme-sun')).color") }
     dark_sun = sun.call
 
-    box = page.evaluate_script("(() => { const r = document.querySelector('.cv-theme').getBoundingClientRect(); return [innerWidth - r.right, innerHeight - r.bottom] })()")
-    expect(box).to all(be_between(16, 40))
+    language, switch = %w[.cv-language .cv-theme].map { page.evaluate_script("JSON.parse(JSON.stringify(document.querySelector('#{_1}').getBoundingClientRect()))") }
+    expect(switch["left"]).to be_within(0.5).of(language["left"])
+    expect(switch["top"] - language["bottom"]).to be_between(8, 24)
+    expect(page.evaluate_script("getComputedStyle(document.querySelector('.cv-theme')).position")).to eq("static")
 
     find(".cv-theme").click
-    expect(page).to have_css(".cv-theme[aria-checked='false']")
+    expect(page).to have_css(".cv-theme[aria-label='Theme: light. Switch to dark theme']")
     expect(sun.call).to eq("rgb(217, 154, 0)")
     expect(dark_sun).not_to eq(sun.call)
   end
@@ -127,16 +129,23 @@ RSpec.describe "Light and dark theme", type: :system, js: true do
     def box(selector) = page.evaluate_script("JSON.parse(JSON.stringify(document.querySelector('#{selector}').getBoundingClientRect()))")
     def shown_icons = page.evaluate_script("[...document.querySelectorAll('.cv-theme-icon')].filter((i) => getComputedStyle(i).display !== 'none').map((i) => i.classList[1])")
 
-    it "sits under the language switch, as tall, with an icon as tall as the flag" do
+    it "sits under the language switch in the top right corner, as tall, at least 10px apart" do
       prefer("dark")
       visit "/"
       language, switch = box(".cv-language"), box(".cv-theme")
 
+      expect(language["top"]).to be < 20
+      expect(page.evaluate_script("innerWidth") - language["right"]).to be < 20
       expect(switch["right"]).to be_within(0.5).of(language["right"])
-      expect(switch["top"]).to be > language["bottom"]
-      expect(switch["top"] - language["bottom"]).to be < 12
-      expect(switch["height"]).to be_within(0.5).of(language["height"])
-      expect(box(".cv-theme-sun")["height"]).to be_within(0.5).of(box(".cv-flag")["height"])
+      expect(switch["top"] - language["bottom"]).to be_between(10, 20)
+      expect(switch["height"]).to be_within(1).of(language["height"])
+    end
+
+    it "keeps the languages at least 10px apart" do
+      visit "/"
+      edges = page.evaluate_script("[...document.querySelectorAll('.cv-language > *')].map((e) => { const r = e.getBoundingClientRect(); return [r.left, r.right] })")
+
+      edges.each_cons(2) { |(_, right), (left, _)| expect(left - right).to be >= 10 }
     end
 
     it "shows only the theme it switches to" do
