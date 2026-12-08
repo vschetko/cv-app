@@ -907,10 +907,13 @@ a {
   }
 }
 
+/* A title with its dates on the right; the dates are smaller, so they are
+   centred on the title's line, not set at its top. */
 .cv-role {
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
+  align-items: center;
   gap: 0 1rem;
   margin: 0 0 0.2rem;
 
@@ -953,7 +956,7 @@ a {
     padding-left: 0.25rem;
 
     /* Gray, and green while the job is active: under the pointer, or
-       tapped on touch screens (like its path, "../exp/"). */
+       tapped on touch screens. */
     &::marker {
       color: var(--cv-muted);
     }

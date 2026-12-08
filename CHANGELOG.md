@@ -19,6 +19,10 @@ versions are `0.MINOR.PATCH` (see [`docs/workflow.md`](docs/workflow.md#releases
 - The shchetkov.dev project description no longer mentions AI tools.
 - Skill groups, jobs and projects no longer show a path ("../skl/") under the pointer or after a tap; section titles keep their "../".
 
+### Fixed
+
+- A job's dates sit centred on its title's line instead of slightly above it.
+
 ## [0.2.1] - 2026-12-06
 
 ### Fixed
