@@ -61,9 +61,19 @@ module CvHelper
   end
 
   # One skill (or language) in a list of chips: plain text in the HTML; the
-  # chips controller makes it a toggle button in the browser.
+  # chips controller makes it a toggle button in the browser. Enter and
+  # Space press it, as they do a native button (Space would also scroll the
+  # page); the arrow keys, Home and End move between the chips of its list.
+  CV_CHIP_ACTIONS = %w[
+    click->chips#toggle
+    keydown.enter->chips#toggle:prevent keydown.space->chips#toggle:prevent
+    keydown.right->chips#next:prevent keydown.down->chips#next:prevent
+    keydown.left->chips#previous:prevent keydown.up->chips#previous:prevent
+    keydown.home->chips#first:prevent keydown.end->chips#last:prevent
+  ].join(" ").freeze
+
   def cv_chip(content)
-    tag.li(tag.span(content, class: "cv-chip", data: { chips_target: "chip" }))
+    tag.li(tag.span(content, class: "cv-chip", data: { chips_target: "chip", action: CV_CHIP_ACTIONS }))
   end
 
   # Splits a skills line such as "AWS (EC2, S3), Docker · GitHub Actions" into
