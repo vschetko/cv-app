@@ -26,7 +26,8 @@ RSpec.describe "Base CV page", type: :request do
     expect(page).to have_css("html[lang=en]")
     expect(page).to have_css("h1", text: "Valerii Shchetko", count: 1)
     expect(page).to have_css("h2", text: "Experience")
-    expect(page).to have_text("Jun 2023 – Present")
+    expect(page).to have_text("Jun 2023 – Dec 2026")
+    expect(page).to have_no_text("Present")
   end
 
   it "shows the CV in Polish at /pl" do
@@ -35,7 +36,7 @@ RSpec.describe "Base CV page", type: :request do
     expect(response).to have_http_status(:ok)
     expect(page).to have_css("html[lang=pl]")
     expect(page).to have_css("h2", text: "Doświadczenie")
-    expect(page).to have_text("cze 2023 – obecnie")
+    expect(page).to have_text("cze 2023 – gru 2026")
   end
 
   it "sends /en to / for good, so English has one address" do
@@ -162,12 +163,12 @@ RSpec.describe "Base CV page", type: :request do
     expect(page).to have_css(".cv-role", text: "Junior Ruby on Rails Developer kwi 2017 – gru 2017")
   end
 
-  it "shows AirHelp as one title held since June 2023" do
+  it "shows AirHelp as one title held from June 2023 to December 2026" do
     get "/"
 
     card = page.find("#experience + .cv-section-body article.cv-card", text: "AirHelp")
     expect(card.all(".cv-role strong").map(&:text)).to eq([ "Product Engineer (Ruby on Rails)" ])
-    expect(card).to have_css(".cv-role", text: "Jun 2023 – Present")
+    expect(card).to have_css('.cv-role time[datetime="2026-12"]', text: "Dec 2026")
   end
 
   it "puts a job's bullets right after its latest title, so parsers credit them to it" do
@@ -189,7 +190,7 @@ RSpec.describe "Base CV page", type: :request do
   it "ends with a footer that says when the CV was last updated" do
     get "/"
     expect(page).to have_css("footer p", exact_text: "© #{Date.current.year} · Valerii Shchetko · Updated Dec 2026")
-    expect(page).to have_css('footer time[datetime="2026-12-06"]', text: "Dec 2026")
+    expect(page).to have_css('footer time[datetime="2026-12-08"]', text: "Dec 2026")
 
     get "/pl"
     expect(page).to have_css("footer p", text: "Aktualizacja: gru 2026")
@@ -275,22 +276,21 @@ RSpec.describe "Base CV page", type: :request do
       expect(data["mainEntity"]["image"]).to match(%r{/assets/profile-\w+\.jpg\z})
     end
 
-    it "dates the ProfilePage and describes the Person's job, home, school, skills and languages" do
+    it "dates the ProfilePage and describes the Person's home, school, skills and languages" do
       get "/"
 
       data = JSON.parse(page.find('script[type="application/ld+json"]', visible: :all).text(:all))
       person = data["mainEntity"]
 
-      expect(data).to include("dateCreated" => "2026-12-05", "dateModified" => "2026-12-06")
+      expect(data).to include("dateCreated" => "2026-12-05", "dateModified" => "2026-12-08")
       expect(person).to include(
-        "jobTitle" => "Product Engineer (Ruby on Rails)",
-        "worksFor" => { "@type" => "Organization", "name" => "AirHelp" },
         "homeLocation" => { "@type" => "Place", "name" => "Wrocław, Poland" },
         "alumniOf" => [ { "@type" => "CollegeOrUniversity", "name" => "Donetsk National University" } ],
         "knowsLanguage" => [ "English", "Polish", "Ukrainian", "Russian" ]
       )
       expect(person["knowsAbout"]).to include("Ruby on Rails", "PostgreSQL", "Domain-Driven Design (DDD)")
       expect(person).not_to have_key("email")
+      expect(person).not_to include("jobTitle", "worksFor") # no current job
     end
   end
 end
