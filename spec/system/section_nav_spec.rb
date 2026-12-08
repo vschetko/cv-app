@@ -127,28 +127,6 @@ RSpec.describe "Section navigation", type: :system, js: true do
     page.current_window.resize_to(1400, 1000)
   end
 
-  it "opens an item's path beside its title, without moving the title's text" do
-    visit "/"
-    text_positions = lambda do
-      page.evaluate_script(<<~JS)
-        [...document.querySelectorAll(".cv-skills dt, .cv-card h3")].map((title) => {
-          const range = document.createRange()
-          range.selectNodeContents(title)
-          range.setStartAfter(title.querySelector(".cv-path"))
-          const rect = range.getBoundingClientRect()
-          return [ rect.left + scrollX, rect.top + scrollY, rect.height ].map(Math.round)
-        })
-      JS
-    end
-    closed = text_positions.call
-
-    page.execute_script("document.querySelectorAll('.cv-skills > div, .cv-card:has(h3)').forEach(e => e.classList.add('is-touched'))")
-    sleep 0.8 # let the paths finish opening
-
-    expect(text_positions.call).to eq(closed)
-    expect(page.evaluate_script("getComputedStyle(document.querySelector('.cv-skills dt .cv-char:last-child')).opacity")).to eq("1")
-  end
-
   it "shades only the skill group under the pointer, not the whole Skills section" do
     visit "/"
     groups = all(".cv-skills > div")

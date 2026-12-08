@@ -728,11 +728,7 @@ a {
    group or job). The characters appear left to right and disappear right to
    left: a transition's delay comes from the state being entered, so each
    character's delay depends on the switch, counted from the start (--i) when
-   opening and from the end (--r) when closing.
-
-   Opening a path never changes the layout: it sits outside the text flow,
-   so no line wraps differently, no height changes, and the browser has no
-   reason to scroll the page under the reader. */
+   opening and from the end (--r) when closing. */
 .cv-path {
   --open: var(--path-open, 0);
 
@@ -742,52 +738,29 @@ a {
   font-weight: 500;
   letter-spacing: 0;
   white-space: nowrap;
-  pointer-events: none;
 
   .cv-char {
+    display: inline-block;
+    overflow: hidden;
+    width: calc(var(--open) * 1ch);
     opacity: var(--open);
-    transition: opacity 0.12s ease;
+    transition: width 0.12s ease, padding 0.12s ease, opacity 0.12s ease;
     transition-delay: calc((var(--open) * var(--i) + (1 - var(--open)) * var(--r)) * 0.045s);
 
     &::before {
       content: attr(data-char);
     }
+
+    /* The gap before the title comes and goes with the last character, so
+       the title doesn't move again after the path is gone. */
+    &:last-child {
+      box-sizing: content-box; /* the gap adds to the character's width */
+      padding-right: calc(var(--open) * 0.35em);
+    }
   }
 
   /* Each character's --i (position from the start) and --r (from the end)
      come from cv_path_hint, so a path of any length gets its delays. */
-}
-
-/* A section title's "../" takes the place where the title starts, and the
-   title slides right to make room for it: a transform, which moves the text
-   without changing the layout. Titles are one short line, so the slide
-   never runs out of room. */
-.cv-content h2 {
-  position: relative;
-
-  .cv-path {
-    position: absolute;
-    left: 0;
-  }
-
-  .cv-heading-text {
-    transform: translateX(calc(var(--path-open, 0) * (3ch + 0.2em)));
-    transition: transform 0.15s ease;
-  }
-}
-
-/* An item's path hangs to the left of its title, in the gap beside the
-   sidebar, so the title doesn't move at all. Narrow screens have no such
-   gap: there the item's shade marks it alone (below). */
-.cv-skills dt,
-.cv-card h3 {
-  position: relative;
-
-  .cv-path {
-    position: absolute;
-    right: 100%;
-    margin-right: 0.35em;
-  }
 }
 
 /* Skill groups and jobs show their path under the pointer, or after a tap
@@ -1174,10 +1147,26 @@ a {
     overflow-x: clip;
   }
 
-  /* No gap beside the content for an item's path to hang in. */
-  .cv-skills dt .cv-path,
-  .cv-card h3 .cv-path {
-    display: none;
+  /* The location goes on its own line, so the company line fits even with
+     its path ("../exp/") open: opening a path never changes a height, which
+     would shift the page under the reader. Screens only: an A4 page is
+     narrower than this breakpoint too, and the PDF keeps one line. */
+  @media screen {
+    .cv-card h3 .cv-muted {
+      display: block;
+      font-size: 0.9rem;
+      font-weight: 400;
+    }
+
+    .cv-separator {
+      display: none;
+    }
+
+    /* Project names are longer than company names: with "../prj/" before
+       them they would need a second line, so the path stays off here. */
+    .cv-project h3 .cv-path {
+      display: none;
+    }
   }
 
   .cv-sidebar {
@@ -1352,10 +1341,6 @@ a {
   .cv-footer,
   .cv-path {
     display: none;
-  }
-
-  .cv-heading-text {
-    transform: none;
   }
 
   .cv-content {

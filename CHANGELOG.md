@@ -17,7 +17,6 @@ versions are `0.MINOR.PATCH` (see [`docs/workflow.md`](docs/workflow.md#releases
 
 - The printed CV has a new look: Inter in sharp, fixed-weight fonts, a navy accent and clearer headings. Each skill group is on one line, the email address is labelled and bullets are text, so applicant tracking systems read it in order.
 - The shchetkov.dev project description no longer mentions AI tools.
-- A skill group's or job's path ("../skl/") now opens beside its title instead of pushing it aside, so the page no longer jumps while you read on a phone. Phones show the shade alone, and a job's location is back on the company's line.
 
 ## [0.2.1] - 2026-12-06
 
