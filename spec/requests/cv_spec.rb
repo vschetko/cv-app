@@ -105,10 +105,11 @@ RSpec.describe "Base CV page", type: :request do
 
   it "offers the CV PDF in the page's language, on screen only" do
     get "/"
-    expect(page).to have_css('a.cv-download.screen-only[href="/cv.pdf"][download="Valerii-Shchetko-CV.pdf"]', text: "Download PDF")
+    expect(page).to have_css('.cv-contact li.screen-only a.cv-download[href="/cv.pdf"][download="Valerii-Shchetko-CV.pdf"]', text: "Download PDF")
+    expect(page).to have_css('a.cv-download svg.cv-icon-pdf[aria-hidden="true"]')
 
     get "/pl"
-    expect(page).to have_css('a.cv-download.screen-only[href="/pl/cv.pdf"][download="Valerii-Shchetko-CV-PL.pdf"]', text: "Pobierz PDF")
+    expect(page).to have_css('.cv-contact li.screen-only a.cv-download[href="/pl/cv.pdf"][download="Valerii-Shchetko-CV-PL.pdf"]', text: "Pobierz PDF")
   end
 
   it "labels the email address for print, as the other contact links are" do

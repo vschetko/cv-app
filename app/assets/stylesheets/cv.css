@@ -293,6 +293,8 @@ a {
 
 .cv-contact {
   display: flex;
+  flex-wrap: wrap;
+  align-items: center;
   gap: 1rem;
   margin: 1.5rem 0 0;
   padding: 0;
@@ -300,25 +302,34 @@ a {
 }
 
 .cv-download {
-  display: inline-block;
-  align-self: flex-start;
-  justify-self: start;
-  width: fit-content;
-  margin-top: 1.25rem;
-  padding: 0.35rem 0.9rem;
-  border: 1px solid var(--cv-accent-border);
-  border-radius: 999px;
-  color: var(--cv-accent);
-  font-size: 0.85rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  height: 1.75rem;
+  padding: 0 0.6rem;
+  border: 1px solid currentColor;
+  border-radius: 0.3rem;
+  color: var(--cv-muted);
+  font-size: 0.8rem;
   font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
   text-decoration: none;
-  transition: background-color 0.15s, border-color 0.15s;
+  opacity: 0.75;
+  transition: color 0.15s, background-color 0.15s, opacity 0.15s;
   -webkit-tap-highlight-color: transparent;
 
+  .cv-icon {
+    width: 1rem;
+    height: 1rem;
+  }
+
   &:hover,
-  &:focus-visible {
-    border-color: var(--cv-accent);
+  &:focus-visible,
+  &:active {
+    color: var(--cv-accent);
     background: var(--cv-accent-soft);
+    opacity: 1;
   }
 }
 
