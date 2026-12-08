@@ -112,7 +112,7 @@
 
 /* The light theme: a soft blue-gray, slate text, and darker amber and green,
    each at least 4.5:1 on the background (WCAG AA). The theme is set on
-   <html data-theme> before the first paint (cv/_theme_script), from the
+   <html data-theme> before the first paint (layouts/_theme_script), from the
    visitor's choice or else the system's; without JavaScript the page stays
    dark. */
 :root[data-theme="light"] {
