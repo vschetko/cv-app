@@ -1,0 +1,11 @@
+class CvPdfsController < ApplicationController
+  def show
+    path = CvPdf.path(I18n.locale)
+    return head :not_found unless path.file?
+
+    response.headers["X-Robots-Tag"] = "noindex"
+    expires_in 5.minutes, public: true
+    send_file path, type: "application/pdf", disposition: "attachment",
+      filename: CvPdf.filename(BaseCv.load.profile.name, I18n.locale)
+  end
+end

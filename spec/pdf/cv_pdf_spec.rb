@@ -1,0 +1,108 @@
+require "rails_helper"
+require "pdf-reader"
+require Rails.root.join("lib/cv_pdf/renderer").to_s
+
+RSpec.describe "CV PDF" do
+  before(:context) do
+    @directory = Dir.mktmpdir
+    @printed_text = {}
+    CvPdf::Renderer.new.render(@directory) do |locale, page|
+      page.command("Emulation.setEmulatedMedia", media: "print")
+      @printed_text[locale] = page.evaluate(<<~JS)
+        (() => {
+          const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT)
+          const visible = []
+          while (walker.nextNode()) {
+            let box = walker.currentNode.parentElement
+            while (getComputedStyle(box).display === "contents") box = box.parentElement
+            const rect = box.getBoundingClientRect()
+            const shown = box.checkVisibility({ opacityProperty: true, visibilityProperty: true }) &&
+              rect.width > 1 && rect.height > 1 && getComputedStyle(box).color !== "rgb(255, 255, 255)"
+            if (shown) visible.push(walker.currentNode.textContent)
+          }
+          return visible.join(" ")
+        })()
+      JS
+    end
+  end
+
+  after(:context) { FileUtils.remove_entry(@directory) }
+
+  def file(locale) = File.join(@directory, "#{locale}.pdf")
+  def reader(locale) = PDF::Reader.new(file(locale))
+  def text(locale) = reader(locale).pages.map(&:text).join("\n")
+  def words(text) = text.downcase.scan(/[\p{L}\p{N}]+/).to_set
+
+  %w[en pl].each do |locale|
+    context "in #{locale.upcase}" do
+      around { |example| I18n.with_locale(locale) { example.run } }
+
+      let(:cv) { BaseCv.load }
+      let(:pdf_text) { text(locale) }
+
+      it "fits on at most 2 pages and stays well under the 2.5 MB parser limit" do
+        expect(reader(locale).page_count).to be <= 2
+        expect(File.size(file(locale))).to be < 2.5.megabytes
+      end
+
+      it "starts with the owner's name" do
+        expect(pdf_text.lstrip.lines.first.strip).to eq(cv.profile.name)
+      end
+
+      it "has the section headings in source order" do
+        headings = %w[summary skills experience education languages].map { I18n.t("cv.sections.#{_1}").upcase }
+        lines = pdf_text.lines.map(&:strip)
+
+        expect(headings.map { lines.index(_1) }).to all(be_an(Integer))
+        expect(headings.map { lines.index(_1) }).to eq(headings.map { lines.index(_1) }.sort)
+      end
+
+      it "names each contact detail in text, with the site's real address" do
+        expect(pdf_text).to include("#{I18n.t("cv.email_title")}: #{cv.profile.email}")
+        expect(pdf_text).to include("#{I18n.t("cv.website")}: shchetkov.dev")
+        expect(pdf_text).not_to include("127.0.0.1")
+        expect(pdf_text).not_to include(I18n.t("cv.download_pdf"))
+      end
+
+      it "prints each skill group on one line with its name" do
+        cv.skill_groups.each do |group|
+          expect(pdf_text).to match(/^#{Regexp.escape(group.name)}: \S/)
+        end
+      end
+
+      it "marks job bullets with a bullet character" do
+        first_words = cv.experiences.first.bullets.first.split.first(3).join(" ")
+
+        expect(pdf_text).to match(/•[[:space:]]+#{Regexp.escape(first_words)}/)
+      end
+
+      it "contains no text that isn't visible on the printed page" do
+        expect(words(pdf_text) - words(@printed_text.fetch(locale))).to be_empty
+      end
+
+      it "embeds Inter as real fonts, not Type 3 drawings, which viewers blur and parsers misread" do
+        pdf = reader(locale)
+        fonts = pdf.pages.flat_map { |page| page.fonts.values.map { pdf.objects.deref(it) } }
+
+        expect(fonts.map { it[:Subtype] }.uniq).to eq([ :Type0 ])
+        expect(fonts.map { it[:BaseFont].to_s.sub(/\A[A-Z]{6}\+/, "") }.uniq).to all(start_with("Inter"))
+      end
+
+      it "is a tagged PDF with its language and an outline" do
+        objects = reader(locale).objects
+        catalog = objects.deref(objects.trailer[:Root])
+
+        expect(objects.deref(catalog[:MarkInfo])).to include(Marked: true)
+        expect(catalog[:Lang]).to eq(locale)
+        expect(catalog[:Outlines]).to be_present
+      end
+    end
+  end
+
+  it "ends the Polish PDF with the recruitment consent line, which the English one doesn't have" do
+    consent = I18n.with_locale(:pl) { BaseCv.load.recruitment_consent }
+
+    expect(text("pl").squish).to end_with(consent.squish)
+    expect(text("en")).not_to include(consent.first(30))
+  end
+end

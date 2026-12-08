@@ -12,5 +12,6 @@ Rails.application.routes.draw do
   # The Base CV: "/" in English, "/pl" in Polish.
   scope "(:locale)", locale: /pl/ do
     root "cv#show"
+    get "cv.pdf", to: "cv_pdfs#show", as: :cv_pdf, format: false
   end
 end

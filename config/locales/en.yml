@@ -6,6 +6,7 @@ en:
     title: "%{name} – %{headline}"
     photo_alt: "Photo of %{name}"
     email_title: Email
+    download_pdf: Download PDF
     present: Present
     updated: Updated
     project_source: Source code of %{name} on GitHub

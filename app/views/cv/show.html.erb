@@ -20,7 +20,7 @@
         <%# The address is put together in the browser, so scrapers reading the HTML don't find it. %>
         <a class="cv-contact-link" title="<%= t("cv.email_title") %>" data-controller="email" data-email-user-value="<%= user %>" data-email-domain-value="<%= domain %>">
           <%= render "cv/icons/envelope" %>
-          <span class="cv-contact-text" data-email-target="address"><%= user %> (at) <%= domain %></span>
+          <span class="cv-contact-text"><span class="print-only"><%= t("cv.email_title") %>: </span><span data-email-target="address"><%= user %> (at) <%= domain %></span></span>
         </a>
       </li>
       <% profile.links.each do |link| %>
@@ -35,6 +35,12 @@
       <li class="print-only">
         <%= link_to root_url, class: "cv-contact-link" do %>
           <span class="cv-contact-text"><%= t("cv.website") %>: <%= root_url.delete_prefix("https://").delete_prefix("http://").delete_suffix("/") %></span>
+        <% end %>
+      </li>
+      <li class="screen-only">
+        <%= link_to cv_pdf_path, class: "cv-download", download: CvPdf.filename(profile.name, I18n.locale), type: "application/pdf" do %>
+          <%= render "cv/icons/filetype_pdf" %>
+          <span><%= t("cv.download_pdf") %></span>
         <% end %>
       </li>
     </ul>

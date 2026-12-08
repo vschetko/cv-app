@@ -227,16 +227,13 @@ projects:
     url: https://github.com/vschetko/cv-app
     description_en: >-
       The site you're reading: a bilingual CV with a print-ready PDF, built
-      test-first in small reviewed pull requests, with an AI coding agent
-      working from written specs and architecture decision records.
+      test-first in small reviewed pull requests, from written specs and
+      architecture decision records.
     description_pl: >-
       Strona, którą czytasz: dwujęzyczne CV z wersją PDF do druku, budowane
-      metodą test-first, w małych pull requestach z code review, z agentem AI
-      pracującym według spisanych specyfikacji i decyzji architektonicznych
-      (ADR).
-    stack: >-
-      Ruby on Rails 8, Hotwire, SQLite, RSpec, Kamal, GitHub Actions, Claude
-      Code
+      metodą test-first, w małych pull requestach z code review, według
+      spisanych specyfikacji i decyzji architektonicznych (ADR).
+    stack: Ruby on Rails 8, Hotwire, SQLite, RSpec, Kamal, GitHub Actions
   - name_en: shipIT
     context_en: In progress, coming soon
     context_pl: W trakcie tworzenia, wkrótce

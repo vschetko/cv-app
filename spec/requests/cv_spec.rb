@@ -103,6 +103,32 @@ RSpec.describe "Base CV page", type: :request do
     expect(page).to have_css('a[rel="me"][href="https://github.com/vschetko"] svg.cv-icon-github[aria-hidden="true"]')
   end
 
+  it "offers the CV PDF in the page's language, on screen only" do
+    get "/"
+    expect(page).to have_css('.cv-contact li.screen-only a.cv-download[href="/cv.pdf"][download="Valerii-Shchetko-CV.pdf"]', text: "Download PDF")
+    expect(page).to have_css('a.cv-download svg.cv-icon-pdf[aria-hidden="true"]')
+
+    get "/pl"
+    expect(page).to have_css('.cv-contact li.screen-only a.cv-download[href="/pl/cv.pdf"][download="Valerii-Shchetko-CV-PL.pdf"]', text: "Pobierz PDF")
+  end
+
+  it "labels the email address for print, as the other contact links are" do
+    get "/"
+
+    expect(page).to have_css("a[data-controller='email'] .cv-contact-text .print-only", text: "Email:", visible: :all)
+  end
+
+  it "describes this site's project without AI tools" do
+    get "/"
+
+    project = page.find("section[aria-labelledby='projects'] article", text: "shchetkov.dev")
+    expect(project.text).not_to match(/\bAI\b|Claude/)
+
+    get "/pl"
+    project = page.find("section[aria-labelledby='projects'] article", text: "shchetkov.dev")
+    expect(project.text).not_to match(/\bAI\b|Claude/)
+  end
+
   it "lists the projects, linking only the one with a public repository" do
     get "/"
 

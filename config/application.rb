@@ -14,7 +14,7 @@ module CvApp
     # Please, add to the `ignore` list any other `lib` subdirectories that do
     # not contain `.rb` files, or that should not be reloaded or eager loaded.
     # Common ones are `templates`, `generators`, or `middleware`, for example.
-    config.autoload_lib(ignore: %w[assets tasks middleware])
+    config.autoload_lib(ignore: %w[assets tasks middleware cv_pdf])
 
     # The site is in English ("/") and Polish ("/pl").
     config.i18n.available_locales = [ :en, :pl ]
