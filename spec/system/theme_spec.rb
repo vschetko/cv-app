@@ -64,6 +64,23 @@ RSpec.describe "Light and dark theme", type: :system, js: true do
     expect(dark_sun).not_to eq(sun.call)
   end
 
+  it "switches theme from the words in the footer too, keeping both switches' names in step" do
+    prefer("dark")
+    visit "/pl"
+    footer = find(".cv-footer-theme")
+    expect(footer).to have_text("Jasny motyw", exact: true)
+
+    footer.click
+    expect_theme("light")
+    expect(footer).to have_text("Ciemny motyw", exact: true)
+    expect(page).to have_css(".cv-theme[aria-label='Motyw: jasny. Przełącz na ciemny motyw']")
+    expect(page.evaluate_script("localStorage.getItem('theme')")).to eq("light")
+
+    find(".cv-theme").click
+    expect_theme("dark")
+    expect(footer).to have_text("Jasny motyw", exact: true)
+  end
+
   it "spreads the new theme from the switch with a view transition" do
     prefer("dark")
     visit "/"

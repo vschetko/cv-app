@@ -191,6 +191,18 @@ RSpec.describe "Base CV page", type: :request do
     expect(page).to have_css("h3 .cv-muted .cv-separator", text: "·")
   end
 
+  it "repeats the switches in words in the footer, above the copyright line" do
+    get "/"
+    expect(page).to have_css("footer p.cv-footer-pickers + p", text: "© ")
+    expect(page).to have_link("Wersja polska", href: "/pl")
+    expect(page).to have_css('footer a[hreflang="pl"][lang="pl"]', text: "Wersja polska")
+    expect(page).to have_css("footer button.cv-footer-theme[hidden]", text: "Light theme", visible: :all)
+
+    get "/pl"
+    expect(page).to have_link("English version", href: "/")
+    expect(page).to have_css("footer button.cv-footer-theme", text: "Jasny motyw", visible: :all)
+  end
+
   it "ends with a footer that says when the CV was last updated" do
     get "/"
     expect(page).to have_css("footer p", exact_text: "© #{Date.current.year} · Valerii Shchetko · Updated Dec 2026")

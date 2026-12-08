@@ -1,6 +1,7 @@
 import { Controller } from "@hotwired/stimulus"
 
-// The day/night switch. The theme itself is set on
+// A day/night switch: the pill at the top, or the words in the footer. The
+// theme itself is set on
 // <html data-theme> before the first paint (cv/_theme_script); this switch
 // flips it and remembers the visitor's choice. Until someone chooses, the
 // page follows the system's setting, also when it changes.
@@ -8,15 +9,20 @@ import { Controller } from "@hotwired/stimulus"
 export default class extends Controller {
   static values = { darkNow: String, lightNow: String, toLight: String, toDark: String }
 
+  // Either switch may change the theme, so each follows <html data-theme>
+  // to keep its name up to date.
   connect() {
     this.element.hidden = false
     this.system = window.matchMedia("(prefers-color-scheme: light)")
     this.system.addEventListener("change", this.onSystemChange)
+    this.observer = new MutationObserver(() => this.render())
+    this.observer.observe(document.documentElement, { attributeFilter: ["data-theme"] })
     this.render()
   }
 
   disconnect() {
     this.system.removeEventListener("change", this.onSystemChange)
+    this.observer.disconnect()
   }
 
   toggle() {
@@ -26,8 +32,9 @@ export default class extends Controller {
   }
 
   onSystemChange = (event) => {
-    if (this.savedTheme) return
-    this.apply(event.matches ? "light" : "dark")
+    const theme = event.matches ? "light" : "dark"
+    if (this.savedTheme || theme === this.theme) return
+    this.apply(theme)
   }
 
   // The new theme spreads from the switch (see ::view-transition-new in
@@ -35,7 +42,6 @@ export default class extends Controller {
   apply(theme) {
     const change = () => {
       document.documentElement.dataset.theme = theme
-      this.render()
     }
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches
     if (!document.startViewTransition || reduced) return change()
@@ -47,10 +53,12 @@ export default class extends Controller {
     document.startViewTransition(change)
   }
 
+  // The footer's switch has no values: its words are its name, and CSS
+  // shows the right ones.
   render() {
     const dark = this.theme === "dark"
-    this.element.setAttribute("aria-label", dark ? this.darkNowValue : this.lightNowValue)
-    this.element.title = dark ? this.toLightValue : this.toDarkValue
+    if (this.hasDarkNowValue) this.element.setAttribute("aria-label", dark ? this.darkNowValue : this.lightNowValue)
+    if (this.hasToLightValue) this.element.title = dark ? this.toLightValue : this.toDarkValue
   }
 
   get theme() {

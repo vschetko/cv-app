@@ -208,6 +208,23 @@
   </main>
 
   <footer class="cv-footer">
+    <%# The two switches again, in words: the other language's version, named
+        in that language, and the theme a press switches to. They work like
+        the switches at the top. The theme one is hidden without JavaScript,
+        and so is the separator before it. %>
+    <p class="cv-footer-pickers">
+      <% other = (I18n.available_locales - [ I18n.locale ]).first %>
+      <%= link_to t("cv.footer.other_version"), cv_link_path(other),
+            class: "cv-footer-link", hreflang: other, lang: other,
+            data: { controller: "language-switch", action: "section-nav:read@window->language-switch#follow",
+                    language_switch_section_nav_outlet: ".cv-nav" } %>
+      <span class="cv-footer-separator" aria-hidden="true">|</span>
+      <button type="button" class="cv-footer-link cv-footer-theme" hidden
+              data-controller="theme" data-action="theme#toggle">
+        <span class="cv-footer-to-light"><%= t("cv.footer.light_theme") %></span>
+        <span class="cv-footer-to-dark"><%= t("cv.footer.dark_theme") %></span>
+      </button>
+    </p>
     <p>© <%= Date.current.year %> · <%= profile.name %> · <%= t("cv.updated") %> <%= tag.time(l(@cv.updated_on, format: :month_year), datetime: @cv.updated_on.iso8601) %></p>
   </footer>
 </div>

@@ -9,6 +9,7 @@ versions are `0.MINOR.PATCH` (see [`docs/workflow.md`](docs/workflow.md#releases
 
 ### Added
 
+- The footer repeats both switches in words ("English version | Light theme") above the copyright line.
 - A private staging site: the owner can deploy any branch to `staging.shchetkov.dev` and try it on the real server before a release.
 - Server errors are reported to Sentry (EU region) with the release version, without visitors' IP addresses or cookies.
 - The CV can be downloaded as a PDF in English (`/cv.pdf`) or Polish (`/pl/cv.pdf`) from a "Download PDF" button beside the contact links, ready to forward or upload to an applicant tracking system.

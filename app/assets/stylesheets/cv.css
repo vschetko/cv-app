@@ -1028,6 +1028,54 @@ a.cv-language-option:active {
   }
 }
 
+/* The switches in words, above the copyright line. */
+.cv-footer .cv-footer-pickers {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 0.75rem;
+}
+
+.cv-footer-link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--cv-muted);
+  font: inherit;
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+  transition: color 0.15s;
+  -webkit-tap-highlight-color: transparent;
+
+  &:hover,
+  &:focus-visible,
+  &:active {
+    color: var(--cv-heading);
+  }
+
+  &[hidden] {
+    display: none;
+  }
+}
+
+.cv-footer-separator {
+  opacity: 0.5;
+}
+
+/* Without JavaScript only the language link shows, with no separator. */
+.cv-footer-separator:has(+ .cv-footer-theme[hidden]) {
+  display: none;
+}
+
+:root[data-theme="dark"] .cv-footer-to-dark,
+:root[data-theme="light"] .cv-footer-to-light {
+  display: none;
+}
+
 /* Short desktop windows (a laptop with the browser's toolbars): a more compact
    sidebar, so the section links and the language switch stay in view. */
 @media (min-width: 64.01rem) and (max-height: 47rem) {

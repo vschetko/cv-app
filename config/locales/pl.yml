@@ -18,6 +18,10 @@ pl:
       to_light: Przełącz na jasny motyw
       to_dark: Przełącz na ciemny motyw
     language: Język
+    footer:
+      other_version: English version
+      light_theme: Jasny motyw
+      dark_theme: Ciemny motyw
     other_language:
       label: Read the CV in English
     sections:

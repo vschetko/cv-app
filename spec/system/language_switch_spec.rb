@@ -20,6 +20,13 @@ RSpec.describe "Language switch", type: :system, js: true do
     expect(page).to have_css('.cv-language a[href="/#experience"]')
   end
 
+  it "opens the other language at the section being read from the footer too" do
+    visit "/"
+    scroll_to_section("experience")
+
+    expect(page).to have_css('.cv-footer-pickers a[href="/pl#experience"]', text: "Wersja polska")
+  end
+
   it "links to the top of the page from the first section" do
     visit "/pl"
     scroll_to_section("experience")

@@ -17,6 +17,10 @@ en:
       to_light: Switch to light theme
       to_dark: Switch to dark theme
     language: Language
+    footer:
+      other_version: Wersja polska
+      light_theme: Light theme
+      dark_theme: Dark theme
     other_language:
       label: Czytaj CV po polsku
     sections:
