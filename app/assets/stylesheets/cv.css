@@ -136,7 +136,6 @@
   --cv-available-border: rgb(3 108 79 / 0.3);
   --cv-available-border-strong: rgb(3 108 79 / 0.5);
   --cv-pill: rgb(232 237 244 / 0.85);
-  --cv-sun: #d99a00; /* golden yellow */
 }
 
 /* Thin, grayscale-smoothed glyphs suit light text on dark; dark text on a
@@ -145,34 +144,139 @@
   -webkit-font-smoothing: auto;
 }
 
-/* Switching themes: the new theme spreads from the switch in a widening
-   circle with a soft, gradient edge (a View Transition, theme controller).
-   Browsers without View Transitions, and visitors who ask for reduced
-   motion, get the new theme at once. */
-@property --cv-reveal {
-  syntax: "<length>";
-  inherits: false;
-  initial-value: 0px;
+/* Switching themes: the colours fade to the new theme's on the live page
+   (the theme controller sets .is-theme-changing for a moment). Each colour
+   is a registered <color> property, so the browser can blend it, and
+   everything built from it, the background's gradients included, fades with
+   it. Visitors who ask for reduced motion get the new theme at once. */
+@property --cv-background {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #0b1220;
 }
 
-::view-transition-old(root),
-::view-transition-new(root) {
-  animation: none;
-  mix-blend-mode: normal;
+@property --cv-glow {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: rgb(59 130 246 / 0.2);
 }
 
-::view-transition-new(root) {
-  --cv-reveal-edge: 14rem;
-  -webkit-mask-image: radial-gradient(circle at var(--cv-reveal-x, 100%) var(--cv-reveal-y, 100%),
-    #000 var(--cv-reveal), transparent calc(var(--cv-reveal) + var(--cv-reveal-edge)));
-  mask-image: radial-gradient(circle at var(--cv-reveal-x, 100%) var(--cv-reveal-y, 100%),
-    #000 var(--cv-reveal), transparent calc(var(--cv-reveal) + var(--cv-reveal-edge)));
-  animation: cv-reveal 0.8s cubic-bezier(0.4, 0, 0.2, 1) both;
+@property --cv-surface {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: rgb(148 163 184 / 0.06);
 }
 
-@keyframes cv-reveal {
-  from { --cv-reveal: -14rem; }
-  to { --cv-reveal: 150vmax; }
+@property --cv-shade {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: rgb(148 163 184 / 0.04);
+}
+
+@property --cv-shade-item {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: rgb(148 163 184 / 0.05);
+}
+
+@property --cv-border {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: rgb(148 163 184 / 0.14);
+}
+
+@property --cv-heading {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #f1f5f9;
+}
+
+@property --cv-text {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #cbd5e1;
+}
+
+@property --cv-muted {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #8b9bb4;
+}
+
+@property --cv-accent {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #fbbf24;
+}
+
+@property --cv-accent-soft {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: rgb(251 191 36 / 0.12);
+}
+
+@property --cv-accent-border {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: rgb(251 191 36 / 0.6);
+}
+
+@property --cv-available {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #34d399;
+}
+
+@property --cv-available-soft {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: rgb(52 211 153 / 0.1);
+}
+
+@property --cv-available-ring {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: rgb(52 211 153 / 0.25);
+}
+
+@property --cv-available-border {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: rgb(52 211 153 / 0.35);
+}
+
+@property --cv-available-border-strong {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: rgb(52 211 153 / 0.6);
+}
+
+@property --cv-pill {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: rgb(11 18 32 / 0.8);
+}
+
+:root.is-theme-changing {
+  transition:
+    --cv-background 0.3s ease,
+    --cv-glow 0.3s ease,
+    --cv-surface 0.3s ease,
+    --cv-shade 0.3s ease,
+    --cv-shade-item 0.3s ease,
+    --cv-border 0.3s ease,
+    --cv-heading 0.3s ease,
+    --cv-text 0.3s ease,
+    --cv-muted 0.3s ease,
+    --cv-accent 0.3s ease,
+    --cv-accent-soft 0.3s ease,
+    --cv-accent-border 0.3s ease,
+    --cv-available 0.3s ease,
+    --cv-available-soft 0.3s ease,
+    --cv-available-ring 0.3s ease,
+    --cv-available-border 0.3s ease,
+    --cv-available-border-strong 0.3s ease,
+    --cv-pill 0.3s ease;
 }
 
 * {
@@ -476,64 +580,79 @@ a {
   }
 }
 
-/* The language switch: the other language's flag, grayed out like the
-   contact icons until hovered or focused. */
-.cv-language {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.6rem;
-  align-self: flex-start;
-  margin-top: 2rem;
-  color: var(--cv-muted);
-  font-size: 0.8rem;
-  font-weight: 600;
-  letter-spacing: 0.12em;
-  text-decoration: none;
-  transition: color 0.15s;
-  -webkit-tap-highlight-color: transparent;
+/* The language and day/night switches, pinned to the top right corner on
+   every screen while the page scrolls, each in a pill, the day/night one
+   under the language one. A pill is as tall as a line of the language
+   switch (or the icon), its padding and border. */
+.cv-pickers {
+  --cv-pill-height: calc(1.25rem + 2 * 0.45rem + 2px);
 
-  &:hover .cv-flag,
-  &:focus-visible .cv-flag,
-  &:active .cv-flag {
-    filter: none;
-    opacity: 1;
-    transform: scale(1.15);
-  }
-
-  &:hover,
-  &:focus-visible,
-  &:active {
-    color: var(--cv-heading);
-  }
-}
-
-.cv-flag {
-  display: block;
-  width: 2rem;
-  height: 1.25rem;
-  border-radius: 0.2rem;
-  box-shadow: 0 0 0 1px var(--cv-border);
-  filter: grayscale(1);
-  opacity: 0.6;
-  transition: transform 0.15s ease, filter 0.15s, opacity 0.15s;
-}
-
-/* The day/night switch, pinned to the bottom right corner (clear of the
-   iPhone home bar): a small track with a sun and a moon, the knob behind
-   the current theme's. Grayed out like the flag until hovered or focused,
-   except the sun, golden while the light theme is on. */
-.cv-theme {
   position: fixed;
-  right: max(1.25rem, env(safe-area-inset-right));
-  bottom: max(1.25rem, env(safe-area-inset-bottom));
+  top: 0.75rem;
+  right: max(0.75rem, env(safe-area-inset-right));
   z-index: 10;
-  display: inline-flex;
-  padding: 0;
-  border: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.75rem;
+}
+
+.cv-language,
+.cv-theme {
+  height: var(--cv-pill-height);
+  border: 1px solid var(--cv-border);
   border-radius: 999px;
   background: var(--cv-pill);
   -webkit-backdrop-filter: blur(8px);
   backdrop-filter: blur(8px);
+}
+
+/* The language switch, "EN | PL": the page's language in green, like the
+   mark of the section being read; the other grayed out like the contact
+   icons until hovered or focused. Each language's tap area fills the
+   pill's height and reaches into its padding at the sides, still 10px or
+   more apart. */
+.cv-language {
+  display: inline-flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 0 0.85rem;
+  color: var(--cv-muted);
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+}
+
+.cv-language-option {
+  padding: calc((var(--cv-pill-height) - 2px - 1lh) / 2) 0.35rem;
+  margin: 0 -0.35rem;
+  color: var(--cv-muted);
+  text-decoration: none;
+  transition: color 0.15s;
+  -webkit-tap-highlight-color: transparent;
+
+  &[aria-current] {
+    color: var(--cv-available);
+  }
+}
+
+a.cv-language-option:hover,
+a.cv-language-option:focus-visible,
+a.cv-language-option:active {
+  color: var(--cv-heading);
+}
+
+.cv-language-separator {
+  opacity: 0.5;
+}
+
+/* The day/night switch shows only the theme it switches to: the sun while
+   the theme is dark, the moon while it is light, grayed out like the
+   language it doesn't show until hovered or focused. */
+.cv-theme {
+  display: inline-flex;
+  align-items: center;
+  padding: 0 0.45rem;
   color: var(--cv-muted);
   cursor: pointer;
   transition: color 0.15s;
@@ -552,62 +671,18 @@ a {
   &:focus-visible {
     outline: 2px solid var(--cv-available);
     outline-offset: 3px;
-    border-radius: 999px;
   }
-}
-
-.cv-theme-track {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-  padding: 0.2rem;
-  border: 1px solid var(--cv-border);
-  border-radius: 999px;
-
-  /* The knob: under the moon when the switch is on (dark), under the sun
-     when off (light). */
-  &::before {
-    position: absolute;
-    top: 0.2rem;
-    left: 0.2rem;
-    width: 1.25rem;
-    height: 1.25rem;
-    border-radius: 50%;
-    background: var(--cv-surface);
-    box-shadow: 0 0 0 1px var(--cv-border);
-    transition: transform 0.2s ease;
-    content: "";
-  }
-}
-
-.cv-theme[aria-checked="true"] .cv-theme-track::before {
-  transform: translateX(calc(1.25rem + 0.35rem));
-}
-
-.cv-theme[aria-checked="false"] .cv-theme-sun {
-  color: var(--cv-sun);
 }
 
 .cv-theme-icon {
-  position: relative; /* above the knob */
   display: block;
   width: 1.25rem;
   height: 1.25rem;
-  padding: 0.15rem;
 }
 
-/* Touch screens: a larger area to tap on both controls, without changing
-   how they look (the padding is taken back with a negative margin). */
-@media (pointer: coarse) {
-  .cv-language {
-    margin: -0.6rem;
-    padding: 0.6rem;
-  }
-
-  .cv-theme {
-    padding: 0.35rem;
-  }
+:root[data-theme="dark"] .cv-theme-moon,
+:root[data-theme="light"] .cv-theme-sun {
+  display: none;
 }
 
 /* The CV itself: one column. */
@@ -1021,8 +1096,7 @@ a {
   }
 
   .cv-chip,
-  .cv-contact-link,
-  .cv-flag {
+  .cv-contact-link {
     transform: none !important;
   }
 }
@@ -1040,8 +1114,56 @@ a {
   }
 }
 
+/* The switches in words, above the copyright line. */
+.cv-footer .cv-footer-pickers {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 0.75rem;
+}
+
+.cv-footer-link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--cv-muted);
+  font: inherit;
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+  transition: color 0.15s;
+  -webkit-tap-highlight-color: transparent;
+
+  &:hover,
+  &:focus-visible,
+  &:active {
+    color: var(--cv-heading);
+  }
+
+  &[hidden] {
+    display: none;
+  }
+}
+
+.cv-footer-separator {
+  opacity: 0.5;
+}
+
+/* Without JavaScript only the language link shows, with no separator. */
+.cv-footer-separator:has(+ .cv-footer-theme[hidden]) {
+  display: none;
+}
+
+:root[data-theme="dark"] .cv-footer-to-dark,
+:root[data-theme="light"] .cv-footer-to-light {
+  display: none;
+}
+
 /* Short desktop windows (a laptop with the browser's toolbars): a more compact
-   sidebar, so the section links and the language switch stay in view. */
+   sidebar, so the section links stay in view. */
 @media (min-width: 64.01rem) and (max-height: 47rem) {
   .cv-sidebar {
     padding-top: 2.5rem;
@@ -1069,10 +1191,6 @@ a {
     }
   }
 
-  .cv-language {
-    margin-top: 1.25rem;
-  }
-
   .cv-content {
     padding-top: 2.5rem;
 
@@ -1082,7 +1200,6 @@ a {
   }
 }
 
-/* Too short even for that: the sidebar scrolls away with the page. */
 /* Very short desktop windows: no photo, so the sidebar still fits and
    stays on screen. */
 @media (min-width: 64.01rem) and (max-height: 38.5rem) {
@@ -1108,8 +1225,7 @@ a {
   }
 }
 
-/* Below that the sidebar can't fit: it scrolls away with the page, so
-   nothing in it is cut off. */
+/* Too short even for that: the sidebar scrolls away with the page. */
 @media (min-width: 64.01rem) and (max-height: 30rem) {
   .cv-sidebar {
     position: static;
@@ -1158,21 +1274,6 @@ a {
 
   .cv-nav {
     display: none;
-  }
-
-  /* Stays in the top right corner while the page scrolls. */
-  .cv-language {
-    position: fixed;
-    top: 0.75rem;
-    right: 0.75rem;
-    z-index: 10;
-    margin: 0;
-    padding: 0.45rem 0.7rem;
-    border: 1px solid var(--cv-border);
-    border-radius: 999px;
-    background: var(--cv-pill);
-    -webkit-backdrop-filter: blur(8px);
-    backdrop-filter: blur(8px);
   }
 
   /* The content isn't indented under its title. */
@@ -1246,8 +1347,7 @@ a {
 
   .cv-photo,
   .cv-nav,
-  .cv-language,
-  .cv-theme {
+  .cv-pickers {
     display: none;
   }
 

@@ -15,12 +15,12 @@ RSpec.describe "Light and dark theme", type: :system, js: true do
 
   # A system with no preference gets dark too: the script only picks light
   # when the system asks for it.
-  it "is dark when the system is dark, with the switch on" do
+  it "is dark when the system is dark, the switch named after it" do
     prefer("dark")
     visit "/"
 
     expect(theme).to eq("dark")
-    expect(page).to have_css(".cv-theme[role='switch'][aria-checked='true']", text: "Dark theme")
+    expect(page).to have_css(".cv-theme[aria-label='Theme: dark. Switch to light theme']")
   end
 
   it "follows a light system setting until the visitor chooses" do
@@ -28,7 +28,7 @@ RSpec.describe "Light and dark theme", type: :system, js: true do
     visit "/"
 
     expect(theme).to eq("light")
-    expect(page).to have_css(".cv-theme[aria-checked='false'][title='Switch to dark theme']")
+    expect(page).to have_css(".cv-theme[aria-label='Theme: light. Switch to dark theme'][title='Switch to dark theme']")
   end
 
   it "switches theme on a click and remembers the choice on the next visit" do
@@ -37,50 +37,113 @@ RSpec.describe "Light and dark theme", type: :system, js: true do
     find(".cv-theme").click
 
     expect_theme("light")
-    expect(page).to have_css(".cv-theme[aria-checked='false']")
+    expect(page).to have_css(".cv-theme[aria-label='Theme: light. Switch to dark theme']")
 
     visit "/pl"
     expect(theme).to eq("light")
 
     find(".cv-theme").click
     expect_theme("dark")
-    expect(page).to have_css(".cv-theme[aria-checked='true'][title='Przełącz na jasny motyw']")
+    expect(page).to have_css(".cv-theme[aria-label='Motyw: ciemny. Przełącz na jasny motyw'][title='Przełącz na jasny motyw']")
   end
 
-  it "sits in the bottom right corner, the sun golden while the theme is light" do
-    prefer("dark")
-    visit "/"
-    sun = -> { page.evaluate_script("getComputedStyle(document.querySelector('.cv-theme-sun')).color") }
-    dark_sun = sun.call
+  { "a wide screen" => [ 1400, 1000, false ], "a phone" => [ 390, 844, true ] }.each do |screen, (width, height, mobile)|
+    it "pins both switches to the top right corner on #{screen}, the day/night one under the language one" do
+      cdp("Emulation.setDeviceMetricsOverride", width: width, height: height, deviceScaleFactor: 2, mobile: mobile)
+      prefer("dark")
+      visit "/"
+      box = ->(selector) { page.evaluate_script("JSON.parse(JSON.stringify(document.querySelector('#{selector}').getBoundingClientRect()))") }
+      shown_icons = -> { page.evaluate_script("[...document.querySelectorAll('.cv-theme-icon')].filter((i) => getComputedStyle(i).display !== 'none').map((i) => i.classList[1])") }
 
-    box = page.evaluate_script("(() => { const r = document.querySelector('.cv-theme').getBoundingClientRect(); return [innerWidth - r.right, innerHeight - r.bottom] })()")
-    expect(box).to all(be_between(16, 40))
+      page.execute_script("window.scrollTo({ top: 1500, behavior: 'instant' })")
+      language, switch = box.call(".cv-language"), box.call(".cv-theme")
+      expect(language["top"]).to be < 20
+      expect(page.evaluate_script("document.documentElement.clientWidth") - language["right"]).to be < 20 # inside the scrollbar
+      expect(switch["right"]).to be_within(0.5).of(language["right"])
+      expect(switch["top"] - language["bottom"]).to be_between(10, 20)
+      expect(switch["height"]).to be_within(1).of(language["height"])
+      expect(shown_icons.call).to eq([ "cv-theme-sun" ])
+
+      find(".cv-theme").click
+      expect_theme("light")
+      expect(shown_icons.call).to eq([ "cv-theme-moon" ])
+    ensure
+      cdp("Emulation.clearDeviceMetricsOverride")
+    end
+  end
+
+  it "switches theme from the words in the footer too, keeping both switches' names in step" do
+    prefer("dark")
+    visit "/pl"
+    footer = find(".cv-footer-theme")
+    expect(footer).to have_text("Jasny motyw", exact: true)
+
+    footer.click
+    expect_theme("light")
+    expect(footer).to have_text("Ciemny motyw", exact: true)
+    expect(page).to have_css(".cv-theme[aria-label='Motyw: jasny. Przełącz na ciemny motyw']")
+    expect(page.evaluate_script("localStorage.getItem('theme')")).to eq("light")
 
     find(".cv-theme").click
-    expect(page).to have_css(".cv-theme[aria-checked='false']")
-    expect(sun.call).to eq("rgb(217, 154, 0)")
-    expect(dark_sun).not_to eq(sun.call)
+    expect_theme("dark")
+    expect(footer).to have_text("Jasny motyw", exact: true)
   end
 
-  it "spreads the new theme from the switch with a view transition" do
+  # No View Transition: its page snapshots look blurry and can shift by a
+  # pixel on high-density screens. The live page's colours fade instead.
+  it "fades the colours to the new theme on the live page" do
     prefer("dark")
     visit "/"
     page.execute_script(<<~JS)
-      window.transitions = 0
-      const start = document.startViewTransition.bind(document)
-      document.startViewTransition = (update) => { window.transitions++; return start(update) }
+      window.snapshots = 0
+      if (document.startViewTransition) document.startViewTransition = () => { window.snapshots++ }
+      window.backgrounds = []
+      const sample = () => {
+        window.backgrounds.push(getComputedStyle(document.documentElement).getPropertyValue("--cv-background"))
+        if (window.backgrounds.length < 40) requestAnimationFrame(sample)
+      }
+      window.startSampling = () => requestAnimationFrame(sample)
     JS
 
-    find(".cv-theme").click
+    page.execute_script("window.startSampling(); document.querySelector('.cv-theme').click()")
     expect_theme("light")
-    expect(page.evaluate_script("window.transitions")).to eq(1)
-    expect(page.evaluate_script("document.documentElement.style.getPropertyValue('--cv-reveal-x')")).to end_with("px")
+    sleep 1
+
+    backgrounds = page.evaluate_script("window.backgrounds").uniq
+    expect(backgrounds.first).to eq("rgb(11, 18, 32)")
+    expect(backgrounds.last).to eq("rgb(232, 237, 244)")
+    expect(backgrounds.size).to be > 3 # colours in between
+    expect(page.evaluate_script("window.snapshots")).to eq(0)
+    expect(page).to have_no_css("html.is-theme-changing", visible: :all)
+  end
+
+  it "lets a second switch's press finish its fade, whichever switch came first" do
+    prefer("dark")
+    visit "/"
+    page.execute_script("document.querySelector('.cv-footer-theme').click()")
+    sleep 0.3
+    page.execute_script("document.querySelector('.cv-theme').click()")
+    sleep 0.2 # past the first press's 400ms
+
+    expect(page).to have_css("html.is-theme-changing", visible: :all)
+    expect(page).to have_no_css("html.is-theme-changing", visible: :all, wait: 1)
+  end
+
+  it "gives the browser the theme's colour scheme before the styles load, and on every switch" do
+    prefer("dark")
+    visit "/"
+    page.execute_script("localStorage.setItem('theme', 'light')")
+    visit "/"
+    expect(page.evaluate_script("document.documentElement.style.colorScheme")).to eq("light")
+
+    find(".cv-theme").click
+    expect_theme("dark")
+    expect(page.evaluate_script("document.documentElement.style.colorScheme")).to eq("dark")
   end
 
   it "changes the theme at once when the visitor asks for reduced motion" do
     emulate_media(reduced_motion: "reduce")
     visit "/"
-    page.execute_script("document.startViewTransition = () => { throw new Error('animated') }")
 
     find(".cv-theme").click
     expect(theme).to eq("light")
@@ -119,5 +182,24 @@ RSpec.describe "Light and dark theme", type: :system, js: true do
 
     colours = page.evaluate_script("[getComputedStyle(document.body).color, getComputedStyle(document.querySelector('.cv-summary')).color]")
     expect(colours).to all(eq("rgb(0, 0, 0)"))
+  end
+  context "on a phone" do
+    before { cdp("Emulation.setDeviceMetricsOverride", width: 390, height: 844, deviceScaleFactor: 2, mobile: true) }
+    after { cdp("Emulation.clearDeviceMetricsOverride") }
+
+    it "lets the whole height of the language pill open the other language" do
+      visit "/"
+      link = page.evaluate_script("(() => { const p = document.querySelector('.cv-language').getBoundingClientRect(), l = document.querySelector('.cv-language a').getBoundingClientRect(); return [p.height, l.height, l.width] })()")
+
+      expect(link[1]).to be_within(1).of(link[0] - 2) # all of the pill inside its border
+      expect(link[2]).to be >= 28
+    end
+
+    it "keeps the languages at least 10px apart" do
+      visit "/"
+      edges = page.evaluate_script("[...document.querySelectorAll('.cv-language > *')].map((e) => { const r = e.getBoundingClientRect(); return [r.left, r.right] })")
+
+      edges.each_cons(2) { |(_, right), (left, _)| expect(left - right).to be >= 10 }
+    end
   end
 end

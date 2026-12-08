@@ -12,12 +12,16 @@ en:
     project_source: Source code of %{name} on GitHub
     website: Website
     theme:
-      label: Dark theme
+      dark_now: "Theme: dark. Switch to light theme"
+      light_now: "Theme: light. Switch to dark theme"
       to_light: Switch to light theme
       to_dark: Switch to dark theme
+    language: Language
+    footer:
+      other_version: Wersja polska
+      light_theme: Light theme
+      dark_theme: Dark theme
     other_language:
-      locale: pl
-      name: Polski
       label: Czytaj CV po polsku
     sections:
       navigation: Sections

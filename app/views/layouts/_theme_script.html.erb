@@ -1,6 +1,7 @@
 <%# Sets the theme on <html> before the first paint, so the page never
     flashes in the wrong one: the visitor's choice (saved by the theme
-    controller), or else the system's, or else dark. Inline on purpose:
+    controller), or else the system's, or else dark. Its colour scheme too,
+    so the browser's own canvas matches it before the styles load. Inline on purpose:
     an external script would load too late. %>
 <%= javascript_tag nonce: true do %>
   (function () {
@@ -10,5 +11,6 @@
       theme = window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark"
     }
     document.documentElement.dataset.theme = theme
+    document.documentElement.style.colorScheme = theme
   })()
 <% end %>

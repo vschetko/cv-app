@@ -7,25 +7,32 @@ RSpec.describe "Language switch", type: :system, js: true do
 
   it "opens the other language at the section being read" do
     visit "/"
-    expect(page).to have_css('a.cv-language[href="/pl"]')
+    expect(page).to have_css('.cv-language a[href="/pl"]')
 
     scroll_to_section("experience")
-    expect(page).to have_css('a.cv-language[href="/pl#experience"]')
+    expect(page).to have_css('.cv-language a[href="/pl#experience"]')
 
-    find("a.cv-language").click
+    find(".cv-language a").click
     expect(page).to have_css("html[lang='pl']", visible: :all)
     expect(page.evaluate_script("location.hash")).to eq("#experience")
     expect(page.evaluate_script("Math.abs(document.getElementById('experience').getBoundingClientRect().top) < 120")).to be(true)
     # Opened at a section, the page's own switch points back to it.
-    expect(page).to have_css('a.cv-language[href="/#experience"]')
+    expect(page).to have_css('.cv-language a[href="/#experience"]')
+  end
+
+  it "opens the other language at the section being read from the footer too" do
+    visit "/"
+    scroll_to_section("experience")
+
+    expect(page).to have_css('.cv-footer-pickers a[href="/pl#experience"]', text: "Wersja polska")
   end
 
   it "links to the top of the page from the first section" do
     visit "/pl"
     scroll_to_section("experience")
-    expect(page).to have_css('a.cv-language[href="/#experience"]')
+    expect(page).to have_css('.cv-language a[href="/#experience"]')
 
     page.execute_script("window.scrollTo({ top: 0, behavior: 'instant' })")
-    expect(page).to have_css('a.cv-language[href="/"]')
+    expect(page).to have_css('.cv-language a[href="/"]')
   end
 end

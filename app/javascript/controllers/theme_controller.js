@@ -1,22 +1,34 @@
 import { Controller } from "@hotwired/stimulus"
 
-// The day/night switch: on for the dark theme. The theme itself is set on
-// <html data-theme> before the first paint (layouts/_theme_script); this switch
-// flips it and remembers the visitor's choice. Until someone chooses, the
-// page follows the system's setting, also when it changes.
-// The "theme" localStorage key is read in layouts/_theme_script too: keep both.
-export default class extends Controller {
-  static values = { toLight: String, toDark: String }
+// A day/night switch: the pill at the top, or the words in the footer. The
+// theme itself is set on <html data-theme> before the first paint
+// (layouts/_theme_script); this switch flips it and remembers the
+// visitor's choice. Until someone chooses, the page follows the system's
+// setting, also when it changes.
+// The "theme" localStorage key is read in layouts/_theme_script too: keep
+// both.
+const FADE_MS = 400
+// One timer for every switch on the page: a press on one mustn't let the
+// other's timer end the fade it started.
+let fadeTimer
 
+export default class extends Controller {
+  static values = { darkNow: String, lightNow: String, toLight: String, toDark: String }
+
+  // Either switch may change the theme, so each follows <html data-theme>
+  // to keep its name up to date.
   connect() {
     this.element.hidden = false
     this.system = window.matchMedia("(prefers-color-scheme: light)")
     this.system.addEventListener("change", this.onSystemChange)
+    this.observer = new MutationObserver(() => this.render())
+    this.observer.observe(document.documentElement, { attributeFilter: ["data-theme"] })
     this.render()
   }
 
   disconnect() {
     this.system.removeEventListener("change", this.onSystemChange)
+    this.observer.disconnect()
   }
 
   toggle() {
@@ -26,31 +38,32 @@ export default class extends Controller {
   }
 
   onSystemChange = (event) => {
-    if (this.savedTheme) return
-    this.apply(event.matches ? "light" : "dark")
+    const theme = event.matches ? "light" : "dark"
+    if (this.savedTheme || theme === this.theme) return
+    this.apply(theme)
   }
 
-  // The new theme spreads from the switch (see ::view-transition-new in
-  // cv.css), where the browser can and the visitor allows motion.
+  // The colours fade to the new theme's (see .is-theme-changing in cv.css),
+  // where the visitor allows motion. The class stays a little longer than
+  // the fade: taking it away mid-fade would end the fade at once.
   apply(theme) {
-    const change = () => {
-      document.documentElement.dataset.theme = theme
-      this.render()
-    }
+    const root = document.documentElement
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches
-    if (!document.startViewTransition || reduced) return change()
-
-    const box = this.element.getBoundingClientRect()
-    const root = document.documentElement.style
-    root.setProperty("--cv-reveal-x", `${box.left + box.width / 2}px`)
-    root.setProperty("--cv-reveal-y", `${box.top + box.height / 2}px`)
-    document.startViewTransition(change)
+    if (!reduced) {
+      root.classList.add("is-theme-changing")
+      clearTimeout(fadeTimer)
+      fadeTimer = setTimeout(() => root.classList.remove("is-theme-changing"), FADE_MS)
+    }
+    root.dataset.theme = theme
+    root.style.colorScheme = theme
   }
 
+  // The footer's switch has no values: its words are its name, and CSS
+  // shows the right ones.
   render() {
     const dark = this.theme === "dark"
-    this.element.setAttribute("aria-checked", String(dark))
-    this.element.title = dark ? this.toLightValue : this.toDarkValue
+    if (this.hasDarkNowValue) this.element.setAttribute("aria-label", dark ? this.darkNowValue : this.lightNowValue)
+    if (this.hasToLightValue) this.element.title = dark ? this.toLightValue : this.toDarkValue
   }
 
   get theme() {
