@@ -4,6 +4,14 @@ A personal website that serves a live CV, with a tailored version for each compa
 
 ## Language
 
+**Owner**:
+The one person the site belongs to, who edits the CV and the Variants. The site has no other accounts.
+_Avoid_: admin, user (for the person)
+
+**Admin area**:
+The private part of the site where the Owner edits content. Visitors never see it.
+_Avoid_: dashboard, backend, CMS
+
 **Base CV**:
 The full CV everyone sees when no Variant applies. It is the single source of truth: every Variant is described as changes to it.
 _Avoid_: Master CV, default CV, main CV

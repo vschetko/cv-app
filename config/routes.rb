@@ -14,4 +14,9 @@ Rails.application.routes.draw do
     root "cv#show", format: false
     get "cv.pdf", to: "cv_pdfs#show", as: :cv_pdf, format: false
   end
+
+  namespace :admin do
+    root "dashboard#show"
+    resource :session, only: %i[ new create destroy ]
+  end
 end

@@ -1,4 +1,6 @@
 class CvPdfsController < ApplicationController
+  allow_unauthenticated_access
+
   def show
     path = CvPdf.path(I18n.locale)
     return head :not_found unless path.file?

@@ -59,7 +59,7 @@ Dependabot checks gems and GitHub Actions weekly. Minor and patch updates are gr
 
 ## Changelog
 
-[`CHANGELOG.md`](../CHANGELOG.md) follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). It records what a visitor or the admin would notice, plus notable operations changes such as backups or deploy changes. Dependency updates, refactors, CI and docs-only changes get no entry. Each pull request adds its line under `## [Unreleased]`.
+[`CHANGELOG.md`](../CHANGELOG.md) follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). It records what a visitor or the Owner would notice, plus notable operations changes such as backups or deploy changes. Dependency updates, refactors, CI and docs-only changes get no entry. Each pull request adds its line under `## [Unreleased]`.
 
 ## Releases
 
@@ -111,14 +111,42 @@ Staging ([ADR 0007](adr/0007-staging-is-a-kamal-destination-on-the-production-se
 
 1. Open a pull request for the branch (a draft is fine): CI only runs on pull requests and `main`, and staging only takes a commit that passed it. Pull request CI tests the branch merged with `main`, while staging deploys the branch itself, so rebase a branch that is far behind. A pull request with merge conflicts gets no CI, and the run is refused after waiting 10 minutes.
 2. Run the **Deploy staging** workflow ([`.github/workflows/deploy-staging.yml`](../.github/workflows/deploy-staging.yml)) from `main`, with the branch name as its input. It deploys the branch's latest commit once `test`, `lint` and `brakeman` passed on it, and never tags, releases or moves `production`.
-3. Open the site and log in through Cloudflare Access with the one-time PIN sent to the owner's email. Every staging response carries `X-Robots-Tag: noindex`.
+3. Open the site and log in through Cloudflare Access with the one-time PIN sent to the Owner's email. Every staging response carries `X-Robots-Tag: noindex`.
 4. Merge the pull request, then release as usual.
 
-There is one staging slot: each run replaces whatever branch was there. Runs queue in their own concurrency group, apart from Deploy, and GitHub keeps only one waiting run, so a third click replaces the waiting one. A staging and a production deploy can run at the same time: staging pulls through its own registry port. Branches created before staging existed have no `config/deploy.staging.yml` and are refused: rebase them on `main`. Staging's database starts empty and can be thrown away; migrations from an unmerged branch stay on it until it is reset.
+There is one staging slot: each run replaces whatever branch was there. Runs queue in their own concurrency group, apart from Deploy, and GitHub keeps only one waiting run, so a third click replaces the waiting one. A staging and a production deploy can run at the same time: staging pulls through its own registry port. Branches created before staging existed have no `config/deploy.staging.yml` and are refused: rebase them on `main`. Staging's database starts empty and can be thrown away; migrations from an unmerged branch stay on it until it is [reset](#resetting-staging).
 
 Secrets come from a GitHub Environment named `staging`, which, like `production`, only accepts runs started from `main`. It has `DEPLOY_HOST`, `RAILS_MASTER_KEY`, `SSH_PRIVATE_KEY` and the `SSH_KNOWN_HOSTS` variable, with the same values as `production`, but no `TUNNEL_TOKEN` and no `DEPLOY_KEY`. Those secrets open the production server too, so the branch rule is a convenience, not a security boundary.
 
 From the owner's machine, `bin/kamal <command> -d staging` works on staging (for example `bin/kamal logs -d staging`). Never run `bin/kamal setup -d staging`, and never `bin/kamal proxy …` (reboot, stop, boot) with `-d staging`: kamal-proxy is shared, so they act on production's proxy too.
+
+### Resetting staging
+
+To empty staging's database, for example after trying a branch with migrations that won't be merged:
+
+```sh
+bin/kamal app exec -d staging --interactive --reuse "bin/rails staging:reset"
+```
+
+It reloads the primary, queue and cache schemas, then asks for the Owner's email address and password, so staging is usable again in one command. It refuses to run unless `APP_HOST` is `staging.shchetkov.dev`, so a command that forgets `-d staging` can't wipe production. Copying production's data into staging is a separate runbook step (#59).
+
+## The Owner's account
+
+The Admin area (`/admin`) has one account, the Owner's, made from the Rails console; there is no sign-up page and no password-reset email. Signing in takes two steps: Cloudflare Access's one-time code, sent to the Owner's email, then the app's own email and password ([ADR 0008](adr/0008-admin-area-behind-cloudflare-access.md)).
+
+Create it once per site, after the release that adds the Admin area, from `bin/kamal console` (production) or `bin/kamal console -d staging`:
+
+```ruby
+User.create!(email_address: "…", password: IO.console.getpass("Password: "))
+```
+
+To reset the password, in the same console:
+
+```ruby
+User.sole.update!(password: IO.console.getpass("Password: "))
+```
+
+`getpass` keeps the password off the screen and out of the console history. The password must be at least 15 characters. Updating the password doesn't end existing sessions; to sign out everywhere, also run `User.sole.sessions.destroy_all`.
 
 ## The `production` branch
 

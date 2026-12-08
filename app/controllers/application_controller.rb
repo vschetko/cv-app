@@ -1,4 +1,6 @@
 class ApplicationController < ActionController::Base
+  include Authentication
+
   # Every browser gets the CV: recruiters use whatever their phone or company
   # gives them, and the page reads as plain HTML and CSS (scripts only add
   # extras). Rails' `allow_browser versions: :modern` turned away Opera for

@@ -1,11 +1,15 @@
 # Changelog
 
-What a visitor or the admin would notice, plus notable operations changes.
+What a visitor or the Owner would notice, plus notable operations changes.
 Dependency updates, refactors, CI and docs-only changes are not listed.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/);
 versions are `0.MINOR.PATCH` (see [`docs/workflow.md`](docs/workflow.md#releases)).
 
 ## [Unreleased]
+
+### Added
+
+- The Owner can sign in to the Admin area at `/admin`.
 
 ### Security
 

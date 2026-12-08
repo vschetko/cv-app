@@ -1,0 +1,7 @@
+<% content_for :title, "Admin area" %>
+
+<h1>Admin area</h1>
+
+<p>Signed in as <strong><%= Current.user.email_address %></strong></p>
+
+<%= button_to "Sign out", admin_session_path, method: :delete, class: "admin-button" %>
