@@ -60,6 +60,7 @@ RSpec.describe "Light and dark theme", type: :system, js: true do
 
     find(".cv-theme").click
     expect(page).to have_css(".cv-theme[aria-label='Theme: light. Switch to dark theme']")
+    sleep 0.4 # the sun turns golden with the theme's fade
     expect(sun.call).to eq("rgb(217, 154, 0)")
     expect(dark_sun).not_to eq(sun.call)
   end
@@ -107,6 +108,44 @@ RSpec.describe "Light and dark theme", type: :system, js: true do
     expect(backgrounds.size).to be > 3 # colours in between
     expect(page.evaluate_script("window.snapshots")).to eq(0)
     expect(page).to have_no_css("html.is-theme-changing", visible: :all)
+  end
+
+  it "lets a second switch's press finish its fade, whichever switch came first" do
+    prefer("dark")
+    visit "/"
+    page.execute_script("document.querySelector('.cv-footer-theme').click()")
+    sleep 0.3
+    page.execute_script("document.querySelector('.cv-theme').click()")
+    sleep 0.2 # past the first press's 400ms
+
+    expect(page).to have_css("html.is-theme-changing", visible: :all)
+    expect(page).to have_no_css("html.is-theme-changing", visible: :all, wait: 1)
+  end
+
+  it "gives the browser the theme's colour scheme before the styles load, and on every switch" do
+    prefer("dark")
+    visit "/"
+    page.execute_script("localStorage.setItem('theme', 'light')")
+    visit "/"
+    expect(page.evaluate_script("document.documentElement.style.colorScheme")).to eq("light")
+
+    find(".cv-theme").click
+    expect_theme("dark")
+    expect(page.evaluate_script("document.documentElement.style.colorScheme")).to eq("dark")
+  end
+
+  it "keeps the switch in view at the end of the sidebar on short desktop windows" do
+    [ 500, 540, 620, 760 ].each do |height|
+      page.current_window.resize_to(1280, height)
+      visit "/"
+      sidebar = page.evaluate_script("getComputedStyle(document.querySelector('.cv-sidebar')).position")
+      bottom = page.evaluate_script("document.querySelector('.cv-theme').getBoundingClientRect().bottom")
+      inner = page.evaluate_script("innerHeight")
+
+      expect(sidebar == "static" || bottom <= inner).to be(true), "#{height}px: #{sidebar}, switch ends at #{bottom} of #{inner}"
+    end
+  ensure
+    page.current_window.resize_to(1400, 1000)
   end
 
   it "changes the theme at once when the visitor asks for reduced motion" do
@@ -168,6 +207,14 @@ RSpec.describe "Light and dark theme", type: :system, js: true do
       expect(switch["right"]).to be_within(0.5).of(language["right"])
       expect(switch["top"] - language["bottom"]).to be_between(10, 20)
       expect(switch["height"]).to be_within(1).of(language["height"])
+    end
+
+    it "lets the whole height of the language pill open the other language" do
+      visit "/"
+      link = page.evaluate_script("(() => { const p = document.querySelector('.cv-language').getBoundingClientRect(), l = document.querySelector('.cv-language a').getBoundingClientRect(); return [p.height, l.height, l.width] })()")
+
+      expect(link[1]).to be_within(1).of(link[0] - 2) # all of the pill inside its border
+      expect(link[2]).to be >= 28
     end
 
     it "keeps the languages at least 10px apart" do

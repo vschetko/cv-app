@@ -593,6 +593,9 @@ a {
 /* The language switch, "EN | PL": the page's language in green, like the
    mark of the section being read; the other grayed out like the contact
    icons until hovered or focused. */
+/* Each language's tap area reaches above and below its letters (padding,
+   taken back with a negative margin), so the letters stay in line with the
+   rest of the sidebar. */
 .cv-language {
   display: inline-flex;
   align-items: center;
@@ -604,6 +607,8 @@ a {
 }
 
 .cv-language-option {
+  padding-block: 0.5rem;
+  margin-block: -0.5rem;
   color: var(--cv-muted);
   text-decoration: none;
   transition: color 0.15s;
@@ -694,6 +699,20 @@ a.cv-language-option:active {
   width: 1.25rem;
   height: 1.25rem;
   padding: 0.15rem;
+}
+
+/* The sun turns golden with the theme's fade (see .is-theme-changing). */
+.cv-theme-sun {
+  transition: color 0.3s ease;
+}
+
+/* Touch screens beside the sidebar: a larger area to tap on the switch,
+   without changing how it looks. */
+@media (pointer: coarse) and (min-width: 64.01rem) {
+  .cv-theme {
+    margin: -0.35rem;
+    padding: 0.35rem;
+  }
 }
 
 /* The CV itself: one column. */
@@ -1223,7 +1242,6 @@ a.cv-language-option:active {
   }
 }
 
-/* Too short even for that: the sidebar scrolls away with the page. */
 /* Very short desktop windows: no photo, so the sidebar still fits and
    stays on screen. */
 @media (min-width: 64.01rem) and (max-height: 38.5rem) {
@@ -1251,7 +1269,9 @@ a.cv-language-option:active {
 
 /* Below that the sidebar can't fit: it scrolls away with the page, so
    nothing in it is cut off. */
-@media (min-width: 64.01rem) and (max-height: 30rem) {
+/* Too short even for that (the day/night switch at the sidebar's end would
+   fall below the window): the sidebar scrolls away with the page. */
+@media (min-width: 64.01rem) and (max-height: 32.5rem) {
   .cv-sidebar {
     position: static;
   }
@@ -1333,8 +1353,16 @@ a.cv-language-option:active {
     backdrop-filter: blur(8px);
   }
 
+  /* The letters' tap areas fill the pill's height and reach into its
+     padding at the sides, still 10px or more apart. */
   .cv-language {
+    gap: 1rem;
     padding: 0 0.85rem;
+  }
+
+  .cv-language-option {
+    padding: calc((var(--cv-pill-height) - 2px - 1lh) / 2) 0.35rem;
+    margin: 0 -0.35rem;
   }
 
   /* The day/night switch shows only the theme it switches to: the sun

@@ -7,6 +7,9 @@ import { Controller } from "@hotwired/stimulus"
 // page follows the system's setting, also when it changes.
 // The "theme" localStorage key is read in cv/_theme_script too: keep both.
 const FADE_MS = 400
+// One timer for every switch on the page: a press on one mustn't let the
+// other's timer end the fade it started.
+let fadeTimer
 
 export default class extends Controller {
   static values = { darkNow: String, lightNow: String, toLight: String, toDark: String }
@@ -25,7 +28,6 @@ export default class extends Controller {
   disconnect() {
     this.system.removeEventListener("change", this.onSystemChange)
     this.observer.disconnect()
-    clearTimeout(this.fadeTimer)
   }
 
   toggle() {
@@ -48,10 +50,11 @@ export default class extends Controller {
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches
     if (!reduced) {
       root.classList.add("is-theme-changing")
-      clearTimeout(this.fadeTimer)
-      this.fadeTimer = setTimeout(() => root.classList.remove("is-theme-changing"), FADE_MS)
+      clearTimeout(fadeTimer)
+      fadeTimer = setTimeout(() => root.classList.remove("is-theme-changing"), FADE_MS)
     }
     root.dataset.theme = theme
+    root.style.colorScheme = theme
   }
 
   // The footer's switch has no values: its words are its name, and CSS
