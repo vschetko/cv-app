@@ -325,8 +325,7 @@ a {
   line-height: 1;
   white-space: nowrap;
   text-decoration: none;
-  opacity: 0.75;
-  transition: color 0.15s, background-color 0.15s, opacity 0.15s;
+  transition: color 0.15s, background-color 0.15s;
   -webkit-tap-highlight-color: transparent;
 
   .cv-icon {
@@ -343,7 +342,6 @@ a {
   &:active {
     color: var(--cv-available);
     background: var(--cv-available-soft);
-    opacity: 1;
   }
 }
 
