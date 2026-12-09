@@ -10,6 +10,7 @@ versions are `0.MINOR.PATCH` (see [`docs/workflow.md`](docs/workflow.md#releases
 ### Added
 
 - The Owner can sign in to the Admin area at `/admin`.
+- The database is backed up continuously to Cloudflare R2, with 7 days of history.
 
 ### Security
 

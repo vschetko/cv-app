@@ -135,6 +135,10 @@ jobs:
           DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
           RAILS_MASTER_KEY: ${{ secrets.RAILS_MASTER_KEY }}
           TUNNEL_TOKEN: ${{ secrets.TUNNEL_TOKEN }}
+          LITESTREAM_R2_ENDPOINT: ${{ secrets.LITESTREAM_R2_ENDPOINT }}
+          LITESTREAM_ACCESS_KEY_ID: ${{ secrets.LITESTREAM_ACCESS_KEY_ID }}
+          LITESTREAM_SECRET_ACCESS_KEY: ${{ secrets.LITESTREAM_SECRET_ACCESS_KEY }}
+          LITESTREAM_HEARTBEAT_URL: ${{ secrets.LITESTREAM_HEARTBEAT_URL }}
           TAG: ${{ steps.release.outputs.tag }}
         run: bin/kamal deploy --version "$TAG"
 

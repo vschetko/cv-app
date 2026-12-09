@@ -88,6 +88,9 @@ Secrets come from a GitHub Environment named `production`, which only accepts ru
 | `DEPLOY_HOST` | secret | The server's address |
 | `RAILS_MASTER_KEY` | secret | `config/master.key` |
 | `TUNNEL_TOKEN` | secret | The Cloudflare Tunnel token ([ADR 0005](adr/0005-web-traffic-only-through-a-cloudflare-tunnel.md)) |
+| `LITESTREAM_R2_ENDPOINT` | secret | `https://<account ID>.eu.r2.cloudflarestorage.com`, the EU endpoint of the `cv-app-backups` bucket |
+| `LITESTREAM_ACCESS_KEY_ID`, `LITESTREAM_SECRET_ACCESS_KEY` | secret | The R2 token with Read & Write on `cv-app-backups` only, for the Litestream accessory |
+| `LITESTREAM_HEARTBEAT_URL` | secret | The Sentry Cron monitor's check-in URL |
 | `SSH_PRIVATE_KEY` | secret | The workflow's own server key; its public half is in `root`'s `authorized_keys` on the server |
 | `DEPLOY_KEY` | secret | The private half of the repository's only write deploy key, which pushes tags and `production` |
 | `SSH_KNOWN_HOSTS` | variable | The server's host key line; a host key that doesn't match it fails the deploy |
@@ -116,7 +119,7 @@ Staging ([ADR 0007](adr/0007-staging-is-a-kamal-destination-on-the-production-se
 
 There is one staging slot: each run replaces whatever branch was there. Runs queue in their own concurrency group, apart from Deploy, and GitHub keeps only one waiting run, so a third click replaces the waiting one. A staging and a production deploy can run at the same time: staging pulls through its own registry port. Branches created before staging existed have no `config/deploy.staging.yml` and are refused: rebase them on `main`. Staging's database starts empty and can be thrown away; migrations from an unmerged branch stay on it until it is [reset](#resetting-staging).
 
-Secrets come from a GitHub Environment named `staging`, which, like `production`, only accepts runs started from `main`. It has `DEPLOY_HOST`, `RAILS_MASTER_KEY`, `SSH_PRIVATE_KEY` and the `SSH_KNOWN_HOSTS` variable, with the same values as `production`, but no `TUNNEL_TOKEN` and no `DEPLOY_KEY`. Those secrets open the production server too, so the branch rule is a convenience, not a security boundary.
+Secrets come from a GitHub Environment named `staging`, which, like `production`, only accepts runs started from `main`. It has `DEPLOY_HOST`, `RAILS_MASTER_KEY`, `SSH_PRIVATE_KEY` and the `SSH_KNOWN_HOSTS` variable, with the same values as `production`, but no `TUNNEL_TOKEN`, no `LITESTREAM_*` secrets and no `DEPLOY_KEY`. Those secrets open the production server too, so the branch rule is a convenience, not a security boundary.
 
 From the owner's machine, `bin/kamal <command> -d staging` works on staging (for example `bin/kamal logs -d staging`). Never run `bin/kamal setup -d staging`, and never `bin/kamal proxy …` (reboot, stop, boot) with `-d staging`: kamal-proxy is shared, so they act on production's proxy too.
 
@@ -128,7 +131,7 @@ To empty staging's database, for example after trying a branch with migrations t
 bin/kamal app exec -d staging --interactive --reuse "bin/rails staging:reset"
 ```
 
-It reloads the primary, queue and cache schemas, then asks for the Owner's email address and password, so staging is usable again in one command. It refuses to run unless `APP_HOST` is `staging.shchetkov.dev`, so a command that forgets `-d staging` can't wipe production. Copying production's data into staging is a separate runbook step (#59).
+It reloads the primary, queue and cache schemas, then asks for the Owner's email address and password, so staging is usable again in one command. It refuses to run unless `APP_HOST` is `staging.shchetkov.dev`, so a command that forgets `-d staging` can't wipe production. To copy production's data into staging instead, see [Backups and restore](#backups-and-restore).
 
 ## The Owner's account
 
@@ -147,6 +150,75 @@ User.sole.update!(password: IO.console.getpass("Password: "))
 ```
 
 `getpass` keeps the password off the screen and out of the console history. The password must be at least 15 characters. Updating the password doesn't end existing sessions; to sign out everywhere, also run `User.sole.sessions.destroy_all`.
+
+## Backups and restore
+
+Litestream ([ADR 0004](adr/0004-sqlite-in-production.md)) runs as a Kamal accessory next to the app and copies every change to `storage/production.sqlite3` to the R2 bucket `cv-app-backups` within about a second. Its settings are in [`config/litestream.yml`](../config/litestream.yml). It keeps a snapshot a day for 7 days: recent hours can be restored to any moment, older history in coarser steps. The cache and queue databases are not backed up, so a restore loses only queued jobs, which can be run again. Staging never runs Litestream: `.kamal/secrets.staging` has none of its secrets.
+
+`kamal deploy` never starts or restarts accessories:
+
+- Start it once on a new server, or after it is added: `bin/kamal accessory boot litestream`.
+- After changing its version or `config/litestream.yml`: `bin/kamal accessory reboot litestream`.
+- A rollback to a version from before Litestream leaves the accessory running, which is harmless.
+
+While the database syncs, Litestream sends a check-in to a Sentry Cron monitor every 5 minutes. The monitor alerts after 3 missed check-ins in a row, so a stopped accessory or failing uploads show up within about 15 minutes.
+
+### Restoring
+
+Every restore runs in a throwaway Litestream container on the server, as the app's user (`1000:1000`), with the **read-only** R2 token from 1Password, so a restore can never damage the backups. Open a shell on the server, read the token in without echoing it, and keep the shell open for the steps below:
+
+```sh
+bin/kamal server exec --interactive bash
+read -rsp 'R2 endpoint: ' R2_ENDPOINT; echo
+read -rsp 'Read-only key ID: ' LITESTREAM_ACCESS_KEY_ID; echo
+read -rsp 'Read-only secret: ' LITESTREAM_SECRET_ACCESS_KEY; echo
+export LITESTREAM_ACCESS_KEY_ID LITESTREAM_SECRET_ACCESS_KEY
+```
+
+The restore itself, into the volume `VOLUME`:
+
+```sh
+docker run --rm --user 1000:1000 --env LITESTREAM_ACCESS_KEY_ID --env LITESTREAM_SECRET_ACCESS_KEY \
+  --volume VOLUME:/rails/storage litestream/litestream:0.5.19 \
+  restore -o /rails/storage/production.sqlite3 -force \
+  "s3://cv-app-backups/production.sqlite3?endpoint=$R2_ENDPOINT&region=auto"
+```
+
+Add `-timestamp 2026-12-08T14:00:00Z` (UTC) after `restore` to restore an earlier moment instead of the latest. `-force` replaces the database and its `-wal` and `-shm` files. Keep the image version the same as in `config/deploy.yml`.
+
+**Copy production into staging.** This is also the drill: run it after changing anything about backups.
+
+1. `bin/kamal app stop -d staging`
+2. In the server shell, restore with `VOLUME` set to `cv_app_staging_storage`.
+3. `bin/kamal app start -d staging`, then end the sessions copied from production, so no staging cookie can match one: `bin/kamal app exec -d staging --reuse "bin/rails runner 'Session.delete_all'"`.
+4. Sign in to staging with production's account.
+
+**Undo a bad edit in production.** The site is down for a few minutes.
+
+1. Find the moment just before the edit, in UTC.
+2. `bin/kamal app stop` and `bin/kamal accessory stop litestream`
+3. In the server shell, restore with `VOLUME` set to `cv_app_storage` and `-timestamp`. Then clear Litestream's local state, so it starts again from the restored database:
+
+   ```sh
+   docker run --rm --user 1000:1000 --volume cv_app_storage:/rails/storage litestream/litestream:0.5.19 \
+     reset /rails/storage/production.sqlite3
+   ```
+
+4. `bin/kamal accessory start litestream` and `bin/kamal app start`
+
+**Move to a new server.** The site is down from step 1 until step 5 finishes.
+
+1. While `DEPLOY_HOST` still points at the old server: `bin/kamal app stop` and `bin/kamal accessory stop litestream`, so nothing writes to the database or the bucket any more.
+2. Prepare the new server, then point `DEPLOY_HOST` (in `.env` and in both Environments) and `SSH_KNOWN_HOSTS` at it. `bin/kamal server bootstrap` installs Docker.
+3. In a server shell on the new server, create the volume and give it to the app's user, then restore with `VOLUME` set to `cv_app_storage`:
+
+   ```sh
+   docker volume create cv_app_storage
+   docker run --rm --volume cv_app_storage:/rails/storage --entrypoint chown litestream/litestream:0.5.19 1000:1000 /rails/storage
+   ```
+
+4. `bin/kamal setup` boots the app and every accessory, Litestream included.
+5. Stop `cloudflared` on the old server: `ssh root@OLD_HOST docker stop cv_app-cloudflared`. DNS stays as it is: the new server's `cloudflared` joins the same tunnel with the same token.
 
 ## The `production` branch
 

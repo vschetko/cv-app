@@ -34,14 +34,14 @@ Read these first: they explain what is being built and why.
 
 The work is AI-assisted with [Claude Code](https://claude.com/claude-code). The design was settled in a structured design interview, then recorded as the design doc, the glossary and the ADRs above. Implementation is tracked as GitHub Issues.
 
-- [`docs/workflow.md`](docs/workflow.md): branches, pull requests, required checks, changelog, releases, deploy, staging and rollback
+- [`docs/workflow.md`](docs/workflow.md): branches, pull requests, required checks, changelog, releases, deploy, staging, rollback, backups and restore
 - [`CLAUDE.md`](CLAUDE.md) and [`docs/agents/`](docs/agents/): the conventions the agent follows (workflow, issue tracker, triage labels, how to use the domain docs)
 
 ## Stack
 
 - Ruby 3.4, Rails 8.1, Hotwire (Turbo, Stimulus), importmap, Propshaft
 - Plain modern CSS; no Node build
-- SQLite with Solid Queue and Solid Cache ([ADR 0004](docs/adr/0004-sqlite-in-production.md)); Litestream backups to Cloudflare R2 are planned (build order step 5)
+- SQLite with Solid Queue and Solid Cache ([ADR 0004](docs/adr/0004-sqlite-in-production.md)); Litestream backs the database up continuously to Cloudflare R2
 - The CV PDF is rendered by headless Chrome through Ferrum in a Docker build stage, so production carries no Chrome ([ADR 0006](docs/adr/0006-cv-pdf-is-pre-rendered.md))
 - Server errors are reported to Sentry; the server side only, with no JavaScript SDK
 - Deployed with Kamal 2 to a single VPS; visitors reach it only through a Cloudflare Tunnel ([ADR 0005](docs/adr/0005-web-traffic-only-through-a-cloudflare-tunnel.md))
