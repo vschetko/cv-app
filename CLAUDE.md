@@ -21,6 +21,6 @@ Follow `docs/workflow.md`. In short:
 - Definition of done, before asking to merge:
   1. Required checks pass: `test`, `lint`, `brakeman`.
   2. Specs cover new or changed behaviour.
-  3. A line is added under `## [Unreleased]` in `CHANGELOG.md` for anything a visitor or the admin would notice, or a notable operations change. No entry for dependency updates, refactors, CI or docs-only changes.
+  3. A line is added under `## [Unreleased]` in `CHANGELOG.md` for anything a visitor or the Owner would notice, or a notable operations change. No entry for dependency updates, refactors, CI or docs-only changes.
   4. `docs/GLOSSARY.md` or an ADR is updated if a domain term or a lasting decision changed.
   5. The description links the issue.

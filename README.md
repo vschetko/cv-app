@@ -10,7 +10,7 @@ Live at **[shchetkov.dev](https://shchetkov.dev)** (work in progress).
 - A CV PDF download in both languages (`/cv.pdf` and `/pl/cv.pdf`)
 - A light and a dark theme
 
-Variants, the admin area and the services are not built yet; [`docs/design.md`](docs/design.md) has the build order.
+Variants and the services are not built yet, and the Admin area so far only lets the Owner sign in; [`docs/design.md`](docs/design.md) has the build order.
 
 ## Design and decisions
 
@@ -27,6 +27,7 @@ Read these first: they explain what is being built and why.
   - [0005](docs/adr/0005-web-traffic-only-through-a-cloudflare-tunnel.md): web traffic reaches the server only through a Cloudflare Tunnel
   - [0006](docs/adr/0006-cv-pdf-is-pre-rendered.md): the CV PDF is pre-rendered, not made on request or by the visitor's browser
   - [0007](docs/adr/0007-staging-is-a-kamal-destination-on-the-production-server.md): staging is a Kamal destination on the production server
+  - [0008](docs/adr/0008-admin-area-behind-cloudflare-access.md): the Admin area is behind Cloudflare Access as well as its own login
 - [`CHANGELOG.md`](CHANGELOG.md): what changed, release by release
 
 ## How it is built

@@ -78,7 +78,7 @@ Until the models exist, the Base CV's content is one YAML file in the repo, with
 - The admin area has "preview as this company", on screen and as its CV PDF
 - Visits are tracked per Variant: time, locale, and whether the CV PDF was downloaded
   - No IP addresses or cookies are stored, so no consent banner is needed
-  - Visits by the logged-in admin are not counted
+  - Visits by the signed-in Owner are not counted
   - The numbers appear on each Variant's admin page
 
 ## Public pages
@@ -109,10 +109,16 @@ Until the models exist, the Base CV's content is one YAML file in the repo, with
 
 ## Admin area
 
-- Built with the Rails 8 `bin/rails generate authentication` generator, under `/admin`
-- A single user, created from the console or seeds; there is no sign-up route, and login has a `rate_limit`
-- Sessions are stored in the database and identified by a signed HttpOnly cookie, so they can be revoked; no JWT, which suits API clients rather than a server-rendered admin on its own domain
-- No password-reset emails: the app sends no mail, and the single user's password is reset from the console
+- Two locks, both needed (ADR 0008):
+  - **Cloudflare Access** in front of `shchetkov.dev/admin` and everything under it: a one-time code sent to the Owner's email, asked once every 24 hours. It stands in for a second factor. The server is reachable only through the tunnel (ADR 0005), so nothing gets around it
+  - **The app's own login**, from the Rails 8 `bin/rails generate authentication` generator, under `/admin` (the form is at `/admin/session/new`)
+- Fail-closed: the generator's `Authentication` concern sits in `ApplicationController`, so every page needs a signed-in Owner unless its controller calls `allow_unauthenticated_access`. The public pages (`CvController`, `CvPdfsController`, `SitemapsController`) do; a new public page that forgets it shows the login redirect, and a new admin page can never be public by mistake
+- One account, the Owner's (model `User`), created from the console; its password is at least 15 characters. There is no sign-up route, and the code doesn't block a second account: accounts are only ever made from the console
+- Login is rate-limited to 10 attempts per 3 minutes per IP (`request.remote_ip`); past it, even the right password gets "Try again later." With Access in front, this only matters if Access fails
+- Sessions are stored in the database and identified by a signed HttpOnly cookie (`session_id`, SameSite=Lax), so they can be revoked; no JWT, which suits API clients rather than a server-rendered admin on its own domain. A session lasts until sign-out. The cookie's path is `/`, so the public pages will be able to recognise the Owner and leave their visits out of Variant stats
+- No password-reset emails: the app sends no mail, and the Owner's password is reset from the console (`docs/workflow.md`)
+- Its own plain layout (`layouts/admin`): the CV's colours and fonts, dark, English only, no sidebar, `noindex`, no inline scripts
+- When Access's 24 hours run out with an admin page open, Turbo can't follow the redirect to Cloudflare's login (another domain) and a form or Turbo Frame would seem to do nothing. A Stimulus controller in the admin layout (`fetch-error-reload`) reloads the page on `turbo:fetch-request-error`, which passes through Cloudflare's code page and back. Unsaved form input is lost
 - Hand-built with Turbo Frames, Turbo Streams and Stimulus; no admin gem
 - Drag-to-reorder for ordered lists
 - EN and PL fields side by side in forms
@@ -121,7 +127,7 @@ Until the models exist, the Base CV's content is one YAML file in the repo, with
 
 - Blog: a `Post` model with a Markdown body in EN and PL
 - Services board, once the first microservice ships: a `Service` model (name, URL, description in EN and PL, health URL) shown on its own page, separate from the CV. A Service is not a Project; it appears on the CV only if it is also written up as a Project.
-- TOTP two-factor authentication for the admin area
+- TOTP two-factor authentication in the app; Cloudflare Access stands in for it for now (ADR 0008)
 
 ## Microservices: hub architecture (see ADR 0001)
 
