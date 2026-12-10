@@ -92,6 +92,12 @@ RSpec.describe "Admin Projects page", type: :request do
       expect(page).to have_no_css(".cv-nav a[href='#projects']")
     end
 
+    it "re-renders the CV PDF after a save, but not after a failed one" do
+      expect { update(projects.each_with_index.to_h { |project, index| [ index.to_s, kept(project).merge(description_en: "#{project.description_en}!") ] }) }
+        .to have_enqueued_job(CvPdfJob)
+      expect { update("0" => { name_en: "", position: "9", _destroy: "0" }) }.not_to have_enqueued_job(CvPdfJob)
+    end
+
     it "saves an empty section without parameters" do
       Project.destroy_all
 
