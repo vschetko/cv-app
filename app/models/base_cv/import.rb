@@ -3,6 +3,7 @@ class BaseCv::Import
     %w[headline location work_setup summary meta_description].flat_map { |field| [ "#{field}_en", "#{field}_pl" ] }
   LINK_FIELDS = %w[label url display icon].freeze
   EDUCATION_FIELDS = %w[degree_en degree_pl school_en school_pl].freeze
+  SKILL_SEPARATOR = /[,·](?![^()]*\))/
 
   Error = Class.new(StandardError)
 
@@ -19,6 +20,7 @@ class BaseCv::Import
       imported << "Experience" if import_section("Experience", Experience) { import_experiences }
       imported << "Profile" if import_section("Profile", Profile) { import_profile }
       imported << "Education" if import_section("Education", Education) { import_education }
+      imported << "Skills" if import_section("Skills", SkillGroup) { import_skills }
     end
     imported
   end
@@ -76,6 +78,34 @@ class BaseCv::Import
         start_year: entry.fetch("start"), end_year: entry.fetch("end"), **timestamps)
     end
   end
+
+  def import_skills
+    groups = @content.fetch("skills", []).map { |group| [ group, skill_pairs(group) ] }
+    SkillGroup.no_touching do
+      groups.each_with_index do |(group, pairs), position|
+        SkillGroup.create!(name_en: group.fetch("group_en"), name_pl: polish(group["group_en"], group["group_pl"]),
+          position:, **timestamps,
+          skills_attributes: pairs.each_with_index.map do |(name_en, name_pl), skill_position|
+            { name_en:, name_pl: polish(name_en, name_pl), position: skill_position, **timestamps }
+          end)
+      end
+    end
+  end
+
+  def skill_pairs(group)
+    english = skill_names(group.fetch("items_en"))
+    polish = skill_names(group["items_pl"])
+    if polish.any? && polish.size != english.size
+      raise Error, "Skill group #{group.fetch("group_en")} has #{english.size} English and #{polish.size} Polish Skills; " \
+        "they are paired by position, so the counts must match"
+    end
+
+    english.zip(polish)
+  end
+
+  def skill_names(text) = text.to_s.split(SKILL_SEPARATOR).map(&:strip).reject(&:empty?)
+
+  def polish(english, polish) = (polish unless polish == english)
 
   def timestamps = { created_at: @changed_at, updated_at: @changed_at }
 end

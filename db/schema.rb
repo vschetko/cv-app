@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_10_160003) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_10_170001) do
   create_table "base_cv_imported_sections", force: :cascade do |t|
     t.string "section", null: false
     t.datetime "created_at", null: false
@@ -102,6 +102,24 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_10_160003) do
     t.index ["user_id"], name: "index_sessions_on_user_id"
   end
 
+  create_table "skill_groups", force: :cascade do |t|
+    t.string "name_en", null: false
+    t.string "name_pl"
+    t.integer "position", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+  end
+
+  create_table "skills", force: :cascade do |t|
+    t.integer "skill_group_id", null: false
+    t.string "name_en", null: false
+    t.string "name_pl"
+    t.integer "position", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["skill_group_id"], name: "index_skills_on_skill_group_id"
+  end
+
   create_table "users", force: :cascade do |t|
     t.string "email_address", null: false
     t.string "password_digest", null: false
@@ -114,4 +132,5 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_10_160003) do
   add_foreign_key "links", "profiles"
   add_foreign_key "roles", "experiences"
   add_foreign_key "sessions", "users"
+  add_foreign_key "skills", "skill_groups"
 end

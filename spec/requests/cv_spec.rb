@@ -367,7 +367,10 @@ RSpec.describe "Base CV page", type: :request do
         "alumniOf" => [ { "@type" => "CollegeOrUniversity", "name" => "Donetsk National University" } ],
         "knowsLanguage" => [ "English", "Polish", "Ukrainian", "Russian" ]
       )
-      expect(person["knowsAbout"]).to include("Ruby on Rails", "PostgreSQL", "Domain-Driven Design (DDD)")
+      expect(person["knowsAbout"]).to eq(YAML.safe_load_file(BaseCv::CONTENT_PATH).fetch("skills").flat_map { |group|
+        group["items_en"].split(/[,·](?![^()]*\))/).map(&:strip)
+      })
+      expect(person["knowsAbout"]).to include("Ruby on Rails", "Go (Gin, gRPC)", "AWS (EC2, ECS, EKS, Lambda, S3, RDS, SNS)")
       expect(person).not_to have_key("email")
       expect(person).not_to include("jobTitle", "worksFor") # no current job
     end
