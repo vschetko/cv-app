@@ -1,0 +1,23 @@
+<% role = form.object %>
+<fieldset class="admin-row" data-nested-rows-target="row" <%= "hidden" if role.marked_for_destruction? %>>
+  <legend>Role</legend>
+  <%= form.hidden_field :id if role.persisted? %>
+  <%= form.hidden_field :_destroy, value: role.marked_for_destruction? ? "1" : "0", data: { nested_rows_target: "destroy" } %>
+  <div class="admin-field">
+    <%= form.label :title %>
+    <%= form.text_field :title, required: true %>
+  </div>
+  <div class="admin-pair">
+    <div class="admin-field">
+      <%= form.label :start_on, "Start month" %>
+      <%= form.month_field :start_on, required: true, placeholder: "YYYY-MM", pattern: "[0-9]{4}-[0-9]{2}" %>
+    </div>
+    <div class="admin-field">
+      <%= form.label :end_on, "End month" %>
+      <%= form.month_field :end_on, placeholder: "YYYY-MM", pattern: "[0-9]{4}-[0-9]{2}" %>
+    </div>
+  </div>
+  <div class="admin-row-actions">
+    <button type="button" class="admin-button admin-button-quiet" data-action="nested-rows#remove">Remove</button>
+  </div>
+</fieldset>

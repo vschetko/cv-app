@@ -20,6 +20,7 @@
       <nav class="admin-nav" aria-label="Admin area">
         <%= link_to "Admin area", admin_root_path, aria: { current: ("page" if current_page?(admin_root_path)) } %>
         <%= link_to "Profile", admin_profile_path, aria: { current: ("page" if current_page?(admin_profile_path)) } %>
+        <%= link_to "Experience", admin_experiences_path, aria: { current: ("page" if request.path.start_with?(admin_experiences_path)) } %>
         <%= button_to "Sign out", admin_session_path, method: :delete, class: "admin-button admin-button-quiet", form_class: "admin-nav-sign-out" %>
       </nav>
     <% end %>
