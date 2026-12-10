@@ -48,6 +48,10 @@ _Avoid_: Degree (for the whole entry), school, qualification
 One named technology or practice on the CV, such as "Go (Gin, gRPC)", listed within a skill group such as "Data". A Variant can Highlight or Hide a single Skill.
 _Avoid_: Tag, technology, chip
 
+**Skill group**:
+A named list of Skills on the CV, such as "Data". The Owner orders the groups and the Skills within each group by hand. A group has at least one Skill; a Skill belongs to one group.
+_Avoid_: Category, skill line, row
+
 **Project**:
 A piece of work the owner describes on the CV, with screenshots and links. It is part of the Base CV.
 _Avoid_: Portfolio item, app

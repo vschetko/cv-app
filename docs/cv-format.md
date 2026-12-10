@@ -61,7 +61,7 @@ Left out on purpose:
 
 ### Layout
 - **One column** for the CV content, at most ~70 characters per line **(our choice)**. Multi-column layouts did badly in the eye-tracking study [9]. On wide screens a sticky sidebar holds the Profile header and the section navigation, and later may hold Live Widgets (Current Focus, GitHub). It never holds other CV sections.
-- On a laptop screen, the header, the summary and the start of Skills are visible without scrolling, and Experience starts within one scroll (the 7-second scan). Showing Experience on the first screen would leave Skills about 190px for 45 skills, so Skills is kept compact instead: each group's name beside its chips, with tight gaps (measured 2026-12-06: 632 → 486px) **(our choice)**.
+- On a laptop screen, the header, the summary and the start of Skills are visible without scrolling, and Experience starts within one scroll (the 7-second scan). Showing Experience on the first screen would leave Skills about 190px for 42 skills, so Skills is kept compact instead: each group's name beside its chips, with tight gaps (measured 2026-12-06: 632 → 486px) **(our choice)**.
 - Title, company and dates are bold and aligned the same way in every role, so the eye can scan down one edge (the F-pattern [9]).
 - Mobile first. On a phone the dates move under the title.
 - A **Download PDF** link in the header, under the contact links: a plain `<a href="…pdf" download>` to the page's own language (`/cv.pdf` or `/pl/cv.pdf`), hidden in print.
