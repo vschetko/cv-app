@@ -45,7 +45,7 @@ There is one source of content and one HTML document. The print stylesheet turns
    - 3–6 bullets for recent roles, each **action verb + task + result**, quantified where honest [4]. Don't start every bullet with the same verb [4].
    - Older roles get fewer bullets, down to one. Europass: "Do not include a full detailed history. Focus on facts and main points that match the job" [8].
 5. **Education**: degree, school, start and end year, newest first by end year. It goes after Experience because experienced engineers lead with work **(our choice)**. The university guides that put Education first are written for students [4].
-6. **Languages**: e.g. "English: C1, Polish: native" **(our choice)**. It's relevant to EU hiring.
+6. **Languages**: name and level, e.g. "English: C1, Polish: native", in the Owner's order. The level is A1–C2 (CEFR) or native **(our choice)**. It's relevant to EU hiring.
 7. **Projects**: name, one line on what it is, stack, link. Career services treat projects as expected on a software CV [4]. Last, after Languages, and **web page only**: the CV PDF leaves Projects out to stay within 2 pages; the experience bullets and the GitHub link carry the evidence there **(our choice)**.
 
 Left out on purpose:
