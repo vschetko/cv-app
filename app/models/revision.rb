@@ -31,7 +31,16 @@ class Revision < ApplicationRecord
 
   def first? = !Revision.where(id: ...id).exists?
 
-  def changes_from_now = BaseCv::Snapshot::Diff.new(snapshot, BaseCv::Snapshot.capture).changes
+  def current? = !Revision.where("id > ?", id).exists?
+
+  def previous = Revision.where(id: ...id).order(id: :desc).first
+
+  def changes_made
+    previous_snapshot = previous&.snapshot
+    previous_snapshot ? BaseCv::Snapshot::Diff.new(previous_snapshot, snapshot).changes : []
+  end
+
+  def changes_on_restore = BaseCv::Snapshot::Diff.new(BaseCv::Snapshot.capture, snapshot).changes
 
   private
 

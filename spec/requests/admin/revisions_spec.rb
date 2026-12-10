@@ -41,15 +41,35 @@ RSpec.describe "Admin Revisions pages", type: :request do
       expect(page).to have_css("nav a[aria-current=page]", text: "Revisions")
     end
 
-    it "shows how a Revision differs from the CV now" do
+    it "shows what the newest Revision changed, as the current CV, with nothing to restore" do
       original = profile.headline_en
       save_headline("Staff Engineer")
 
-      get "/admin/revisions/#{imported.id}"
+      get "/admin/revisions"
+      expect(page.find(".admin-list-item", text: "Profile: Headline (EN)")).to have_css(".admin-mark", text: "Current CV")
 
+      get "/admin/revisions/#{Revision.maximum(:id)}"
+      expect(page).to have_css("h2", text: "What this Revision changed")
       row = page.find("tbody tr")
       expect(row.find("th").text).to eq("Profile · Headline (EN)")
       expect(row.all("td").map(&:text)).to eq([ original, "Staff Engineer" ])
+      expect(page).to have_text("This is the CV as it is now.")
+      expect(page).to have_no_button("Restore this Revision")
+    end
+
+    it "shows what restoring an older Revision would change" do
+      original = profile.headline_en
+      save_headline("Staff Engineer")
+      removed = Experience.newest_first.last
+      Revision.record { removed.destroy! }
+
+      get "/admin/revisions/#{imported.id}"
+
+      expect(page).to have_css("h2", text: "Restoring it would change")
+      expect(page.all("thead th").map(&:text)).to eq([ "Where", "Now", "After restoring" ])
+      rows = page.all("tbody tr").map { [ it.find("th").text, *it.all("td").map(&:text) ] }
+      expect(rows).to include([ "Profile · Headline (EN)", "Staff Engineer", original ])
+      expect(rows).to include([ "Experience · #{removed.company}", "Not there", removed.company ])
       expect(page).to have_button("Restore this Revision")
       expect(page.find("form[action='/admin/revisions/#{imported.id}/restore']")["data-turbo-confirm"]).to include("Replace the whole CV")
     end
@@ -70,8 +90,12 @@ RSpec.describe "Admin Revisions pages", type: :request do
     end
 
     it "says so when the CV already matches the Revision" do
+      original = profile.headline_en
+      save_headline("Staff Engineer")
+      save_headline(original)
+
       get "/admin/revisions/#{imported.id}"
-      expect(page).to have_text("The CV is exactly as it was in this Revision.")
+      expect(page).to have_text("The CV is the same now as in this Revision")
       expect(page).to have_no_button("Restore this Revision")
 
       expect { post "/admin/revisions/#{imported.id}/restore" }.not_to change(Revision, :count)

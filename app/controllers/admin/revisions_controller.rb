@@ -3,12 +3,14 @@ class Admin::RevisionsController < Admin::BaseController
 
   def index
     @revisions = Revision.newest_first.select(*LIST_COLUMNS).to_a
+    @current_id = Revision.maximum(:id)
     @times = @revisions.to_h { [ it.id, it.created_at ] }
   end
 
   def show
     @revision = Revision.find(params[:id])
-    @changes = @revision.changes_from_now
+    @changes_made = @revision.changes_made
+    @changes_on_restore = @revision.current? ? [] : @revision.changes_on_restore
     @restored_from = @revision.restored_from&.created_at
   end
 

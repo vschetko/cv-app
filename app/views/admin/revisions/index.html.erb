@@ -4,13 +4,16 @@
   <h1>Revisions</h1>
 </div>
 
-<p class="admin-hint">Every change to the CV is kept here, newest first. Open one to see how it differs from the CV now, and to restore it.</p>
+<p class="admin-hint">Every change to the CV is kept here, newest first. Open one to see what it changed, and to bring the CV back to how it was then.</p>
 
 <ol class="admin-list" reversed>
   <% @revisions.each do |revision| %>
     <li class="admin-list-item">
       <div>
         <%= link_to admin_time(revision.created_at), admin_revision_path(revision), class: "admin-list-title" %>
+        <% if revision.id == @current_id %>
+          <span class="admin-mark">Current CV</span>
+        <% end %>
         <% if revision.restored_from_id %>
           <span class="admin-mark">Restored <%= @times[revision.restored_from_id] ? "from #{admin_time(@times[revision.restored_from_id])}" : "an older Revision" %></span>
         <% end %>

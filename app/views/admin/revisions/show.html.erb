@@ -6,30 +6,23 @@
   <%= link_to "All Revisions", admin_revisions_path, class: "admin-link-out" %>
 </div>
 
-<p><%= @revision.summary %><% if @restored_from %> (restored from <%= admin_time(@restored_from) %>)<% end %></p>
+<p>
+  <%= @revision.summary %><% if @restored_from %> (restored from <%= admin_time(@restored_from) %>)<% end %>
+  <% if @revision.current? %><span class="admin-mark">Current CV</span><% end %>
+</p>
 
-<% if @changes.empty? %>
-  <p class="admin-hint">The CV is exactly as it was in this Revision.</p>
+<% if @changes_made.any? %>
+  <h2>What this Revision changed</h2>
+  <%= render "changes", changes: @changes_made, before: "Before", after: "After" %>
+<% end %>
+
+<% if @revision.current? %>
+  <p class="admin-hint">This is the CV as it is now. To undo it, open the Revision below it in the list and restore that one.</p>
+<% elsif @changes_on_restore.empty? %>
+  <p class="admin-hint">The CV is the same now as in this Revision, so there is nothing to restore.</p>
 <% else %>
-  <h2>How it differs from the CV now</h2>
-  <table class="admin-table">
-    <thead>
-      <tr>
-        <th scope="col">Where</th>
-        <th scope="col">In this Revision</th>
-        <th scope="col">Now</th>
-      </tr>
-    </thead>
-    <tbody>
-      <% @changes.each do |change| %>
-        <tr>
-          <th scope="row"><%= [ change.section, change.item, change.field ].compact.join(" · ") %></th>
-          <td><%= change.kind == :added ? tag.em("Not there") : change.before.to_s %></td>
-          <td><%= change.kind == :removed ? tag.em("Not there") : change.after.to_s %></td>
-        </tr>
-      <% end %>
-    </tbody>
-  </table>
+  <h2>Restoring it would change</h2>
+  <%= render "changes", changes: @changes_on_restore, before: "Now", after: "After restoring" %>
 
   <%= button_to "Restore this Revision", restore_admin_revision_path(@revision), class: "admin-button",
         form: { data: { turbo_confirm: "Replace the whole CV with this Revision? The CV as it is now stays in the list, so you can restore it again." } } %>

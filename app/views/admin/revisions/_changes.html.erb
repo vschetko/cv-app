@@ -1,0 +1,18 @@
+<table class="admin-table">
+  <thead>
+    <tr>
+      <th scope="col">Where</th>
+      <th scope="col"><%= before %></th>
+      <th scope="col"><%= after %></th>
+    </tr>
+  </thead>
+  <tbody>
+    <% changes.each do |change| %>
+      <tr>
+        <th scope="row"><%= [ change.section, change.item, change.field ].compact.join(" · ") %></th>
+        <td><%= change.kind == :added ? tag.em("Not there") : change.before.to_s %></td>
+        <td><%= change.kind == :removed ? tag.em("Not there") : change.after.to_s %></td>
+      </tr>
+    <% end %>
+  </tbody>
+</table>
