@@ -27,7 +27,7 @@ servers:
     options:
       # The server has no swap: a runaway staging container must hit its own
       # limit before the kernel picks a process to kill. Production is uncapped.
-      memory: 512m
+      memory: 768m
 
 proxy:
   host: staging.shchetkov.dev

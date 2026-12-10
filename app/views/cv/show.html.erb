@@ -37,12 +37,14 @@
           <span class="cv-contact-text"><%= t("cv.website") %>: <%= root_url.delete_prefix("https://").delete_prefix("http://").delete_suffix("/") %></span>
         <% end %>
       </li>
-      <li class="screen-only">
-        <%= link_to cv_pdf_path, class: "cv-download", download: CvPdf.filename(profile.name, I18n.locale), type: "application/pdf" do %>
-          <%= render "cv/icons/filetype_pdf" %>
-          <span><%= t("cv.download_pdf") %></span>
-        <% end %>
-      </li>
+      <% if (pdf_digest = CvPdf.digest(I18n.locale)) %>
+        <li class="screen-only">
+          <%= link_to cv_pdf_path(r: pdf_digest), class: "cv-download", download: CvPdf.filename(profile.name, I18n.locale), type: "application/pdf" do %>
+            <%= render "cv/icons/filetype_pdf" %>
+            <span><%= t("cv.download_pdf") %></span>
+          <% end %>
+        </li>
+      <% end %>
     </ul>
     <%# Without JavaScript the envelope icon has no link: show the address as
         readable text instead, still not as one string for scrapers. %>

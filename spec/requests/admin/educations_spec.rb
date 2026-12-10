@@ -72,6 +72,11 @@ RSpec.describe "Admin Education page", type: :request do
       expect(page).to have_no_field("Degree (EN)")
     end
 
+    it "re-renders the CV PDF after a save, but not after a failed one" do
+      expect { update("0" => { id: imported.id, degree_en: "Renamed" }) }.to have_enqueued_job(CvPdfJob)
+      expect { update("0" => new_entry(degree_en: "")) }.not_to have_enqueued_job(CvPdfJob)
+    end
+
     it "saves an empty section without parameters" do
       Education.delete_all
 

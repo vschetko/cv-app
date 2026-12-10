@@ -132,6 +132,15 @@
   }
 }
 
+.admin-cv-pdf {
+  margin: 0 0 1.5rem;
+  color: var(--cv-muted);
+}
+
+.admin-cv-pdf-failed {
+  color: var(--cv-accent);
+}
+
 .admin-link-out {
   color: var(--cv-accent);
   font-weight: 600;

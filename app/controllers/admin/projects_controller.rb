@@ -11,6 +11,7 @@ class Admin::ProjectsController < Admin::BaseController
 
   def update
     if @form.update(params.fetch(:project, {}).permit(*@form.permitted))
+      CvPdf.refresh_later
       redirect_to admin_projects_path, notice: "Saved"
     else
       render :show, status: :unprocessable_content

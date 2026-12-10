@@ -16,6 +16,8 @@ RSpec.describe "CV PDF download button", type: :system, js: true do
     })()
   JS
 
+  before { render_cv_pdfs }
+
   after do
     page.execute_script("localStorage.clear()")
     emulate_media

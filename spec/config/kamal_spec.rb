@@ -28,6 +28,10 @@ RSpec.describe "Kamal configuration" do
     expect(web_env(production)).to include("APP_HOST" => "shchetkov.dev", "SENTRY_ENVIRONMENT" => "production")
   end
 
+  it "gives a new container 60 seconds to boot, for the CV PDF render on boot, in production and Staging" do
+    expect([ config(nil), config("staging") ].map(&:deploy_timeout)).to eq([ 60, 60 ])
+  end
+
   it "deploys Staging as its own service, image and volume, with a memory cap" do
     staging = config("staging")
 
@@ -37,7 +41,7 @@ RSpec.describe "Kamal configuration" do
     expect(staging.all_hosts).to eq([ "192.0.2.1" ])
     expect(staging.volume_args).to eq([ "--volume", "cv_app_staging_storage:/rails/storage" ])
     expect(staging.registry.local_port).not_to eq(config(nil).registry.local_port)
-    expect(staging.role(:web).option_args).to eq([ "--memory", "\"512m\"" ])
+    expect(staging.role(:web).option_args).to eq([ "--memory", "\"768m\"" ])
     expect(web_env(staging)).to include(
       "APP_HOST" => "staging.shchetkov.dev", "SENTRY_ENVIRONMENT" => "staging", "SOLID_QUEUE_IN_PUMA" => true
     )

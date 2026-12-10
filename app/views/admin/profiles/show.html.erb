@@ -6,6 +6,8 @@
   <%= link_to "View the CV", root_path, target: "_blank", rel: "noopener", class: "admin-link-out" %>
 </div>
 
+<p class="admin-cv-pdf admin-cv-pdf-<%= CvPdf.state.to_s.dasherize %>">CV PDF: <%= cv_pdf_status %></p>
+
 <% if @profile.errors.any? %>
   <div class="admin-flash admin-flash-alert" role="alert">
     <p>The Profile wasn't saved:</p>

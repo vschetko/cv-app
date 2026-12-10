@@ -1,29 +1,38 @@
 require "rails_helper"
 require "pdf-reader"
-require Rails.root.join("lib/cv_pdf/renderer").to_s
 
 RSpec.describe "CV PDF" do
   before(:context) do
     BaseCv::Import.call
-    @directory = Dir.mktmpdir
+    @directory = Pathname(Dir.mktmpdir)
     @printed_text = {}
-    CvPdf::Renderer.new.render(@directory) do |locale, page|
-      page.command("Emulation.setEmulatedMedia", media: "print")
-      @printed_text[locale] = page.evaluate(<<~JS)
-        (() => {
-          const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT)
-          const visible = []
-          while (walker.nextNode()) {
-            let box = walker.currentNode.parentElement
-            while (getComputedStyle(box).display === "contents") box = box.parentElement
-            const rect = box.getBoundingClientRect()
-            const shown = box.checkVisibility({ opacityProperty: true, visibilityProperty: true }) &&
-              rect.width > 1 && rect.height > 1 && getComputedStyle(box).color !== "rgb(255, 255, 255)"
-            if (shown) visible.push(walker.currentNode.textContent)
-          }
-          return visible.join(" ")
-        })()
-      JS
+    RSpec::Mocks.with_temporary_scope do
+      stub_const("CvPdf::DIRECTORY", @directory)
+      allow_any_instance_of(CvPdf::Renderer).to receive(:render).and_wrap_original do |original, directory|
+        original.call(directory) do |locale, page|
+          page.command("Emulation.setEmulatedMedia", media: "print")
+          @printed_text[locale] = page.evaluate(<<~JS)
+            (() => {
+              const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT)
+              const visible = []
+              while (walker.nextNode()) {
+                let box = walker.currentNode.parentElement
+                while (getComputedStyle(box).display === "contents") box = box.parentElement
+                const rect = box.getBoundingClientRect()
+                const shown = box.checkVisibility({ opacityProperty: true, visibilityProperty: true }) &&
+                  rect.width > 1 && rect.height > 1 && getComputedStyle(box).color !== "rgb(255, 255, 255)"
+                if (shown) visible.push(walker.currentNode.textContent)
+              }
+              return visible.join(" ")
+            })()
+          JS
+        end
+      end
+      allow(Ferrum::Browser).to receive(:new).and_wrap_original do |original, **options|
+        @browser_options = options[:browser_options]
+        original.call(**options)
+      end
+      CvPdfJob.perform_now
     end
   end
 
@@ -38,7 +47,7 @@ RSpec.describe "CV PDF" do
     Project.destroy_all
   end
 
-  def file(locale) = File.join(@directory, "#{locale}.pdf")
+  def file(locale) = @directory.join("#{locale}.pdf")
   def reader(locale) = PDF::Reader.new(file(locale))
   def text(locale) = reader(locale).pages.map(&:text).join("\n")
   def words(text) = text.downcase.scan(/[\p{L}\p{N}]+/).to_set
@@ -131,6 +140,12 @@ RSpec.describe "CV PDF" do
         expect(catalog[:Outlines]).to be_present
       end
     end
+  end
+
+  it "renders through the job, with Chromium's sandbox off, and records each file's digest" do
+    expect(@browser_options).to eq("no-sandbox" => nil)
+    expect(JSON.parse(@directory.join("render.json").read)["digests"])
+      .to eq(%w[en pl].index_with { Digest::SHA256.file(file(it)).hexdigest.first(16) })
   end
 
   it "leaves the Projects out of both PDFs" do

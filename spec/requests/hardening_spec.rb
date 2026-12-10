@@ -18,14 +18,7 @@ RSpec.describe "Hardening", type: :request do
   end
 
   context "with the CV PDFs rendered" do
-    let(:directory) { Pathname(Dir.mktmpdir) }
-
-    before do
-      stub_const("CvPdf::DIRECTORY", directory)
-      %w[en pl].each { |locale| directory.join("#{locale}.pdf").write("%PDF") }
-    end
-
-    after { FileUtils.remove_entry(directory) }
+    before { %w[en pl].each { |locale| CvPdf.path(locale).write("%PDF") } }
 
     %w[/cv.pdf /pl/cv.pdf].each do |path|
       it "still answers #{path}" do

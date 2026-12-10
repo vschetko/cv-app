@@ -13,6 +13,7 @@ class Admin::ProfilesController < Admin::BaseController
 
   def update
     if @profile.update(params.expect(profile: PERMITTED))
+      CvPdf.refresh_later
       redirect_to admin_profile_path, notice: "Saved"
     else
       render :show, status: :unprocessable_content

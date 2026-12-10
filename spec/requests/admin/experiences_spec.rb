@@ -165,6 +165,15 @@ RSpec.describe "Admin Experience pages", type: :request do
       expect(Bullet.where(experience_id: experience.id)).to be_empty
     end
 
+    it "re-renders the CV PDF after adding, saving or deleting an Experience, but not after a failed save" do
+      expect { post "/admin/experiences", params: { experience: { company: "Babbage & Co", location_en: "London" } } }.to have_enqueued_job(CvPdfJob)
+      expect { update(company: "Flyforsinkelse") }.to have_enqueued_job(CvPdfJob)
+      expect { post "/admin/experiences", params: { experience: { company: "" } } }.not_to have_enqueued_job(CvPdfJob)
+      expect { update(company: "") }.not_to have_enqueued_job(CvPdfJob)
+      expect(response).to have_http_status(:unprocessable_content)
+      expect { delete "/admin/experiences/#{experience.id}" }.to have_enqueued_job(CvPdfJob)
+    end
+
     it "asks before deleting" do
       get "/admin/experiences"
 

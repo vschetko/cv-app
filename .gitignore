@@ -68,5 +68,3 @@ Thumbs.db
 
 # RVM gemset (local dev only; .ruby-version stays tracked for CI)
 /.ruby-gemset
-
-/generated/

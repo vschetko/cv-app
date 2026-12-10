@@ -123,13 +123,28 @@ RSpec.describe "Base CV page", type: :request do
     expect(page).to have_css('a[rel="me"][href="https://github.com/vschetko"] svg.cv-icon-github[aria-hidden="true"]')
   end
 
-  it "offers the CV PDF in the page's language, on screen only" do
+  it "offers the CV PDF in the page's language, on screen only, linked by its digest so no cache serves an older one" do
+    render_cv_pdfs
+
     get "/"
-    expect(page).to have_css('.cv-contact li.screen-only a.cv-download[href="/cv.pdf"][download="Valerii-Shchetko-CV.pdf"]', text: "Download PDF")
+    expect(page).to have_css(".cv-contact li.screen-only a.cv-download[href='/cv.pdf?r=#{Digest::SHA256.hexdigest("%PDF-en").first(16)}'][download='Valerii-Shchetko-CV.pdf']", text: "Download PDF")
     expect(page).to have_css('a.cv-download svg.cv-icon-pdf[aria-hidden="true"]')
 
     get "/pl"
-    expect(page).to have_css('.cv-contact li.screen-only a.cv-download[href="/pl/cv.pdf"][download="Valerii-Shchetko-CV-PL.pdf"]', text: "Pobierz PDF")
+    expect(page).to have_css(".cv-contact li.screen-only a.cv-download[href='/pl/cv.pdf?r=#{Digest::SHA256.hexdigest("%PDF-pl").first(16)}'][download='Valerii-Shchetko-CV-PL.pdf']", text: "Pobierz PDF")
+  end
+
+  it "offers no download while a language's PDF doesn't exist" do
+    get "/"
+    expect(page).to have_no_css(".cv-download")
+
+    render_cv_pdfs
+    CvPdf.path(:pl).delete
+
+    get "/pl"
+    expect(page).to have_no_css(".cv-download")
+    get "/"
+    expect(page).to have_css(".cv-download")
   end
 
   it "labels the email address for print, as the other contact links are" do

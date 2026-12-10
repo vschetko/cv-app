@@ -1,12 +1,7 @@
 require "rails_helper"
 
 RSpec.describe "CV PDF download", type: :request do
-  let(:directory) { Pathname(Dir.mktmpdir) }
-
-  before { stub_const("CvPdf::DIRECTORY", directory) }
-  after { FileUtils.remove_entry(directory) }
-
-  def store(locale, content) = directory.join("#{locale}.pdf").write(content)
+  def store(locale, content) = CvPdf.path(locale).write(content)
 
   it "downloads the English CV PDF from /cv.pdf" do
     store("en", "%PDF-en")
@@ -29,6 +24,16 @@ RSpec.describe "CV PDF download", type: :request do
     expect(response).to have_http_status(:ok)
     expect(response.body).to eq("%PDF-pl")
     expect(response.headers["Content-Disposition"]).to start_with('attachment; filename="Valerii-Shchetko-CV-PL.pdf"')
+  end
+
+  it "serves the current file for any digest in the link" do
+    store("en", "%PDF-en")
+
+    get "/cv.pdf", params: { r: "0123456789abcdef" }
+
+    expect(response).to have_http_status(:ok)
+    expect(response.body).to eq("%PDF-en")
+    expect(response.headers["Cache-Control"]).to eq("max-age=300, public")
   end
 
   it "answers 404 when the PDF hasn't been rendered" do
