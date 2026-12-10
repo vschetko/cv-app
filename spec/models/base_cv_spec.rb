@@ -108,6 +108,12 @@ RSpec.describe BaseCv do
       expect(cv.updated_on).to eq(Date.new(2026, 4, 7))
     end
 
+    it "moves when a Language changes" do
+      travel_to(Time.zone.parse("2026-04-07 12:00")) { create(:language) }
+
+      expect(cv.updated_on).to eq(Date.new(2026, 4, 7))
+    end
+
     it "moves when a Link changes" do
       travel_to Time.zone.parse("2026-03-05 12:00") do
         profile.links.first.update!(display: "blog")
@@ -152,6 +158,14 @@ RSpec.describe BaseCv do
       profile
       entry = travel_to(Time.zone.parse("2026-04-07 12:00")) { create(:education) }
       travel_to(Time.zone.parse("2026-04-09 12:00")) { entry.destroy! }
+
+      expect(described_class.new(content, profile: profile.reload).updated_on).to eq(Date.new(2026, 4, 9))
+    end
+
+    it "moves forward, not back, when the last Language is deleted" do
+      profile
+      language = travel_to(Time.zone.parse("2026-04-07 12:00")) { create(:language) }
+      travel_to(Time.zone.parse("2026-04-09 12:00")) { language.destroy! }
 
       expect(described_class.new(content, profile: profile.reload).updated_on).to eq(Date.new(2026, 4, 9))
     end
@@ -247,6 +261,19 @@ RSpec.describe BaseCv do
     ])
     I18n.with_locale(:pl) do
       expect(cv.skill_groups.map { [ _1.name, _1.skills ] }).to eq([ [ "Architecture", [ "mikroserwisy" ] ], [ "Dane", [ "PostgreSQL", "dbt" ] ] ])
+    end
+  end
+
+  it "reads the Languages from their records, in the Owner's order, with the level's wording in the current locale" do
+    create(:language, name_en: "Ukrainian", name_pl: "ukraiński", level: "native", position: 1)
+    create(:language, name_en: "English", level: "c1", position: 0)
+
+    expect(cv.languages).to eq([
+      described_class::Language.new(name: "English", level: "C1"),
+      described_class::Language.new(name: "Ukrainian", level: "native")
+    ])
+    I18n.with_locale(:pl) do
+      expect(cv.languages.map { [ _1.name, _1.level ] }).to eq([ %w[English C1], %w[ukraiński ojczysty] ])
     end
   end
 

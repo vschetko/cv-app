@@ -4,6 +4,7 @@ class BaseCv::Import
   LINK_FIELDS = %w[label url display icon].freeze
   EDUCATION_FIELDS = %w[degree_en degree_pl school_en school_pl].freeze
   SKILL_SEPARATOR = /[,·](?![^()]*\))/
+  LANGUAGE_FIELDS = %w[name_en name_pl level].freeze
 
   Error = Class.new(StandardError)
 
@@ -21,6 +22,7 @@ class BaseCv::Import
       imported << "Profile" if import_section("Profile", Profile) { import_profile }
       imported << "Education" if import_section("Education", Education) { import_education }
       imported << "Skills" if import_section("Skills", SkillGroup) { import_skills }
+      imported << "Languages" if import_section("Languages", Language) { import_languages }
     end
     imported
   end
@@ -106,6 +108,17 @@ class BaseCv::Import
   def skill_names(text) = text.to_s.split(SKILL_SEPARATOR).map(&:strip).reject(&:empty?)
 
   def polish(english, polish) = (polish unless polish == english)
+
+  def import_languages
+    @content.fetch("languages", []).each_with_index do |entry, position|
+      unless Language::LEVELS.include?(entry["level"])
+        raise Error, "Language #{entry.fetch("name_en")} has the level #{entry["level"].inspect}; " \
+          "it must be one of #{Language::LEVELS.join(", ")}"
+      end
+
+      Language.create!(**entry.slice(*LANGUAGE_FIELDS).symbolize_keys, position:, **timestamps)
+    end
+  end
 
   def timestamps = { created_at: @changed_at, updated_at: @changed_at }
 end

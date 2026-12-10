@@ -1,6 +1,6 @@
 # The Base CV: the full CV everyone sees when no Variant applies.
 #
-# The Profile, the Skills, the Experiences and Education come from the
+# The Profile, the Skills, the Experiences, Education and Languages come from the
 # database; the other sections still come from the YAML file config/cv.yml
 # until their models exist (see docs/design.md, "Content model"). Views talk
 # only to this object, so the models can replace the file without changing
@@ -11,7 +11,7 @@
 # to English.
 class BaseCv
   CONTENT_PATH = Rails.root.join("config/cv.yml")
-  SECTION_MODELS = [ ::Profile, ::Experience, ::Education, ::SkillGroup ].freeze
+  SECTION_MODELS = [ ::Profile, ::Experience, ::Education, ::SkillGroup, ::Language ].freeze
   SECTIONS = {
     "summary" => :summary, "skills" => :skill_groups, "experience" => :experiences,
     "education" => :education, "languages" => :languages, "projects" => :projects
@@ -121,9 +121,7 @@ class BaseCv
   end
 
   def languages
-    @content.fetch("languages", []).map do |language|
-      Language.new(name: translated(language, "name"), level: translated(language, "level"))
-    end
+    ::Language.ordered.map { |language| Language.new(name: language.name, level: language.level_name) }
   end
 
   # Consent line for the recruitment process; only the Polish CV PDF has one.

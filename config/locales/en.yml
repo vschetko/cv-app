@@ -27,6 +27,9 @@ en:
         degree_pl: Degree (PL)
         school_en: School (EN)
         school_pl: School (PL)
+      language:
+        name_en: Name (EN)
+        name_pl: Name (PL)
       role:
         start_on: Start month
         end_on: End month
@@ -58,6 +61,14 @@ en:
     availability:
       open_to_work: Open to work
       open_to_offers: Open to offers
+    language_level:
+      a1: A1
+      a2: A2
+      b1: B1
+      b2: B2
+      c1: C1
+      c2: C2
+      native: native
     updated: Updated
     project_source: Source code of %{name} on GitHub
     website: Website

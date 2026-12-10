@@ -12,6 +12,14 @@ pl:
     availability:
       open_to_work: Szukam pracy
       open_to_offers: Rozważam nowe oferty
+    language_level:
+      a1: A1
+      a2: A2
+      b1: B1
+      b2: B2
+      c1: C1
+      c2: C2
+      native: ojczysty
     updated: "Aktualizacja:"
     project_source: Kod źródłowy %{name} na GitHubie
     website: Strona

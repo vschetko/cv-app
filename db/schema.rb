@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_10_170001) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_10_170600) do
   create_table "base_cv_imported_sections", force: :cascade do |t|
     t.string "section", null: false
     t.datetime "created_at", null: false
@@ -46,6 +46,16 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_10_170001) do
     t.string "location_pl"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+  end
+
+  create_table "languages", force: :cascade do |t|
+    t.string "name_en", null: false
+    t.string "name_pl"
+    t.string "level", null: false
+    t.integer "position", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.check_constraint "level IN ('a1', 'a2', 'b1', 'b2', 'c1', 'c2', 'native')", name: "languages_level_in_list"
   end
 
   create_table "links", force: :cascade do |t|
