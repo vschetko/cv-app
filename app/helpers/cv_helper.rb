@@ -35,6 +35,10 @@ module CvHelper
     tag.time(l(date, format: :month_year), datetime: date.strftime("%Y-%m"))
   end
 
+  def cv_section(section, **attributes, &)
+    tag.section(aria: { labelledby: section }, **attributes) { cv_section_heading(section) + capture(&) }
+  end
+
   # A section title, with the path "../" before it.
   def cv_section_heading(section)
     tag.h2(id: section) { cv_path_hint("../") + t("cv.sections.#{section}") }

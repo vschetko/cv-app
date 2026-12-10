@@ -24,6 +24,14 @@ RSpec.describe CvHelper, type: :helper do
     end
   end
 
+  describe "#cv_section" do
+    it "renders a section labelled by its heading, around the given content" do
+      html = Capybara.string(helper.cv_section("projects", class: "screen-only") { tag.p("Body") })
+
+      expect(html).to have_css('section.screen-only[aria-labelledby="projects"] > h2#projects + p', text: "Body")
+    end
+  end
+
   describe "#cv_recruitment_consent" do
     it "gives the consent line in Polish only" do
       expect(helper.cv_recruitment_consent).to be_nil

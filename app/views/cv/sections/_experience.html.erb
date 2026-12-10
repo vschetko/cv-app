@@ -1,0 +1,21 @@
+<%= cv_section("experience") do %>
+  <div class="cv-section-body">
+    <% cv.experiences.each do |experience| %>
+      <article class="cv-card">
+        <h3><%= experience.company %> <%= cv_aside(experience.location) %></h3>
+        <%# The bullets follow the latest title, before the earlier ones: ATS
+            parsers credit the text after a title to that title. %>
+        <% latest, *earlier = experience.roles %>
+        <%= render "cv/role", role: latest %>
+        <% if experience.bullets.any? %>
+          <ul class="cv-bullets">
+            <% experience.bullets.each do |bullet| %>
+              <li><%= bullet %></li>
+            <% end %>
+          </ul>
+        <% end %>
+        <%= render partial: "cv/role", collection: earlier %>
+      </article>
+    <% end %>
+  </div>
+<% end %>

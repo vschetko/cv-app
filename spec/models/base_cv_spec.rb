@@ -282,6 +282,16 @@ RSpec.describe BaseCv do
     end
   end
 
+  it "reads each section once per locale" do
+    readers = %i[profile skill_groups experiences education languages projects sections]
+
+    english = readers.map { cv.public_send(_1) }
+
+    readers.zip(english).each { |reader, value| expect(cv.public_send(reader)).to equal(value) }
+    expect(cv.updated_on).to equal(cv.updated_on)
+    I18n.with_locale(:pl) { expect(cv.profile).not_to equal(english.first) }
+  end
+
   it "returns empty lists for sections the content leaves out" do
     expect(cv.skill_groups).to eq([])
     expect(cv.projects).to eq([])
