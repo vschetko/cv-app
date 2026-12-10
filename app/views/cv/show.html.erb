@@ -117,8 +117,8 @@
               <dt><%= group.name %></dt>
               <dd>
                 <ul class="cv-chips">
-                  <% cv_skill_items(group.items).each do |item| %>
-                    <%= cv_chip(item) %>
+                  <% group.skills.each do |skill| %>
+                    <%= cv_chip(skill) %>
                   <% end %>
                 </ul>
               </dd>

@@ -5,6 +5,7 @@ export default class extends Controller {
   static values = { placeholder: { type: String, default: "NEW_ROW" } }
 
   connect() {
+    this.rowTargets.filter((row) => row.hidden).forEach((row) => this.disableFields(row))
     this.renumber()
   }
 
@@ -20,7 +21,7 @@ export default class extends Controller {
     const destroy = this.destroyTargets.find((field) => row.contains(field))
     if (row.querySelector("input[name$='[id]']") && destroy) {
       destroy.value = "1"
-      row.querySelectorAll("input:not([type=hidden]), textarea, select").forEach((field) => { field.disabled = true })
+      this.disableFields(row)
       row.hidden = true
     } else {
       row.remove()
@@ -52,6 +53,10 @@ export default class extends Controller {
       const position = this.positionTargets.find((field) => row.contains(field))
       if (position) position.value = index
     })
+  }
+
+  disableFields(row) {
+    row.querySelectorAll("input:not([type=hidden]), textarea, select").forEach((field) => { field.disabled = true })
   }
 
   rowFor(event) {

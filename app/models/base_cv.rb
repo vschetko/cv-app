@@ -1,17 +1,17 @@
 # The Base CV: the full CV everyone sees when no Variant applies.
 #
-# The Profile, the Experiences and Education come from the database; the
-# other sections still come from the YAML file config/cv.yml until their models
-# exist (see docs/design.md, "Content model"). Views talk only to this object,
-# so the models can replace the file without changing them. An Experience
-# without Roles is left out.
+# The Profile, the Skills, the Experiences and Education come from the
+# database; the other sections still come from the YAML file config/cv.yml
+# until their models exist (see docs/design.md, "Content model"). Views talk
+# only to this object, so the models can replace the file without changing
+# them. An Experience without Roles is left out.
 #
 # Translated fields are stored as `<field>_en` / `<field>_pl` pairs (ADR 0002)
 # and read in the current locale; a missing or empty Polish value falls back
 # to English.
 class BaseCv
   CONTENT_PATH = Rails.root.join("config/cv.yml")
-  SECTION_MODELS = [ ::Profile, ::Experience, ::Education ].freeze
+  SECTION_MODELS = [ ::Profile, ::Experience, ::Education, ::SkillGroup ].freeze
   SECTIONS = {
     "summary" => :summary, "skills" => :skill_groups, "experience" => :experiences,
     "education" => :education, "languages" => :languages, "projects" => :projects
@@ -26,7 +26,7 @@ class BaseCv
     def open_to_work? = state == "open_to_work"
   end
   Link = Data.define(:label, :url, :display, :icon)
-  SkillGroup = Data.define(:name, :items)
+  SkillGroup = Data.define(:name, :skills)
   Experience = Data.define(:company, :location, :roles, :bullets) do
     def current_role = roles.find(&:current?)
   end
@@ -84,8 +84,8 @@ class BaseCv
   def current_job = current_role && "#{current_role.title} @ #{current_experience.company}"
 
   def skill_groups
-    @content.fetch("skills", []).map do |group|
-      SkillGroup.new(name: translated(group, "group"), items: translated(group, "items"))
+    (@skill_groups ||= {})[I18n.locale] ||= ::SkillGroup.ordered.includes(:skills).map do |group|
+      SkillGroup.new(name: group.name, skills: group.skills.map(&:name))
     end
   end
 

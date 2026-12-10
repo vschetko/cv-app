@@ -1,9 +1,12 @@
 # Content of the Base CV (see docs/design.md, "Content model"). The profile,
-# the experiences and education are copied into the database by
+# the skills, the experiences and education are copied into the database by
 # `bin/rails cv:import`, each section once, and are edited in the Admin area
 # from then on; the other sections are read from here through BaseCv until
 # their models exist. An experience's `bullets_en` and `bullets_pl` are paired
-# by position, so the two lists must be the same length.
+# by position, so the two lists must be the same length. A skill group's
+# `items_en` and `items_pl` are split into Skills at the commas outside
+# brackets and paired by position too; a Polish Skill the same as the English
+# one is imported as blank.
 #
 # Translated fields come in pairs, `<field>_en` and `<field>_pl` (as in
 # ADR 0002); a missing or empty `_pl` value falls back to `_en`.

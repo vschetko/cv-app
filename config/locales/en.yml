@@ -10,6 +10,8 @@ en:
           attributes:
             availability:
               employed_without_current_role: can be Employed only while a current Role exists
+        skill_group:
+          no_skills: "Add at least one Skill, or remove the group"
         experience:
           several_current_roles: "Only one Role can be current: give the others an end month"
         role:
@@ -35,6 +37,15 @@ en:
       experience/bullets:
         text_en: Bullet text (EN)
         position: Bullet position
+      skill_group:
+        name_en: Group name (EN)
+        name_pl: Group name (PL)
+      skill:
+        name_en: Skill (EN)
+        name_pl: Skill (PL)
+      skill_group/skills:
+        name_en: Skill (EN)
+        position: Skill position
   date:
     formats:
       month_year: "%b %Y"

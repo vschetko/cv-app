@@ -1,0 +1,37 @@
+<% content_for :title, "Skills" %>
+<% content_for :wide, true %>
+
+<div class="admin-heading">
+  <h1>Skills</h1>
+  <%= link_to "View the CV", root_path(anchor: "skills"), target: "_blank", rel: "noopener", class: "admin-link-out" %>
+</div>
+
+<% if @form.errors.any? %>
+  <div class="admin-flash admin-flash-alert" role="alert">
+    <p>Skills weren't saved:</p>
+    <ul>
+      <% @form.errors.full_messages.each do |message| %>
+        <li><%= message %></li>
+      <% end %>
+    </ul>
+  </div>
+<% end %>
+
+<%= form_with model: @form, url: admin_skills_path, method: :patch, class: "admin-form" do |form| %>
+  <div class="admin-fieldset" data-controller="nested-rows" data-nested-rows-placeholder-value="NEW_GROUP">
+    <p class="admin-hint">The CV shows the groups and their Skills in this order. Polish is optional: a blank field shows the English text. A group needs at least one Skill. To move a Skill to another group, remove it and add it there.</p>
+    <div data-nested-rows-target="list">
+      <%= form.fields_for :skill_groups, include_id: false do |group_form| %>
+        <%= render "skill_group", form: group_form %>
+      <% end %>
+    </div>
+    <template data-nested-rows-target="template">
+      <%= form.fields_for :skill_groups, SkillGroup.new.tap { |group| group.skills.build }, child_index: "NEW_GROUP", include_id: false do |group_form| %>
+        <%= render "skill_group", form: group_form %>
+      <% end %>
+    </template>
+    <button type="button" class="admin-button admin-button-quiet" data-action="nested-rows#add">Add group</button>
+  </div>
+
+  <%= form.submit "Save", class: "admin-button" %>
+<% end %>

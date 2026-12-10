@@ -12,6 +12,7 @@ versions are `0.MINOR.PATCH` (see [`docs/workflow.md`](docs/workflow.md#releases
 - The Owner edits the Profile in the Admin area.
 - The Owner edits Experience in the Admin area.
 - The Owner edits Education in the Admin area.
+- The Owner edits Skills in the Admin area.
 - Availability shows whether the Owner is open to work, open to offers or employed.
 
 ### Changed

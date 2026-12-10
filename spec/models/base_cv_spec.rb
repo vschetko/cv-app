@@ -132,6 +132,22 @@ RSpec.describe BaseCv do
       expect(described_class.new(content, profile: profile.reload).updated_on).to eq(Date.new(2026, 4, 9))
     end
 
+    it "moves when a skill group or a Skill changes" do
+      group = travel_to(Time.zone.parse("2026-04-07 12:00")) { create(:skill_group) }
+      expect(cv.updated_on).to eq(Date.new(2026, 4, 7))
+
+      travel_to(Time.zone.parse("2026-05-08 12:00")) { group.skills.first.update!(name_en: "Postgres") }
+      expect(described_class.new(content, profile:).updated_on).to eq(Date.new(2026, 5, 8))
+    end
+
+    it "moves forward, not back, when the last skill group is deleted" do
+      profile
+      group = travel_to(Time.zone.parse("2026-04-07 12:00")) { create(:skill_group) }
+      travel_to(Time.zone.parse("2026-04-09 12:00")) { group.destroy! }
+
+      expect(described_class.new(content, profile: profile.reload).updated_on).to eq(Date.new(2026, 4, 9))
+    end
+
     it "moves forward, not back, when the last Education entry is deleted" do
       profile
       entry = travel_to(Time.zone.parse("2026-04-07 12:00")) { create(:education) }
@@ -219,6 +235,21 @@ RSpec.describe BaseCv do
     I18n.with_locale(:pl) { expect(cv.education.map { [ _1.degree, _1.school ] }).to eq([ %w[Magister UCL], [ "BSc", "Kolegium Królewskie" ] ]) }
   end
 
+  it "reads the skill groups and their Skills as lists in the Owner's order, in the current locale" do
+    data = create(:skill_group, name_en: "Data", name_pl: "Dane", position: 2)
+    create(:skill, skill_group: data, name_en: "dbt", position: 1)
+    create(:skill_group, name_en: "Architecture", position: 1,
+      skills: [ build(:skill, skill_group: nil, name_en: "microservices", name_pl: "mikroserwisy", position: 0) ])
+
+    expect(cv.skill_groups).to eq([
+      described_class::SkillGroup.new(name: "Architecture", skills: [ "microservices" ]),
+      described_class::SkillGroup.new(name: "Data", skills: [ "PostgreSQL", "dbt" ])
+    ])
+    I18n.with_locale(:pl) do
+      expect(cv.skill_groups.map { [ _1.name, _1.skills ] }).to eq([ [ "Architecture", [ "mikroserwisy" ] ], [ "Dane", [ "PostgreSQL", "dbt" ] ] ])
+    end
+  end
+
   it "returns empty lists for sections the content leaves out" do
     expect(cv.skill_groups).to eq([])
     expect(cv.education).to eq([])
@@ -236,7 +267,8 @@ RSpec.describe BaseCv do
           expect(cv.profile.name).to eq("Valerii Shchetko")
           expect([ cv.profile.headline, cv.summary, cv.meta_description ]).to all(be_present)
           expect(cv.meta_description.length).to be <= 160 # longer gets cut off in search results
-          expect(cv.skill_groups).to all(have_attributes(name: be_present, items: be_present))
+          expect(cv.skill_groups).to all(have_attributes(name: be_present, skills: all(be_present)))
+          expect(cv.skill_groups.flat_map(&:skills).size).to eq(42)
           expect(cv.experiences).to all(have_attributes(company: be_present, roles: be_present))
           expect(cv.projects).to all(have_attributes(name: be_present, description: be_present, stack: be_present))
           expect(cv.education).to be_present

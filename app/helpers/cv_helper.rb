@@ -68,8 +68,8 @@ module CvHelper
     tag.li(tag.span(content, class: "cv-chip", data: { chips_target: "chip", action: CV_CHIP_ACTIONS }))
   end
 
-  # Splits a skills line such as "AWS (EC2, S3), Docker · GitHub Actions" into
-  # items at top-level commas and middle dots, keeping parentheses together.
+  # Splits a project's stack line such as "AWS (EC2, S3), Docker · GitHub Actions"
+  # into items at top-level commas and middle dots, keeping parentheses together.
   # (Parentheses don't nest in the content.)
   def cv_skill_items(line)
     line.split(/[,·](?![^()]*\))/).map(&:strip).reject(&:empty?)
@@ -95,7 +95,7 @@ module CvHelper
       worksFor: cv.current_experience && { "@type": "Organization", name: cv.current_experience.company },
       homeLocation: { "@type": "Place", name: profile.location },
       alumniOf: cv.education.map { |entry| { "@type": "CollegeOrUniversity", name: entry.school } }.presence,
-      knowsAbout: cv.skill_groups.flat_map { |group| cv_skill_items(group.items) }.presence,
+      knowsAbout: cv.skill_groups.flat_map(&:skills).presence,
       knowsLanguage: cv.languages.map(&:name).presence,
       sameAs: profile.links.map(&:url)
     }.compact
