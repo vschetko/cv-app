@@ -15,17 +15,25 @@ class BaseCv::Import
   def call
     imported = []
     ApplicationRecord.transaction do
-      imported << "Profile" if import_profile
-      imported << "Experience" if import_experiences
+      imported << "Experience" if import_section("Experience", Experience) { import_experiences }
+      imported << "Profile" if import_section("Profile", Profile) { import_profile }
     end
     imported
   end
 
   private
 
-  def import_profile
-    return false if Profile.exists?
+  def import_section(section, model)
+    return false if BaseCv::ImportedSection.exists?(section:)
 
+    BaseCv::ImportedSection.create!(section:)
+    return false if model.exists?
+
+    yield
+    true
+  end
+
+  def import_profile
     data = @content.fetch("profile")
     Profile.no_touching do
       Profile.create!(**data.slice(*PROFILE_FIELDS).symbolize_keys, **timestamps,
@@ -33,12 +41,9 @@ class BaseCv::Import
           { **link.slice(*LINK_FIELDS).symbolize_keys, position:, **timestamps }
         end)
     end
-    true
   end
 
   def import_experiences
-    return false if Experience.exists?
-
     Experience.no_touching do
       @content.fetch("experiences", []).each do |data|
         Experience.create!(**data.slice("company", "location_en", "location_pl").symbolize_keys, **timestamps,
@@ -50,7 +55,6 @@ class BaseCv::Import
           end)
       end
     end
-    true
   end
 
   def bullet_pairs(data)

@@ -50,6 +50,27 @@ RSpec.describe BaseCv::Import do
       .not_to(change { [ Profile, Link, Experience, Role, Bullet ].map { _1.pluck(:id, :updated_at) } })
   end
 
+  it "doesn't bring back Experiences the Owner deleted" do
+    described_class.call
+    Experience.destroy_all
+
+    expect(described_class.call).to eq([])
+    expect(Experience.count).to eq(0)
+  end
+
+  context "when the Profile in the file is Employed" do
+    before do
+      yaml["profile"]["availability"] = "employed"
+      yaml["experiences"].first["roles"].first.delete("end")
+      allow(YAML).to receive(:safe_load_file).and_return(yaml)
+    end
+
+    it "imports it, as the file's current Role is imported first" do
+      expect(described_class.call).to contain_exactly("Profile", "Experience")
+      expect(Profile.instance).to be_employed
+    end
+  end
+
   it "never adds to Experiences the Owner already has" do
     create(:experience, company: "Edited")
 

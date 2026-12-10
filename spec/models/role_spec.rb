@@ -26,6 +26,14 @@ RSpec.describe Role do
     expect(role).not_to be_current
   end
 
+  it "says when a month can't be read, rather than leaving the Role without an end" do
+    role.assign_attributes(start_on: "13/2023", end_on: "2024-13")
+
+    expect(role).not_to be_valid
+    expect(role.errors.full_messages)
+      .to contain_exactly("Start month isn't a month: enter it as YYYY-MM", "End month isn't a month: enter it as YYYY-MM")
+  end
+
   it "can't end before it starts, though it can end in the month it starts" do
     role.assign_attributes(start_on: "2023-06", end_on: "2023-05")
     expect(role).not_to be_valid
