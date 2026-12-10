@@ -68,6 +68,8 @@ module CvHelper
     tag.li(tag.span(content, class: "cv-chip", data: { chips_target: "chip", action: CV_CHIP_ACTIONS }))
   end
 
+  def cv_recruitment_consent = t("cv.recruitment_consent", default: "").presence
+
   # A muted aside after a title, such as a job's location: "· Remote".
   def cv_aside(text)
     tag.span(class: "cv-muted") { tag.span("· ", class: "cv-separator") + text }

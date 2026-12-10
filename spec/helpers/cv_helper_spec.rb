@@ -23,4 +23,11 @@ RSpec.describe CvHelper, type: :helper do
       expect(html.all('h2 > span.cv-path[aria-hidden="true"] > span.cv-char').map { _1["data-char"] }.join).to eq("../")
     end
   end
+
+  describe "#cv_recruitment_consent" do
+    it "gives the consent line in Polish only" do
+      expect(helper.cv_recruitment_consent).to be_nil
+      I18n.with_locale(:pl) { expect(helper.cv_recruitment_consent).to start_with("Wyrażam zgodę").and end_with("RODO.") }
+    end
+  end
 end

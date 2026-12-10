@@ -1,4 +1,5 @@
 class BaseCv::Import
+  SEED_PATH = Rails.root.join("db/seeds/cv.yml")
   PROFILE_FIELDS = %w[first_name last_name email availability] +
     %w[headline location work_setup summary meta_description].flat_map { |field| [ "#{field}_en", "#{field}_pl" ] }
   LINK_FIELDS = %w[label url display icon].freeze
@@ -9,7 +10,7 @@ class BaseCv::Import
 
   Error = Class.new(StandardError)
 
-  def self.call(path = BaseCv::CONTENT_PATH) = new(YAML.safe_load_file(path)).call
+  def self.call(path = SEED_PATH) = new(YAML.safe_load_file(path)).call
 
   def initialize(content)
     @content = content

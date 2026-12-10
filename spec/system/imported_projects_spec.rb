@@ -1,7 +1,7 @@
 require "rails_helper"
 
-RSpec.describe "Projects imported from config/cv.yml", type: :system do
-  let(:projects) { YAML.safe_load_file(BaseCv::CONTENT_PATH).fetch("projects") }
+RSpec.describe "Projects imported from db/seeds/cv.yml", type: :system do
+  let(:projects) { YAML.safe_load_file(BaseCv::Import::SEED_PATH).fetch("projects") }
 
   def split(line) = line.split(/[,·](?![^()]*\))/).map(&:strip).reject(&:empty?)
   def text(project, field, locale) = project["#{field}_#{locale}"].presence || project["#{field}_en"]

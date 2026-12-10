@@ -1,6 +1,6 @@
 require "rails_helper"
 
-RSpec.describe "Languages imported from config/cv.yml", type: :system do
+RSpec.describe "Languages imported from db/seeds/cv.yml", type: :system do
   it "shows the same section in English and Polish as the file did" do
     {
       "/" => [ "English: C1", "Polish: B2", "Ukrainian: native", "Russian: native" ],

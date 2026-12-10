@@ -1,15 +1,15 @@
 # The Base CV: the full CV everyone sees when no Variant applies.
 #
-# Every section comes from the database; the YAML file config/cv.yml still
-# holds the created and updated dates and the consent line (see
-# docs/design.md, "Content model"). Views talk only to this object. An
-# Experience without Roles is left out.
+# Every section comes from the database (see docs/design.md, "Content
+# model"); db/seeds/cv.yml only fills an empty database, through
+# BaseCv::Import. Views talk only to this object. An Experience without Roles
+# is left out.
 #
 # Translated fields are stored as `<field>_en` / `<field>_pl` pairs (ADR 0002)
 # and read in the current locale; a missing or empty Polish value falls back
 # to English.
 class BaseCv
-  CONTENT_PATH = Rails.root.join("config/cv.yml")
+  CREATED_ON = Date.new(2026, 12, 5)
   SECTION_MODELS = [ ::Profile, ::Experience, ::Education, ::SkillGroup, ::Language, ::Project ].freeze
   SECTIONS = {
     "summary" => :summary, "skills" => :skill_groups, "experience" => :experiences,
@@ -40,12 +40,9 @@ class BaseCv
     def current? = end_on.nil?
   end
 
-  def self.load(path = CONTENT_PATH, profile: ::Profile.instance)
-    new(YAML.safe_load_file(path), profile:)
-  end
+  def self.load(profile: ::Profile.instance) = new(profile:)
 
-  def initialize(content, profile:)
-    @content = content
+  def initialize(profile:)
     @record = profile
   end
 
@@ -69,11 +66,10 @@ class BaseCv
   def meta_description = @record.meta_description
   def summary = @record.summary
 
-  def created_on = Date.iso8601(@content.fetch("created"))
+  def created_on = CREATED_ON
 
   def updated_on
-    changes = SECTION_MODELS.filter_map { |model| model.maximum(:updated_at)&.to_date }
-    [ Date.iso8601(@content.fetch("updated")), *changes ].max
+    @updated_on ||= SECTION_MODELS.filter_map { |model| model.maximum(:updated_at)&.to_date }.max || CREATED_ON
   end
 
   # Where the Owner works now, and as what: the Experience with a Role that
@@ -109,26 +105,16 @@ class BaseCv
   end
 
   def education
-    ::Education.newest_first.map do |entry|
+    (@education ||= {})[I18n.locale] ||= ::Education.newest_first.map do |entry|
       Education.new(degree: entry.degree, school: entry.school, start_year: entry.start_year, end_year: entry.end_year)
     end
   end
 
   def languages
-    ::Language.ordered.map { |language| Language.new(name: language.name, level: language.level_name) }
+    (@languages ||= {})[I18n.locale] ||= ::Language.ordered.map { |language| Language.new(name: language.name, level: language.level_name) }
   end
-
-  # Consent line for the recruitment process; only the Polish CV PDF has one.
-  def recruitment_consent = translated(@content, "recruitment_consent", fallback: false)
 
   private
-
-  def translated(data, field, fallback: true)
-    value = data["#{field}_#{I18n.locale}"]
-    return value if value.present? || !fallback
-
-    data["#{field}_en"]
-  end
 
   def availability
     if @record.employed? && current_job

@@ -1,9 +1,9 @@
 require "rails_helper"
 
 RSpec.describe BaseCv::Import do
-  let(:yaml) { YAML.safe_load_file(BaseCv::CONTENT_PATH) }
+  let(:yaml) { YAML.safe_load_file(BaseCv::Import::SEED_PATH) }
 
-  it "copies the Profile and its Links from config/cv.yml when there is none" do
+  it "copies the Profile and its Links from db/seeds/cv.yml when there is none" do
     expect(described_class.call).to include("Profile")
 
     profile = Profile.instance
@@ -33,7 +33,7 @@ RSpec.describe BaseCv::Import do
     end
   end
 
-  it "copies Education from config/cv.yml when there is none" do
+  it "copies Education from db/seeds/cv.yml when there is none" do
     expect(described_class.call).to include("Education")
 
     expect(Education.order(:id).map { |entry| entry.slice(:degree_en, :degree_pl, :school_en, :school_pl, :start_year, :end_year) })
@@ -73,7 +73,7 @@ RSpec.describe BaseCv::Import do
     expect(Skill.find_by!(name_en: "REST").name_pl).to be_nil
   end
 
-  it "copies the Languages from config/cv.yml, in the file's order, when there are none" do
+  it "copies the Languages from db/seeds/cv.yml, in the file's order, when there are none" do
     expect(described_class.call).to include("Languages")
 
     expect(Language.ordered.map { |language| language.slice(:name_en, :name_pl, :level, :position) })
