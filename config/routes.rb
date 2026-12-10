@@ -22,5 +22,6 @@ Rails.application.routes.draw do
     resource :skills, only: %i[ show update ]
     resources :experiences, only: %i[ index show create update destroy ]
     resource :education, only: %i[ show update ]
+    resource :languages, only: %i[ show update ]
   end
 end

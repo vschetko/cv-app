@@ -1,12 +1,14 @@
 # Content of the Base CV (see docs/design.md, "Content model"). The profile,
-# the skills, the experiences and education are copied into the database by
-# `bin/rails cv:import`, each section once, and are edited in the Admin area
-# from then on; the other sections are read from here through BaseCv until
-# their models exist. An experience's `bullets_en` and `bullets_pl` are paired
-# by position, so the two lists must be the same length. A skill group's
-# `items_en` and `items_pl` are split into Skills at the commas outside
-# brackets and paired by position too; a Polish Skill the same as the English
-# one is imported as blank.
+# the skills, the experiences, education and languages are copied into the
+# database by `bin/rails cv:import`, each section once, and are edited in the
+# Admin area from then on; the other sections are read from here through
+# BaseCv until their models exist. An experience's `bullets_en` and
+# `bullets_pl` are paired by position, so the two lists must be the same
+# length. A skill group's `items_en` and `items_pl` are split into Skills at
+# the commas outside brackets and paired by position too; a Polish Skill the
+# same as the English one is imported as blank. A language's `level` is one of
+# a1, a2, b1, b2, c1, c2 or native, not translated: the wording comes from
+# `cv.language_level` in the locale files.
 #
 # Translated fields come in pairs, `<field>_en` and `<field>_pl` (as in
 # ADR 0002); a missing or empty `_pl` value falls back to `_en`.
@@ -299,18 +301,16 @@ education:
 languages:
   - name_en: English
     name_pl: angielski
-    level_en: C1
+    level: c1
   - name_en: Polish
     name_pl: polski
-    level_en: B2
+    level: b2
   - name_en: Ukrainian
     name_pl: ukraiński
-    level_en: native
-    level_pl: ojczysty
+    level: native
   - name_en: Russian
     name_pl: rosyjski
-    level_en: native
-    level_pl: ojczysty
+    level: native
 
 # Printed at the end of the Polish CV PDF only (docs/design.md, Public pages).
 recruitment_consent_pl: >-

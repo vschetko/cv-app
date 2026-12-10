@@ -73,12 +73,19 @@ RSpec.describe BaseCv::Import do
     expect(Skill.find_by!(name_en: "REST").name_pl).to be_nil
   end
 
+  it "copies the Languages from config/cv.yml, in the file's order, when there are none" do
+    expect(described_class.call).to include("Languages")
+
+    expect(Language.ordered.map { |language| language.slice(:name_en, :name_pl, :level, :position) })
+      .to eq(yaml.fetch("languages").each_with_index.map { |entry, position| { **entry.slice("name_en", "name_pl", "level"), "position" => position } })
+  end
+
   it "keeps the file's date as the imported rows' change time" do
     described_class.call
 
     changed_at = Time.zone.parse(yaml.fetch("updated"))
     expect(Profile.instance).to have_attributes(created_at: changed_at, updated_at: changed_at)
-    [ Link, Experience, Role, Bullet, Education, SkillGroup, Skill ].each do |model|
+    [ Link, Experience, Role, Bullet, Education, SkillGroup, Skill, Language ].each do |model|
       expect(model.pluck(:created_at, :updated_at).flatten.uniq).to eq([ changed_at ])
     end
   end
@@ -87,7 +94,7 @@ RSpec.describe BaseCv::Import do
     described_class.call
 
     expect { expect(described_class.call).to eq([]) }
-      .not_to(change { [ Profile, Link, Experience, Role, Bullet, Education, SkillGroup, Skill ].map { _1.pluck(:id, :updated_at) } })
+      .not_to(change { [ Profile, Link, Experience, Role, Bullet, Education, SkillGroup, Skill, Language ].map { _1.pluck(:id, :updated_at) } })
   end
 
   it "doesn't bring back Experiences the Owner deleted" do
@@ -122,7 +129,7 @@ RSpec.describe BaseCv::Import do
     end
 
     it "imports it, as the file's current Role is imported first" do
-      expect(described_class.call).to contain_exactly("Profile", "Experience", "Education", "Skills")
+      expect(described_class.call).to contain_exactly("Profile", "Experience", "Education", "Skills", "Languages")
       expect(Profile.instance).to be_employed
     end
   end
@@ -130,7 +137,7 @@ RSpec.describe BaseCv::Import do
   it "never adds to Experiences the Owner already has" do
     create(:experience, company: "Edited")
 
-    expect(described_class.call).to eq(%w[Profile Education Skills])
+    expect(described_class.call).to eq(%w[Profile Education Skills Languages])
     expect(Experience.pluck(:company)).to eq([ "Edited" ])
   end
 
@@ -145,7 +152,7 @@ RSpec.describe BaseCv::Import do
 
       expect { described_class.call }
         .to raise_error(described_class::Error, /\AExperience at #{Regexp.escape(company)} has \d+ English and \d+ Polish bullets/)
-      expect([ Profile, Experience, Role, Bullet, Education ].map(&:count)).to all(eq(0))
+      expect([ Profile, Experience, Role, Bullet, Education, Language ].map(&:count)).to all(eq(0))
     end
   end
 
@@ -174,6 +181,36 @@ RSpec.describe BaseCv::Import do
 
     expect(described_class.call).not_to include("Education")
     expect(Education.pluck(:degree_en)).to eq([ "Edited" ])
+  end
+
+  it "doesn't bring back Languages the Owner deleted" do
+    described_class.call
+    Language.destroy_all
+
+    expect(described_class.call).to eq([])
+    expect(Language.count).to eq(0)
+  end
+
+  it "never adds to Languages the Owner has edited" do
+    create(:language, name_en: "Edited")
+
+    expect(described_class.call).not_to include("Languages")
+    expect(Language.pluck(:name_en)).to eq([ "Edited" ])
+  end
+
+  context "when a Language in the file has a level outside the list" do
+    before do
+      yaml["languages"].second["level"] = "fluent"
+      allow(YAML).to receive(:safe_load_file).and_return(yaml)
+    end
+
+    it "stops with an error naming the Language, and imports nothing" do
+      name = yaml["languages"].second["name_en"]
+
+      expect { described_class.call }
+        .to raise_error(described_class::Error, "Language #{name} has the level \"fluent\"; it must be one of a1, a2, b1, b2, c1, c2, native")
+      expect([ Profile, Experience, Education, Language, BaseCv::ImportedSection ].map(&:count)).to all(eq(0))
+    end
   end
 
   it "never overwrites a Profile the Owner has edited" do

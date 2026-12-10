@@ -1,0 +1,37 @@
+<% content_for :title, "Languages" %>
+<% content_for :wide, true %>
+
+<div class="admin-heading">
+  <h1>Languages</h1>
+  <%= link_to "View the CV", root_path(anchor: "languages"), target: "_blank", rel: "noopener", class: "admin-link-out" %>
+</div>
+
+<% if @form.errors.any? %>
+  <div class="admin-flash admin-flash-alert" role="alert">
+    <p>Languages weren't saved:</p>
+    <ul>
+      <% @form.errors.full_messages.each do |message| %>
+        <li><%= message %></li>
+      <% end %>
+    </ul>
+  </div>
+<% end %>
+
+<%= form_with model: @form, url: admin_languages_path, method: :patch, class: "admin-form" do |form| %>
+  <div class="admin-fieldset" data-controller="nested-rows">
+    <p class="admin-hint">Shown in this order. Polish is optional: a blank name shows the English one.</p>
+    <div data-nested-rows-target="list">
+      <%= form.fields_for :languages, include_id: false do |language_form| %>
+        <%= render "language", form: language_form %>
+      <% end %>
+    </div>
+    <template data-nested-rows-target="template">
+      <%= form.fields_for :languages, Language.new, child_index: "NEW_ROW", include_id: false do |language_form| %>
+        <%= render "language", form: language_form %>
+      <% end %>
+    </template>
+    <button type="button" class="admin-button admin-button-quiet" data-action="nested-rows#add">Add language</button>
+  </div>
+
+  <%= form.submit "Save", class: "admin-button" %>
+<% end %>

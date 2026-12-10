@@ -23,6 +23,7 @@
         <%= link_to "Skills", admin_skills_path, aria: { current: ("page" if current_page?(admin_skills_path)) } %>
         <%= link_to "Experience", admin_experiences_path, aria: { current: ("page" if request.path.start_with?(admin_experiences_path)) } %>
         <%= link_to "Education", admin_education_path, aria: { current: ("page" if current_page?(admin_education_path)) } %>
+        <%= link_to "Languages", admin_languages_path, aria: { current: ("page" if current_page?(admin_languages_path)) } %>
         <%= button_to "Sign out", admin_session_path, method: :delete, class: "admin-button admin-button-quiet", form_class: "admin-nav-sign-out" %>
       </nav>
     <% end %>

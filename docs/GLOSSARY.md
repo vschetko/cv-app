@@ -44,6 +44,11 @@ _Avoid_: Position, title (for the whole period)
 One degree on the CV: the degree, the school, and the years it started and ended. Education is listed newest first, by end year.
 _Avoid_: Degree (for the whole entry), school, qualification
 
+**Language**:
+A language the Owner speaks, on the CV: its name, such as "English" / "angielski", and a level from a fixed list: A1, A2, B1, B2, C1, C2 or native. The Owner orders Languages by hand.
+_Avoid_: Language skill, proficiency
+Not the site's English and Polish versions: call those **locales** (EN, PL). Code written before this term still says "language" for a locale (`CvHelper::LANGUAGE_NAMES`, `cv.language`, the language switch).
+
 **Skill**:
 One named technology or practice on the CV, such as "Go (Gin, gRPC)", listed within a skill group such as "Data". A Variant can Highlight or Hide a single Skill.
 _Avoid_: Tag, technology, chip

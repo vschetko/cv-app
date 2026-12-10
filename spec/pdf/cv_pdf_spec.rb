@@ -34,6 +34,7 @@ RSpec.describe "CV PDF" do
     BaseCv::ImportedSection.delete_all
     Education.delete_all
     SkillGroup.destroy_all
+    Language.delete_all
   end
 
   def file(locale) = File.join(@directory, "#{locale}.pdf")
@@ -90,6 +91,16 @@ RSpec.describe "CV PDF" do
         YAML.safe_load_file(BaseCv::CONTENT_PATH).fetch("education").each do |entry|
           expect(pdf_text.squish).to include("#{entry["degree_#{locale}"]}, #{entry["school_#{locale}"]} #{entry["start"]} – #{entry["end"]}")
         end
+      end
+
+      it "lists the Languages as before they moved into the database" do
+        expected = {
+          "en" => [ "English: C1", "Polish: B2", "Ukrainian: native", "Russian: native" ],
+          "pl" => [ "angielski: C1", "polski: B2", "ukraiński: ojczysty", "rosyjski: ojczysty" ]
+        }.fetch(locale)
+
+        expect(expected.map { pdf_text.squish.index(_1) }).to all(be_an(Integer))
+        expect(expected.map { pdf_text.squish.index(_1) }).to eq(expected.map { pdf_text.squish.index(_1) }.sort)
       end
 
       it "marks job bullets with a bullet character" do
