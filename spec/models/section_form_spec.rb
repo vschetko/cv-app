@@ -61,4 +61,43 @@ RSpec.describe SectionForm do
       .to raise_error(ActiveRecord::RecordNotFound)
     expect(older.reload.degree_en).to eq("BSc")
   end
+
+  context "with rows that have their own nested rows and a hand-made order" do
+    subject(:form) do
+      described_class.new(SkillGroup.ordered.includes(:skills),
+        fields: [ :name_en, :position, { skills_attributes: %i[id name_en position _destroy] } ], order_by: :position)
+    end
+
+    let!(:data) { create(:skill_group, name_en: "Data", position: 0) }
+    let!(:cloud) { create(:skill_group, name_en: "Cloud", position: 1) }
+
+    it "permits the nested fields after the row's own" do
+      expect(form.permitted).to eq([ { skill_groups_attributes: [
+        :id, "name_en", "position", :_destroy, { "skills_attributes" => %i[id name_en position _destroy] }
+      ] } ])
+    end
+
+    it "saves the nested rows with their row, and keeps the rows in the order they were given" do
+      expect(form.update(skill_groups_attributes: {
+        "0" => { id: data.id, position: "1", skills_attributes: { "0" => { id: data.skills.first.id, name_en: "Postgres" } } },
+        "1" => { id: cloud.id, position: "2" },
+        "2" => { name_en: "Languages", position: "0", skills_attributes: { "0" => { name_en: "Ruby", position: "0" } } }
+      })).to be(true)
+
+      expect(form.rows.map(&:name_en)).to eq(%w[Languages Data Cloud])
+      expect(SkillGroup.ordered.map { [ _1.name_en, _1.skills.map(&:name_en) ] })
+        .to eq([ [ "Languages", [ "Ruby" ] ], [ "Data", [ "Postgres" ] ], [ "Cloud", [ "PostgreSQL" ] ] ])
+    end
+
+    it "numbers the errors in the order the rows were given" do
+      result = form.update(skill_groups_attributes: {
+        "0" => { id: data.id, position: "1" },
+        "1" => { id: cloud.id, position: "0", skills_attributes: { "0" => { id: cloud.skills.first.id, _destroy: "1" } } }
+      })
+
+      expect(result).to be(false)
+      expect(form.errors.full_messages).to eq([ "Skill group 1: Add at least one Skill, or remove the group" ])
+      expect(cloud.reload.skills.count).to eq(1)
+    end
+  end
 end

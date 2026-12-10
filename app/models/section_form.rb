@@ -8,9 +8,12 @@ class SectionForm
 
   validate :rows_are_valid
 
-  def initialize(scope, fields:)
+  def initialize(scope, fields:, order_by: nil)
     @scope = scope.all
+    nested, fields = fields.partition { |field| field.is_a?(Hash) }
     @fields = fields.map(&:to_s)
+    @nested = nested.reduce({}, :merge).stringify_keys
+    @order_by = order_by
     @rows = @scope.to_a
     define_singleton_method(rows_name) { rows }
     define_singleton_method(:"#{rows_name}_attributes=") { |attributes| assign_rows(attributes) }
@@ -18,7 +21,7 @@ class SectionForm
 
   def rows_name = model_name.plural
 
-  def permitted = [ { "#{rows_name}_attributes": [ :id, *@fields, :_destroy ] } ]
+  def permitted = [ { "#{rows_name}_attributes": [ :id, *@fields, :_destroy, @nested.presence ].compact } ]
 
   def update(attributes)
     assign_attributes(attributes)
@@ -45,9 +48,10 @@ class SectionForm
       row = row_attributes[:id].present? ? find_row(row_attributes[:id]) : (build_row unless destroy)
       next unless row
 
-      row.assign_attributes(row_attributes.slice(*@fields))
+      row.assign_attributes(row_attributes.slice(*@fields, *@nested.keys))
       row.mark_for_destruction if destroy
     end
+    rows.sort_by!.with_index { |row, index| [ row.public_send(@order_by).to_i, index ] } if @order_by
   end
 
   def find_row(id)
