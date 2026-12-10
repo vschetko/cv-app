@@ -10,7 +10,7 @@ Live at **[shchetkov.dev](https://shchetkov.dev)** (work in progress).
 - A CV PDF download in both languages (`/cv.pdf` and `/pl/cv.pdf`)
 - A light and a dark theme
 
-Variants and the services are not built yet, and the Admin area so far only lets the Owner sign in; [`docs/design.md`](docs/design.md) has the build order.
+Variants and the services are not built yet. The Owner edits the whole Base CV in the Admin area and can restore any earlier Revision; [`docs/design.md`](docs/design.md) has the build order.
 
 ## Design and decisions
 
