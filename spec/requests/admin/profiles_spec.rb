@@ -77,10 +77,7 @@ RSpec.describe "Admin Profile page", type: :request do
         page.find(".admin-cv-pdf").text
       end
 
-      def render_at(time)
-        allow(renderer).to receive(:render) { |directory| CvPdf::PAGES.each_key { File.write(File.join(directory, "#{_1}.pdf"), "%PDF") } }
-        travel_to(time) { CvPdf.render(renderer:) }
-      end
+      def render_at(time) = travel_to(time) { render_cv_pdfs }
 
       def fail_at(time)
         allow(renderer).to receive(:render).and_raise(Ferrum::TimeoutError)

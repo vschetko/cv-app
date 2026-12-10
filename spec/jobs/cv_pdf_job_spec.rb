@@ -45,6 +45,18 @@ RSpec.describe CvPdfJob do
     expect(CvPdf.path(:en).read).to eq("%PDF-en-2")
   end
 
+  it "renders for a save whose job waited while a later render failed" do
+    CvPdf.refresh_later
+    failing = instance_double(CvPdf::Renderer)
+    allow(failing).to receive(:render).and_raise(Ferrum::TimeoutError)
+    expect { CvPdf.render(renderer: failing) }.to raise_error(Ferrum::TimeoutError)
+
+    perform_enqueued_jobs
+
+    expect(renders.size).to eq(1)
+    expect(CvPdf.state).to eq(:up_to_date)
+  end
+
   it "runs one render at a time, keeping later ones waiting" do
     expect(described_class.concurrency_limit).to eq(1)
     expect(described_class.concurrency_on_conflict).to eq(:block)

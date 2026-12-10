@@ -42,6 +42,16 @@ RSpec.describe "cv:pdf:refresh" do
     expect(renderer).to have_received(:render).twice
   end
 
+  it "renders again after a restart when a render failed since the last one that worked" do
+    CvPdf.render(renderer:)
+    failing = instance_double(CvPdf::Renderer)
+    allow(failing).to receive(:render).and_raise(Ferrum::TimeoutError)
+    expect { CvPdf.render(renderer: failing) }.to raise_error(Ferrum::TimeoutError)
+
+    expect { task.invoke }.to output(/Rendered the CV PDFs/).to_stdout
+    expect(renderer).to have_received(:render).twice
+  end
+
   it "reports a failure to Sentry and lets the app boot" do
     error = Ferrum::TimeoutError.new
     allow(renderer).to receive(:render).and_raise(error)
