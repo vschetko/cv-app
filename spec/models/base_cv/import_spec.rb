@@ -33,12 +33,21 @@ RSpec.describe BaseCv::Import do
     end
   end
 
+  it "copies Education from config/cv.yml when there is none" do
+    expect(described_class.call).to include("Education")
+
+    expect(Education.order(:id).map { |entry| entry.slice(:degree_en, :degree_pl, :school_en, :school_pl, :start_year, :end_year) })
+      .to eq(yaml.fetch("education").map { |entry|
+        { **entry.slice("degree_en", "degree_pl", "school_en", "school_pl"), "start_year" => entry["start"], "end_year" => entry["end"] }
+      })
+  end
+
   it "keeps the file's date as the imported rows' change time" do
     described_class.call
 
     changed_at = Time.zone.parse(yaml.fetch("updated"))
     expect(Profile.instance).to have_attributes(created_at: changed_at, updated_at: changed_at)
-    [ Link, Experience, Role, Bullet ].each do |model|
+    [ Link, Experience, Role, Bullet, Education ].each do |model|
       expect(model.pluck(:created_at, :updated_at).flatten.uniq).to eq([ changed_at ])
     end
   end
@@ -47,7 +56,7 @@ RSpec.describe BaseCv::Import do
     described_class.call
 
     expect { expect(described_class.call).to eq([]) }
-      .not_to(change { [ Profile, Link, Experience, Role, Bullet ].map { _1.pluck(:id, :updated_at) } })
+      .not_to(change { [ Profile, Link, Experience, Role, Bullet, Education ].map { _1.pluck(:id, :updated_at) } })
   end
 
   it "doesn't bring back Experiences the Owner deleted" do
@@ -58,6 +67,14 @@ RSpec.describe BaseCv::Import do
     expect(Experience.count).to eq(0)
   end
 
+  it "doesn't bring back Education the Owner deleted" do
+    described_class.call
+    Education.destroy_all
+
+    expect(described_class.call).to eq([])
+    expect(Education.count).to eq(0)
+  end
+
   context "when the Profile in the file is Employed" do
     before do
       yaml["profile"]["availability"] = "employed"
@@ -66,7 +83,7 @@ RSpec.describe BaseCv::Import do
     end
 
     it "imports it, as the file's current Role is imported first" do
-      expect(described_class.call).to contain_exactly("Profile", "Experience")
+      expect(described_class.call).to contain_exactly("Profile", "Experience", "Education")
       expect(Profile.instance).to be_employed
     end
   end
@@ -74,7 +91,7 @@ RSpec.describe BaseCv::Import do
   it "never adds to Experiences the Owner already has" do
     create(:experience, company: "Edited")
 
-    expect(described_class.call).to eq([ "Profile" ])
+    expect(described_class.call).to eq(%w[Profile Education])
     expect(Experience.pluck(:company)).to eq([ "Edited" ])
   end
 
@@ -89,8 +106,15 @@ RSpec.describe BaseCv::Import do
 
       expect { described_class.call }
         .to raise_error(described_class::Error, /\AExperience at #{Regexp.escape(company)} has \d+ English and \d+ Polish bullets/)
-      expect([ Profile, Experience, Role, Bullet ].map(&:count)).to all(eq(0))
+      expect([ Profile, Experience, Role, Bullet, Education ].map(&:count)).to all(eq(0))
     end
+  end
+
+  it "never adds to Education the Owner has edited" do
+    create(:education, degree_en: "Edited")
+
+    expect(described_class.call).not_to include("Education")
+    expect(Education.pluck(:degree_en)).to eq([ "Edited" ])
   end
 
   it "never overwrites a Profile the Owner has edited" do

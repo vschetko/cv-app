@@ -1,17 +1,17 @@
 # The Base CV: the full CV everyone sees when no Variant applies.
 #
-# The Profile and the Experiences come from the database; the other sections
-# still come from the YAML file config/cv.yml until their models exist (see
-# docs/design.md, "Content model"). Views talk only to this object, so the
-# models can replace the file without changing them. An Experience without
-# Roles is left out.
+# The Profile, the Experiences and Education come from the database; the
+# other sections still come from the YAML file config/cv.yml until their models
+# exist (see docs/design.md, "Content model"). Views talk only to this object,
+# so the models can replace the file without changing them. An Experience
+# without Roles is left out.
 #
 # Translated fields are stored as `<field>_en` / `<field>_pl` pairs (ADR 0002)
 # and read in the current locale; a missing or empty Polish value falls back
 # to English.
 class BaseCv
   CONTENT_PATH = Rails.root.join("config/cv.yml")
-  SECTION_MODELS = [ ::Profile, ::Experience ].freeze
+  SECTION_MODELS = [ ::Profile, ::Experience, ::Education ].freeze
   SECTIONS = {
     "summary" => :summary, "skills" => :skill_groups, "experience" => :experiences,
     "education" => :education, "languages" => :languages, "projects" => :projects
@@ -115,13 +115,8 @@ class BaseCv
   end
 
   def education
-    @content.fetch("education", []).map do |entry|
-      Education.new(
-        degree: translated(entry, "degree"),
-        school: translated(entry, "school"),
-        start_year: entry["start"],
-        end_year: entry["end"]
-      )
+    ::Education.newest_first.map do |entry|
+      Education.new(degree: entry.degree, school: entry.school, start_year: entry.start_year, end_year: entry.end_year)
     end
   end
 

@@ -102,6 +102,12 @@ RSpec.describe BaseCv do
       expect(cv.updated_on).to eq(Date.new(2026, 2, 1))
     end
 
+    it "moves when Education changes" do
+      travel_to(Time.zone.parse("2026-04-07 12:00")) { create(:education) }
+
+      expect(cv.updated_on).to eq(Date.new(2026, 4, 7))
+    end
+
     it "moves when a Link changes" do
       travel_to Time.zone.parse("2026-03-05 12:00") do
         profile.links.first.update!(display: "blog")
@@ -192,6 +198,17 @@ RSpec.describe BaseCv do
 
     Experience.destroy_all
     expect(described_class.new(content, profile:).sections).to eq(%w[summary projects])
+  end
+
+  it "reads Education from its records, newest first, in the current locale" do
+    create(:education, degree_en: "BSc", school_en: "King's College", school_pl: "Kolegium Królewskie", start_year: 2001, end_year: 2004)
+    create(:education, degree_en: "MSc", degree_pl: "Magister", school_en: "UCL", start_year: 2004, end_year: 2006)
+
+    expect(cv.education).to eq([
+      described_class::Education.new(degree: "MSc", school: "UCL", start_year: 2004, end_year: 2006),
+      described_class::Education.new(degree: "BSc", school: "King's College", start_year: 2001, end_year: 2004)
+    ])
+    I18n.with_locale(:pl) { expect(cv.education.map { [ _1.degree, _1.school ] }).to eq([ %w[Magister UCL], [ "BSc", "Kolegium Królewskie" ] ]) }
   end
 
   it "returns empty lists for sections the content leaves out" do

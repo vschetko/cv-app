@@ -2,6 +2,7 @@ class BaseCv::Import
   PROFILE_FIELDS = %w[first_name last_name email availability] +
     %w[headline location work_setup summary meta_description].flat_map { |field| [ "#{field}_en", "#{field}_pl" ] }
   LINK_FIELDS = %w[label url display icon].freeze
+  EDUCATION_FIELDS = %w[degree_en degree_pl school_en school_pl].freeze
 
   Error = Class.new(StandardError)
 
@@ -17,6 +18,7 @@ class BaseCv::Import
     ApplicationRecord.transaction do
       imported << "Experience" if import_section("Experience", Experience) { import_experiences }
       imported << "Profile" if import_section("Profile", Profile) { import_profile }
+      imported << "Education" if import_section("Education", Education) { import_education }
     end
     imported
   end
@@ -66,6 +68,13 @@ class BaseCv::Import
     end
 
     english.zip(polish)
+  end
+
+  def import_education
+    @content.fetch("education", []).each do |entry|
+      Education.create!(**entry.slice(*EDUCATION_FIELDS).symbolize_keys,
+        start_year: entry.fetch("start"), end_year: entry.fetch("end"), **timestamps)
+    end
   end
 
   def timestamps = { created_at: @changed_at, updated_at: @changed_at }

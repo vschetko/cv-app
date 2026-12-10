@@ -32,6 +32,7 @@ RSpec.describe "CV PDF" do
     Profile.destroy_all
     Experience.destroy_all
     BaseCv::ImportedSection.delete_all
+    Education.delete_all
   end
 
   def file(locale) = File.join(@directory, "#{locale}.pdf")
@@ -82,6 +83,12 @@ RSpec.describe "CV PDF" do
         expect(companies).to eq(%w[AirHelp Flyforsinkelse.dk Codica])
         expect(companies.map { pdf_text.index(_1) }).to eq(companies.map { pdf_text.index(_1) }.sort)
         cv.experiences.flat_map(&:roles).each { |role| expect(pdf_text).to include(role.title) }
+      end
+
+      it "lists Education as config/cv.yml has it" do
+        YAML.safe_load_file(BaseCv::CONTENT_PATH).fetch("education").each do |entry|
+          expect(pdf_text.squish).to include("#{entry["degree_#{locale}"]}, #{entry["school_#{locale}"]} #{entry["start"]} – #{entry["end"]}")
+        end
       end
 
       it "marks job bullets with a bullet character" do
