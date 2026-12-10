@@ -7,8 +7,7 @@ class Admin::LanguagesController < Admin::BaseController
   end
 
   def update
-    if @form.update(params.fetch(:language, {}).permit(*@form.permitted))
-      CvPdf.refresh_later
+    if Revision.record { @form.update(params.fetch(:language, {}).permit(*@form.permitted)) }
       redirect_to admin_languages_path, notice: "Saved"
     else
       render :show, status: :unprocessable_content

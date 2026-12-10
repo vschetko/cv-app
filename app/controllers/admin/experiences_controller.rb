@@ -18,8 +18,7 @@ class Admin::ExperiencesController < Admin::BaseController
 
   def create
     @experience = Experience.new(params.expect(experience: FIELDS))
-    if @experience.save
-      CvPdf.refresh_later
+    if Revision.record { @experience.save }
       redirect_to admin_experience_path(@experience), notice: "Added #{@experience.company}. Add its Roles and bullets here."
     else
       set_experiences
@@ -28,8 +27,7 @@ class Admin::ExperiencesController < Admin::BaseController
   end
 
   def update
-    if @experience.update(params.expect(experience: PERMITTED))
-      CvPdf.refresh_later
+    if Revision.record { @experience.update(params.expect(experience: PERMITTED)) }
       redirect_to admin_experience_path(@experience), notice: "Saved"
     else
       render :show, status: :unprocessable_content
@@ -37,8 +35,7 @@ class Admin::ExperiencesController < Admin::BaseController
   end
 
   def destroy
-    @experience.destroy!
-    CvPdf.refresh_later
+    Revision.record { @experience.destroy! }
     redirect_to admin_experiences_path, notice: "Deleted #{@experience.company}", status: :see_other
   end
 

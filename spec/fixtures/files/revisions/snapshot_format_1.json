@@ -1,0 +1,656 @@
+{
+  "format": 1,
+  "profile": [
+    {
+      "id": 1,
+      "first_name": "Valerii",
+      "last_name": "Shchetko",
+      "email": "val@shchetkov.dev",
+      "availability": "open_to_work",
+      "headline_en": "Product Engineer · Ruby on Rails, full-stack",
+      "headline_pl": "Product Engineer · Ruby on Rails, full-stack",
+      "location_en": "Wrocław, Poland",
+      "location_pl": "Wrocław, Polska",
+      "work_setup_en": "Remote, hybrid or relocation within the EU",
+      "work_setup_pl": "Praca zdalna, hybrydowa lub relokacja w obrębie UE",
+      "summary_en": "Product engineer with 10+ years of building web products in Ruby on Rails and Go, 9 of them in air passenger rights and compensation claims. I work across the stack (backend, frontend, data and AWS) and turn business goals into technical decisions, guided by data, user needs and UX. I also bring AI agents into a team's daily work: specifications, code review and parallel development. Looking for a product team where I can own features from idea to measurable result.",
+      "summary_pl": "Product engineer z ponad 10-letnim doświadczeniem w tworzeniu aplikacji webowych w Ruby on Rails i Go, w tym 9 lat w branży praw pasażerów lotniczych i roszczeń odszkodowawczych. Pracuję na wszystkich warstwach aplikacji (backend, frontend, dane i AWS) i przekładam cele biznesowe na decyzje techniczne, kierując się danymi, potrzebami użytkowników i UX. Wprowadzam też agentów AI do codziennej pracy zespołu: specyfikacji, code review i równoległego developmentu. Szukam zespołu produktowego, w którym mogę odpowiadać za funkcje od pomysłu do mierzalnego efektu.",
+      "meta_description_en": "Product engineer in Wrocław: 10+ years of Ruby on Rails and Go, 9 of them in air passenger claims. Full-stack, AWS, AI agents. Open to work.",
+      "meta_description_pl": "Product engineer z Wrocławia: ponad 10 lat z Ruby on Rails i Go, w tym 9 w roszczeniach pasażerów lotniczych. Full-stack, AWS, agenci AI. Szukam pracy.",
+      "links": [
+        {
+          "id": 1,
+          "label": "LinkedIn",
+          "url": "https://www.linkedin.com/in/valeriy-shchetko/",
+          "display": "linkedin.com/in/valeriy-shchetko",
+          "icon": "linkedin",
+          "position": 0
+        },
+        {
+          "id": 2,
+          "label": "GitHub",
+          "url": "https://github.com/vschetko",
+          "display": "github.com/vschetko",
+          "icon": "github",
+          "position": 1
+        }
+      ]
+    }
+  ],
+  "experiences": [
+    {
+      "id": 1,
+      "company": "AirHelp",
+      "location_en": "Remote",
+      "location_pl": "Zdalnie",
+      "roles": [
+        {
+          "id": 1,
+          "title": "Product Engineer (Ruby on Rails)",
+          "start_on": "2023-06-01",
+          "end_on": "2026-12-01"
+        }
+      ],
+      "bullets": [
+        {
+          "id": 1,
+          "text_en": "Redesigned how claim notifications are queued and prioritised (new queue storage, a data-driven prioritisation algorithm), shortening the wait before confirmed claims are handled and increasing revenue without sending customers more messages.",
+          "text_pl": "Przeprojektowanie kolejkowania i priorytetyzacji powiadomień o roszczeniach (nowy mechanizm przechowywania kolejki, własny algorytm priorytetyzacji oparty na danych), co skróciło czas oczekiwania na obsługę potwierdzonych roszczeń i zwiększyło przychody bez wysyłania klientom większej liczby wiadomości.",
+          "position": 0
+        },
+        {
+          "id": 2,
+          "text_en": "Led the migration of a core service of ~12 AWS Lambda functions to Kubernetes (Amazon EKS), with fewer incidents and lower running costs.",
+          "text_pl": "Kierowanie migracją kluczowego serwisu (ok. 12 funkcji AWS Lambda) na Kubernetes (Amazon EKS), co zmniejszyło liczbę incydentów i obniżyło koszty.",
+          "position": 1
+        },
+        {
+          "id": 3,
+          "text_en": "Designed and delivered a microservice for working with protected personal data (PII): reduced the load on the data store by caching and deduplicating requests, and built one shared flow for requesting the personal data the company legally needs from external partners, mostly online travel agencies (OTAs).",
+          "text_pl": "Zaprojektowanie i wdrożenie mikroserwisu do pracy z chronionymi danymi osobowymi (PII): zmniejszenie obciążenia magazynu danych dzięki cache'owaniu i deduplikacji zapytań oraz zbudowanie jednego wspólnego procesu pozyskiwania danych osobowych, których firma prawnie potrzebuje od partnerów zewnętrznych, głównie internetowych biur podróży (OTA).",
+          "position": 2
+        },
+        {
+          "id": 4,
+          "text_en": "Architected an asynchronous system that requests, fetches, stores and assigns the documents from online travel agencies that the operations team needs to handle each claim.",
+          "text_pl": "Opracowanie architektury asynchronicznego systemu, który wysyła prośby o dokumenty do internetowych biur podróży, a następnie pobiera je, przechowuje i przypisuje do spraw. Zespół operacyjny potrzebuje tych dokumentów do obsługi każdej sprawy.",
+          "position": 3
+        },
+        {
+          "id": 5,
+          "text_en": "Developed AI agent workflows that the team uses, including a configurable AI code reviewer that reports only confirmed findings, explained so developers learn from them.",
+          "text_pl": "Stworzenie workflowów opartych na agentach AI, z których korzysta zespół, m.in. konfigurowalnego narzędzia do code review opartego na AI, które zgłasza tylko potwierdzone uwagi, wyjaśnione tak, by programiści mogli się z nich uczyć.",
+          "position": 4
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "company": "Flyforsinkelse.dk",
+      "location_en": "Wrocław, Poland",
+      "location_pl": "Wrocław",
+      "roles": [
+        {
+          "id": 2,
+          "title": "Full-stack Developer",
+          "start_on": "2020-03-01",
+          "end_on": "2023-03-01"
+        },
+        {
+          "id": 3,
+          "title": "Ruby on Rails Developer",
+          "start_on": "2018-01-01",
+          "end_on": "2020-02-01"
+        },
+        {
+          "id": 4,
+          "title": "Junior Ruby on Rails Developer",
+          "start_on": "2017-04-01",
+          "end_on": "2017-12-01"
+        }
+      ],
+      "bullets": [
+        {
+          "id": 6,
+          "text_en": "Owned the product end to end as the main developer from 2018 (architecture, development, infrastructure and data) and set the technical direction for distributed external teams.",
+          "text_pl": "Od 2018 r. główny programista: odpowiedzialność za produkt od początku do końca (architektura, development, infrastruktura i dane) oraz wyznaczanie kierunku technicznego dla rozproszonych zespołów zewnętrznych.",
+          "position": 0
+        },
+        {
+          "id": 7,
+          "text_en": "Defined the shape of integrations with airlines, data providers, customer-support and CRM platforms (Zendesk) and internal tools, including the contracts that external teams built against.",
+          "text_pl": "Definiowanie kształtu integracji z liniami lotniczymi, dostawcami danych, platformami obsługi klienta i CRM (Zendesk) oraz narzędziami wewnętrznymi, w tym kontraktów, według których pracowały zespoły zewnętrzne.",
+          "position": 1
+        },
+        {
+          "id": 8,
+          "text_en": "Led cross-domain technical discussions between developers, operations and business stakeholders, turning business needs into technical plans.",
+          "text_pl": "Prowadzenie międzydomenowych dyskusji technicznych z udziałem programistów, zespołu operacyjnego i biznesu; przekładanie potrzeb biznesowych na plany techniczne.",
+          "position": 2
+        },
+        {
+          "id": 9,
+          "text_en": "Reviewed external teams' code and handled releases, monitoring and production incidents.",
+          "text_pl": "Code review pracy zespołów zewnętrznych, wdrożenia, monitoring i obsługa incydentów produkcyjnych.",
+          "position": 3
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "company": "Codica",
+      "location_en": "Kharkiv, Ukraine",
+      "location_pl": "Charków, Ukraina",
+      "roles": [
+        {
+          "id": 5,
+          "title": "Junior Ruby on Rails Developer",
+          "start_on": "2016-03-01",
+          "end_on": "2016-12-01"
+        }
+      ],
+      "bullets": [
+        {
+          "id": 10,
+          "text_en": "Built features in a versatile team across several projects, from an internal API-only microservice to a Flux-based React frontend for a fintech app.",
+          "text_pl": "Rozwój funkcji w wszechstronnym zespole w kilku projektach – od wewnętrznego mikroserwisu udostępniającego wyłącznie API po frontend w React oparty na architekturze Flux dla aplikacji fintech.",
+          "position": 0
+        }
+      ]
+    }
+  ],
+  "education": [
+    {
+      "id": 1,
+      "degree_en": "Master of Computer Science",
+      "degree_pl": "Magister informatyki",
+      "school_en": "Donetsk National University",
+      "school_pl": "Doniecki Uniwersytet Narodowy",
+      "start_year": 2011,
+      "end_year": 2015
+    }
+  ],
+  "skill_groups": [
+    {
+      "id": 1,
+      "name_en": "Languages & frameworks",
+      "name_pl": "Języki i frameworki",
+      "position": 0,
+      "skills": [
+        {
+          "id": 1,
+          "name_en": "Ruby",
+          "name_pl": null,
+          "position": 0
+        },
+        {
+          "id": 2,
+          "name_en": "Ruby on Rails",
+          "name_pl": null,
+          "position": 1
+        },
+        {
+          "id": 3,
+          "name_en": "Hotwire",
+          "name_pl": null,
+          "position": 2
+        },
+        {
+          "id": 4,
+          "name_en": "RSpec",
+          "name_pl": null,
+          "position": 3
+        },
+        {
+          "id": 5,
+          "name_en": "Sidekiq",
+          "name_pl": null,
+          "position": 4
+        },
+        {
+          "id": 6,
+          "name_en": "Go (Gin, gRPC)",
+          "name_pl": null,
+          "position": 5
+        },
+        {
+          "id": 7,
+          "name_en": "TypeScript",
+          "name_pl": null,
+          "position": 6
+        },
+        {
+          "id": 8,
+          "name_en": "JavaScript",
+          "name_pl": null,
+          "position": 7
+        },
+        {
+          "id": 9,
+          "name_en": "React",
+          "name_pl": null,
+          "position": 8
+        },
+        {
+          "id": 10,
+          "name_en": "SQL",
+          "name_pl": null,
+          "position": 9
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "name_en": "Architecture & APIs",
+      "name_pl": "Architektura i API",
+      "position": 1,
+      "skills": [
+        {
+          "id": 11,
+          "name_en": "microservices",
+          "name_pl": "mikroserwisy",
+          "position": 0
+        },
+        {
+          "id": 12,
+          "name_en": "event-driven architecture",
+          "name_pl": "architektura sterowana zdarzeniami (event-driven)",
+          "position": 1
+        },
+        {
+          "id": 13,
+          "name_en": "Domain-Driven Design (DDD)",
+          "name_pl": null,
+          "position": 2
+        },
+        {
+          "id": 14,
+          "name_en": "REST",
+          "name_pl": null,
+          "position": 3
+        },
+        {
+          "id": 15,
+          "name_en": "GraphQL",
+          "name_pl": null,
+          "position": 4
+        },
+        {
+          "id": 16,
+          "name_en": "OAuth 2.0",
+          "name_pl": null,
+          "position": 5
+        },
+        {
+          "id": 17,
+          "name_en": "RabbitMQ",
+          "name_pl": null,
+          "position": 6
+        },
+        {
+          "id": 18,
+          "name_en": "Amazon SQS",
+          "name_pl": null,
+          "position": 7
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "name_en": "Data",
+      "name_pl": "Dane",
+      "position": 2,
+      "skills": [
+        {
+          "id": 19,
+          "name_en": "PostgreSQL",
+          "name_pl": null,
+          "position": 0
+        },
+        {
+          "id": 20,
+          "name_en": "MySQL",
+          "name_pl": null,
+          "position": 1
+        },
+        {
+          "id": 21,
+          "name_en": "Redis",
+          "name_pl": null,
+          "position": 2
+        },
+        {
+          "id": 22,
+          "name_en": "DynamoDB",
+          "name_pl": null,
+          "position": 3
+        },
+        {
+          "id": 23,
+          "name_en": "Elasticsearch",
+          "name_pl": null,
+          "position": 4
+        },
+        {
+          "id": 24,
+          "name_en": "ClickHouse",
+          "name_pl": null,
+          "position": 5
+        },
+        {
+          "id": 25,
+          "name_en": "BigQuery",
+          "name_pl": null,
+          "position": 6
+        },
+        {
+          "id": 26,
+          "name_en": "Snowflake",
+          "name_pl": null,
+          "position": 7
+        },
+        {
+          "id": 27,
+          "name_en": "dbt",
+          "name_pl": null,
+          "position": 8
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "name_en": "Cloud & DevOps",
+      "name_pl": "Chmura i DevOps",
+      "position": 3,
+      "skills": [
+        {
+          "id": 28,
+          "name_en": "AWS (EC2, ECS, EKS, Lambda, S3, RDS, SNS)",
+          "name_pl": null,
+          "position": 0
+        },
+        {
+          "id": 29,
+          "name_en": "Docker",
+          "name_pl": null,
+          "position": 1
+        },
+        {
+          "id": 30,
+          "name_en": "Kubernetes",
+          "name_pl": null,
+          "position": 2
+        },
+        {
+          "id": 31,
+          "name_en": "Terraform",
+          "name_pl": null,
+          "position": 3
+        },
+        {
+          "id": 32,
+          "name_en": "GitHub Actions",
+          "name_pl": null,
+          "position": 4
+        },
+        {
+          "id": 33,
+          "name_en": "Datadog",
+          "name_pl": null,
+          "position": 5
+        },
+        {
+          "id": 34,
+          "name_en": "Grafana",
+          "name_pl": null,
+          "position": 6
+        },
+        {
+          "id": 35,
+          "name_en": "Sentry",
+          "name_pl": null,
+          "position": 7
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "name_en": "AI & practices",
+      "name_pl": "AI i praktyki",
+      "position": 4,
+      "skills": [
+        {
+          "id": 36,
+          "name_en": "AI coding agents (Claude Code, GitHub Copilot, OpenCode)",
+          "name_pl": "agenci AI do programowania (Claude Code, GitHub Copilot, OpenCode)",
+          "position": 0
+        },
+        {
+          "id": 37,
+          "name_en": "agentic workflows",
+          "name_pl": "workflowy agentowe (agentic workflows)",
+          "position": 1
+        },
+        {
+          "id": 38,
+          "name_en": "Test-Driven Development (TDD)",
+          "name_pl": null,
+          "position": 2
+        },
+        {
+          "id": 39,
+          "name_en": "Behaviour-Driven Development (BDD)",
+          "name_pl": null,
+          "position": 3
+        },
+        {
+          "id": 40,
+          "name_en": "SOLID principles",
+          "name_pl": "zasady SOLID",
+          "position": 4
+        },
+        {
+          "id": 41,
+          "name_en": "code review",
+          "name_pl": null,
+          "position": 5
+        },
+        {
+          "id": 42,
+          "name_en": "on-call and incident response",
+          "name_pl": "dyżury on-call i obsługa incydentów",
+          "position": 6
+        }
+      ]
+    }
+  ],
+  "languages": [
+    {
+      "id": 1,
+      "name_en": "English",
+      "name_pl": "angielski",
+      "level": "c1",
+      "position": 0
+    },
+    {
+      "id": 2,
+      "name_en": "Polish",
+      "name_pl": "polski",
+      "level": "b2",
+      "position": 1
+    },
+    {
+      "id": 3,
+      "name_en": "Ukrainian",
+      "name_pl": "ukraiński",
+      "level": "native",
+      "position": 2
+    },
+    {
+      "id": 4,
+      "name_en": "Russian",
+      "name_pl": "rosyjski",
+      "level": "native",
+      "position": 3
+    }
+  ],
+  "projects": [
+    {
+      "id": 1,
+      "name_en": "shchetkov.dev",
+      "name_pl": null,
+      "context_en": null,
+      "context_pl": null,
+      "description_en": "The site you're reading: a bilingual CV with a print-ready PDF, built test-first in small reviewed pull requests, from written specs and architecture decision records.",
+      "description_pl": "Strona, którą czytasz: dwujęzyczne CV z wersją PDF do druku, budowane metodą test-first, w małych pull requestach z code review, według spisanych specyfikacji i decyzji architektonicznych (ADR).",
+      "url": "https://github.com/vschetko/cv-app",
+      "position": 0,
+      "stack_items": [
+        {
+          "id": 1,
+          "name": "Ruby on Rails 8",
+          "position": 0
+        },
+        {
+          "id": 2,
+          "name": "Hotwire",
+          "position": 1
+        },
+        {
+          "id": 3,
+          "name": "SQLite",
+          "position": 2
+        },
+        {
+          "id": 4,
+          "name": "RSpec",
+          "position": 3
+        },
+        {
+          "id": 5,
+          "name": "Kamal",
+          "position": 4
+        },
+        {
+          "id": 6,
+          "name": "GitHub Actions",
+          "position": 5
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "name_en": "shipIT",
+      "name_pl": null,
+      "context_en": "In progress, coming soon",
+      "context_pl": "W trakcie tworzenia, wkrótce",
+      "description_en": "A puzzle game about shipping code, which I'm building now: each level hands you a code package, and you build a CI/CD pipeline that gets it to production without letting the bugs through.",
+      "description_pl": "Gra logiczna o wdrażaniu kodu, nad którą obecnie pracuję: każdy poziom daje paczkę kodu, a gracz buduje pipeline CI/CD, który dostarcza ją na produkcję, nie przepuszczając błędów.",
+      "url": null,
+      "position": 1,
+      "stack_items": [
+        {
+          "id": 7,
+          "name": "Go",
+          "position": 0
+        },
+        {
+          "id": 8,
+          "name": "TypeScript",
+          "position": 1
+        },
+        {
+          "id": 9,
+          "name": "React",
+          "position": 2
+        },
+        {
+          "id": 10,
+          "name": "PostgreSQL",
+          "position": 3
+        },
+        {
+          "id": 11,
+          "name": "Tailwind CSS",
+          "position": 4
+        },
+        {
+          "id": 12,
+          "name": "OpenTelemetry",
+          "position": 5
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "name_en": "Ticket preparation agent",
+      "name_pl": "Agent do przygotowania ticketów",
+      "context_en": "Internal tool at AirHelp",
+      "context_pl": "Narzędzie wewnętrzne w AirHelp",
+      "description_en": "An AI agent, started with a skill, that makes a Jira ticket ready for AI work, even one that starts half-empty: it gathers information from internal and external sources, assesses the tech stack, suggests how to implement the task and records all of it in the ticket, so each task keeps its context. It searches through MCP servers to save tokens.",
+      "description_pl": "Agent AI uruchamiany skillem, który przygotowuje ticket w Jirze do pracy z AI, nawet jeśli na początku jest w połowie pusty: zbiera informacje ze źródeł wewnętrznych i zewnętrznych, ocenia stos technologiczny, proponuje sposób implementacji i zapisuje to wszystko w tickecie, dzięki czemu każde zadanie zachowuje swój kontekst. Wyszukuje przez serwery MCP, oszczędzając tokeny.",
+      "url": null,
+      "position": 2,
+      "stack_items": [
+        {
+          "id": 13,
+          "name": "Claude Code",
+          "position": 0
+        },
+        {
+          "id": 14,
+          "name": "agent skills",
+          "position": 1
+        },
+        {
+          "id": 15,
+          "name": "MCP",
+          "position": 2
+        },
+        {
+          "id": 16,
+          "name": "Jira",
+          "position": 3
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "name_en": "Multi-agent development setup",
+      "name_pl": "System wieloagentowy do developmentu",
+      "context_en": "Internal tool at AirHelp",
+      "context_pl": "Narzędzie wewnętrzne w AirHelp",
+      "description_en": "Several AI agents working in parallel, each in its own git worktree, that create, assess, plan and implement tasks autonomously within shared constraints.",
+      "description_pl": "Kilka agentów AI pracujących równolegle, każdy w osobnym git worktree, które samodzielnie tworzą, oceniają, planują i implementują zadania w ramach wspólnych ograniczeń.",
+      "url": null,
+      "position": 3,
+      "stack_items": [
+        {
+          "id": 17,
+          "name": "Claude Code",
+          "position": 0
+        },
+        {
+          "id": 18,
+          "name": "Sentry",
+          "position": 1
+        },
+        {
+          "id": 19,
+          "name": "GitHub",
+          "position": 2
+        },
+        {
+          "id": 20,
+          "name": "RuboCop",
+          "position": 3
+        },
+        {
+          "id": 21,
+          "name": "CI/CD",
+          "position": 4
+        }
+      ]
+    }
+  ]
+}

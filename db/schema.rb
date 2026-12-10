@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_10_180001) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_10_190000) do
   create_table "base_cv_imported_sections", force: :cascade do |t|
     t.string "section", null: false
     t.datetime "created_at", null: false
@@ -105,6 +105,15 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_10_180001) do
     t.datetime "updated_at", null: false
   end
 
+  create_table "revisions", force: :cascade do |t|
+    t.json "snapshot", null: false
+    t.text "summary"
+    t.integer "restored_from_id"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["restored_from_id"], name: "index_revisions_on_restored_from_id"
+  end
+
   create_table "roles", force: :cascade do |t|
     t.integer "experience_id", null: false
     t.string "title", null: false
@@ -162,6 +171,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_10_180001) do
 
   add_foreign_key "bullets", "experiences"
   add_foreign_key "links", "profiles"
+  add_foreign_key "revisions", "revisions", column: "restored_from_id"
   add_foreign_key "roles", "experiences"
   add_foreign_key "sessions", "users"
   add_foreign_key "skills", "skill_groups"

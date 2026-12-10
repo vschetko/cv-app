@@ -42,6 +42,8 @@ class BaseCv
 
   def self.load(profile: ::Profile.instance) = new(profile:)
 
+  def self.content_changed_at = SECTION_MODELS.filter_map { |model| model.maximum(:updated_at) }.max
+
   def initialize(profile:)
     @record = profile
   end
@@ -69,7 +71,7 @@ class BaseCv
   def created_on = CREATED_ON
 
   def updated_on
-    @updated_on ||= SECTION_MODELS.filter_map { |model| model.maximum(:updated_at)&.to_date }.max || CREATED_ON
+    @updated_on ||= (Revision.maximum(:created_at) || self.class.content_changed_at)&.to_date || CREATED_ON
   end
 
   # Where the Owner works now, and as what: the Experience with a Role that
