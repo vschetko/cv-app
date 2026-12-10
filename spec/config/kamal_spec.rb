@@ -28,6 +28,10 @@ RSpec.describe "Kamal configuration" do
     expect(web_env(production)).to include("APP_HOST" => "shchetkov.dev", "SENTRY_ENVIRONMENT" => "production")
   end
 
+  it "gives a new container 60 seconds to boot, for the CV PDF render on boot, in production and Staging" do
+    expect([ config(nil), config("staging") ].map(&:deploy_timeout)).to eq([ 60, 60 ])
+  end
+
   it "deploys Staging as its own service, image and volume, with a memory cap" do
     staging = config("staging")
 
