@@ -16,8 +16,12 @@ _Avoid_: dashboard, backend, CMS
 The full CV everyone sees when no Variant applies. It is the single source of truth: every Variant is described as changes to it.
 _Avoid_: Master CV, default CV, main CV
 
+**Revision**:
+A saved state of the whole Base CV, recorded every time the Owner changes it. The Owner can restore any Revision, and restoring one records a new Revision. Variants have no Revisions.
+_Avoid_: Version, history, snapshot
+
 **Profile**:
-The owner's header details within the CV: name, headline, summary, location, email and Availability.
+The Owner's header details within the CV: name, headline, summary, location, work setup (remote, hybrid or relocation), email, Availability and links to their profiles elsewhere.
 _Avoid_: About, bio, CV (for the whole thing)
 
 **Live Widget**:
@@ -27,6 +31,18 @@ _Avoid_: Page extra, CV section
 **Variant**:
 A tailored version of the CV for one company, reached through that company's private link. There is at most one per company; applying to the same company again means editing it.
 _Avoid_: Application, per-company link, version
+
+**Experience**:
+One employer on the CV: the company, where the work was done, the Roles held there and the achievements written as bullets. Experiences are listed newest first.
+_Avoid_: Job, position, employment
+
+**Role**:
+A job title the Owner held at one employer over a period, from a start month to an end month, or to the present while it is current. One Experience can have several Roles, such as a promotion.
+_Avoid_: Position, title (for the whole period)
+
+**Skill**:
+One named technology or practice on the CV, such as "Go (Gin, gRPC)", listed within a skill group such as "Data". A Variant can Highlight or Hide a single Skill.
+_Avoid_: Tag, technology, chip
 
 **Project**:
 A piece of work the owner describes on the CV, with screenshots and links. It is part of the Base CV.
@@ -49,7 +65,7 @@ What the owner is building right now and when they expect to ship it.
 _Avoid_: Status, currently working on
 
 **Availability**:
-Whether the owner is open to new work. It is separate from Current Focus: either can be set without the other.
+Where the Owner stands on new work: open to work, open to offers, or employed, which shows their current job title and company. It is separate from Current Focus: either can be set without the other.
 _Avoid_: Status, open to work flag
 
 **CV PDF**:

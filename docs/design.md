@@ -158,7 +158,7 @@ Until the models exist, the Base CV's content is one YAML file in the repo, with
    - hardening: only the frameworks the app uses, a Content Security Policy and stricter headers (#57)
    - admin login with the Rails 8 generator, behind Cloudflare Access (#58)
    - Litestream to R2, before any content is entered in production (#59)
-6. **Base CV models, one section at a time:** each slice adds a model, its admin screen and the translation concern where needed, and moves that section's content from the YAML file into the database. Profile comes first; then Experience, Education, Skill, Project and Link. The CV PDF is then re-rendered by a job when content changes (ADR 0006)
+6. **Release 0.5.0: the Base CV is edited in the Admin area.** One issue per section, in this order: Profile, Experience, Skills, Education, Languages, Projects. Each adds its models, its admin page and its part of the import from `config/cv.yml`; the last one deletes the file. Then Revisions, snapshots of the whole Base CV that the Owner can restore (ADR 0009), and the CV PDF re-rendered on the server when content changes (ADR 0010)
 7. Variants: model, token URL, how they change the Base CV, preview, their own CV PDF and visit stats
 8. Current Focus line with the countdown
 9. GitHub widget (recurring job and cache)
