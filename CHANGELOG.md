@@ -23,6 +23,10 @@ versions are `0.MINOR.PATCH` (see [`docs/workflow.md`](docs/workflow.md#releases
 - The CV PDF is updated within seconds of a change to the CV.
 - The CV and its PDF leave out a section with nothing in it, and its link.
 
+### Fixed
+
+- On phones and tablets, the Download PDF button, the day/night switch and the links no longer stay highlighted after a tap, and a section title's "../" stays shown while the page scrolls.
+
 ## [0.4.0] - 2026-12-10
 
 ### Added

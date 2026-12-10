@@ -305,8 +305,10 @@ a {
   text-decoration-color: var(--cv-accent);
   text-underline-offset: 0.2em;
 
-  &:hover {
-    color: var(--cv-accent);
+  @media (hover: hover) {
+    &:hover {
+      color: var(--cv-accent);
+    }
   }
 }
 
@@ -452,11 +454,17 @@ a {
     text-box: trim-both cap alphabetic;
   }
 
-  &:hover,
   &:focus-visible,
   &:active {
     color: var(--cv-available);
     background: var(--cv-available-soft);
+  }
+
+  @media (hover: hover) {
+    &:hover {
+      color: var(--cv-available);
+      background: var(--cv-available-soft);
+    }
   }
 }
 
@@ -470,11 +478,17 @@ a {
   transition: transform 0.15s ease, color 0.15s, opacity 0.15s;
   -webkit-tap-highlight-color: transparent;
 
-  &:hover,
   &:focus-visible,
   &:active {
     opacity: 1;
     transform: scale(1.15);
+  }
+
+  @media (hover: hover) {
+    &:hover {
+      opacity: 1;
+      transform: scale(1.15);
+    }
   }
 }
 
@@ -489,7 +503,6 @@ a {
   transition: fill 0.15s;
 }
 
-.cv-contact-link:hover,
 .cv-contact-link:focus-visible,
 .cv-contact-link:active {
   .cv-icon-envelope {
@@ -507,6 +520,28 @@ a {
 
     .cv-icon-inner {
       fill: #fff;
+    }
+  }
+}
+
+@media (hover: hover) {
+  .cv-contact-link:hover {
+    .cv-icon-envelope {
+      color: var(--cv-accent);
+    }
+
+    /* GitHub's mark is black on light pages; on this dark one it turns white. */
+    .cv-icon-github {
+      color: var(--cv-heading);
+    }
+
+    /* LinkedIn's own colours: the blue square with a white "in". */
+    .cv-icon-linkedin {
+      color: #0a66c2;
+
+      .cv-icon-inner {
+        fill: #fff;
+      }
     }
   }
 }
@@ -533,11 +568,17 @@ a {
   .cv-contact-link-plain {
     font-size: 0.9rem;
 
-    &:hover,
     &:focus-visible,
     &:active {
       color: var(--cv-heading);
       transform: none;
+    }
+
+    @media (hover: hover) {
+      &:hover {
+        color: var(--cv-heading);
+        transform: none;
+      }
     }
 
     .cv-contact-text {
@@ -590,13 +631,15 @@ a {
       content: "~>";
     }
 
-    &:hover {
-      color: var(--cv-heading);
+    @media (hover: hover) {
+      &:hover {
+        color: var(--cv-heading);
 
-      &::before {
-        width: 3ch;
-        color: var(--cv-muted);
-        opacity: 1;
+        &::before {
+          width: 3ch;
+          color: var(--cv-muted);
+          opacity: 1;
+        }
       }
     }
 
@@ -668,10 +711,15 @@ a {
   }
 }
 
-a.cv-language-option:hover,
 a.cv-language-option:focus-visible,
 a.cv-language-option:active {
   color: var(--cv-heading);
+}
+
+@media (hover: hover) {
+  a.cv-language-option:hover {
+    color: var(--cv-heading);
+  }
 }
 
 .cv-language-separator {
@@ -694,10 +742,15 @@ a.cv-language-option:active {
     display: none;
   }
 
-  &:hover,
   &:focus-visible,
   &:active {
     color: var(--cv-heading);
+  }
+
+  @media (hover: hover) {
+    &:hover {
+      color: var(--cv-heading);
+    }
   }
 
   &:focus-visible {
@@ -868,14 +921,6 @@ a.cv-language-option:active {
 
   /* Each character's --i (position from the start) and --r (from the end)
      come from cv_path_hint, so a path of any length gets its delays. */
-}
-
-/* Touch screens: the section title's "../" waits until the page has stopped
-   scrolling (touch_focus_controller). */
-@media (hover: none) {
-  .is-scrolling section.is-highlighted h2 {
-    --path-open: 0;
-  }
 }
 
 .cv-summary {
@@ -1089,11 +1134,18 @@ a.cv-language-option:active {
     height: 1.35rem;
   }
 
-  &:hover,
   &:focus-visible {
     color: var(--cv-heading);
     opacity: 1;
     transform: scale(1.15);
+  }
+
+  @media (hover: hover) {
+    &:hover {
+      color: var(--cv-heading);
+      opacity: 1;
+      transform: scale(1.15);
+    }
   }
 }
 
@@ -1169,10 +1221,15 @@ a.cv-language-option:active {
   transition: color 0.15s;
   -webkit-tap-highlight-color: transparent;
 
-  &:hover,
   &:focus-visible,
   &:active {
     color: var(--cv-heading);
+  }
+
+  @media (hover: hover) {
+    &:hover {
+      color: var(--cv-heading);
+    }
   }
 
   &[hidden] {

@@ -53,6 +53,29 @@ RSpec.describe "Marks on touch screens", type: :system, js: true do
     expect(marks).to all(eq(0))
   end
 
+  it "keeps the highlighted title's path open while scrolling within its section" do
+    visit "/"
+    scroll_past("Data", offset: -40, from: 0)
+    expect(page).to have_css("section.is-highlighted", count: 1)
+    expect(page).to have_no_css("html.is-scrolling", visible: :all)
+
+    page.execute_script(<<~JS)
+      window.pathWhileScrolling = []
+      new MutationObserver(() => {
+        if (document.documentElement.classList.contains("is-scrolling")) {
+          const title = document.querySelector("section.is-highlighted h2")
+          window.pathWhileScrolling.push(getComputedStyle(title).getPropertyValue("--path-open").trim())
+        }
+      }).observe(document.documentElement, { attributeFilter: ["class"] })
+    JS
+    scroll_past("Data", offset: -20, from: 0)
+
+    expect(page).to have_no_css("html.is-scrolling", visible: :all)
+    paths = page.evaluate_script("window.pathWhileScrolling")
+    expect(paths).not_to be_empty
+    expect(paths).to all(eq("1"))
+  end
+
   it "after scrolling down, marks the first group that starts on screen" do
     visit "/"
     scroll_past("Data", offset: 20, from: -300) # Data's top is cut off by 20px
