@@ -68,4 +68,27 @@ RSpec.describe "Editing Skills in the Admin area", type: :system, js: true do
     expect(page).to have_css("[role=alert]", text: "Skill group 3: Add at least one Skill, or remove the group")
     expect(SkillGroup.find_by!(name_en: "Data").skills.count).to eq(9)
   end
+
+  it "still saves after a failed save that came back with a removed group holding a blank Skill" do
+    within(group("Data")) do
+      click_button "Add Skill"
+      click_button "Remove group"
+    end
+    within(group("Cloud & DevOps")) do
+      all(".admin-skill").size.times { within(first(".admin-skill")) { click_button "Remove Skill" } }
+    end
+    click_button "Save"
+    expect(page).to have_css("[role=alert]", text: "Add at least one Skill")
+
+    within(group("Cloud & DevOps")) do
+      click_button "Add Skill"
+      fill_in "Skill (EN)", with: "Docker"
+    end
+    click_button "Save"
+
+    expect(page).to have_css(".admin-flash-notice", text: "Saved")
+    expect(SkillGroup.pluck(:name_en)).to include("Cloud & DevOps")
+    expect(SkillGroup.pluck(:name_en)).not_to include("Data")
+    expect(SkillGroup.find_by!(name_en: "Cloud & DevOps").skills.pluck(:name_en)).to eq([ "Docker" ])
+  end
 end
