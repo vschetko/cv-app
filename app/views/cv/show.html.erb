@@ -9,9 +9,9 @@
     <h1><%= profile.name %></h1>
     <p class="cv-headline"><%= profile.headline %></p>
     <p class="cv-location"><%= profile.location %> · <%= profile.work_setup %></p>
-    <p class="cv-availability"><%= profile.availability %></p>
+    <p class="<%= class_names("cv-availability", "cv-availability-open": profile.availability.open_to_work?) %>"><%= profile.availability.text %></p>
 
-    <% user, domain = profile.email.split("@", 2) %>
+    <% user, domain = profile.email_user, profile.email_domain %>
     <%# Icons on screen; in print (the CV PDF) the address and URL show as text,
         because ATS parsers read text, not icons. The text also names the links
         for screen readers. %>
@@ -25,8 +25,8 @@
       </li>
       <% profile.links.each do |link| %>
         <li>
-          <%= link_to link.url, class: "cv-contact-link", rel: "me", title: link.label do %>
-            <%= render "cv/icons/#{link.icon}" if link.icon.in?(%w[linkedin github]) %>
+          <%= link_to link.url, class: class_names("cv-contact-link", "cv-contact-link-plain": link.icon.nil?), rel: "me", title: link.label do %>
+            <%= render "cv/icons/#{link.icon}" if link.icon %>
             <span class="cv-contact-text"><%= link.label %>: <%= link.display %></span>
           <% end %>
         </li>

@@ -1,8 +1,9 @@
 # The Base CV: the full CV everyone sees when no Variant applies.
 #
-# Until the content models and the admin area exist, its content is the YAML
-# file config/cv.yml (see docs/design.md, "Content model"). Views talk only to
-# this object, so the models can replace the file without changing them.
+# The Profile comes from the database; the other sections still come from the
+# YAML file config/cv.yml until their models exist (see docs/design.md,
+# "Content model"). Views talk only to this object, so the models can replace
+# the file without changing them.
 #
 # Translated fields are stored as `<field>_en` / `<field>_pl` pairs (ADR 0002)
 # and read in the current locale; a missing or empty Polish value falls back
@@ -10,7 +11,14 @@
 class BaseCv
   CONTENT_PATH = Rails.root.join("config/cv.yml")
 
-  Profile = Data.define(:name, :headline, :location, :work_setup, :availability, :email, :links)
+  Profile = Data.define(:first_name, :last_name, :headline, :location, :work_setup, :availability, :email, :links) do
+    def name = "#{first_name} #{last_name}"
+    def email_user = email.split("@", 2).first
+    def email_domain = email.split("@", 2).last
+  end
+  Availability = Data.define(:state, :text) do
+    def open_to_work? = state == "open_to_work"
+  end
   Link = Data.define(:label, :url, :display, :icon)
   SkillGroup = Data.define(:name, :items)
   Experience = Data.define(:company, :location, :roles, :bullets)
@@ -25,39 +33,43 @@ class BaseCv
     def current? = end_on.nil?
   end
 
-  def self.load(path = CONTENT_PATH)
-    new(YAML.safe_load_file(path))
+  def self.load(path = CONTENT_PATH, profile: ::Profile.instance)
+    new(YAML.safe_load_file(path), profile:)
   end
 
-  def initialize(content)
+  def self.from_file(path = CONTENT_PATH) = new(YAML.safe_load_file(path), profile: nil)
+  def self.current_role(path = CONTENT_PATH) = from_file(path).current_role
+
+  def initialize(content, profile:)
     @content = content
+    @record = profile
   end
 
   def profile
-    data = @content.fetch("profile")
-    Profile.new(
-      name: data.fetch("name"),
-      headline: translated(data, "headline"),
-      location: translated(data, "location"),
-      work_setup: translated(data, "work_setup"),
-      availability: translated(data, "availability"),
-      email: data.fetch("email"),
-      links: data.fetch("links", []).map { |link| build_link(link) }
+    (@profiles ||= {})[I18n.locale] ||= Profile.new(
+      first_name: @record.first_name,
+      last_name: @record.last_name,
+      headline: @record.headline,
+      location: @record.location,
+      work_setup: @record.work_setup,
+      availability: availability,
+      email: @record.email,
+      links: @record.links.map { |link| Link.new(label: link.label, url: link.url, display: link.display, icon: link.icon) }
     )
   end
 
-  def meta_description = translated(@content, "meta_description")
+  def meta_description = @record.meta_description
+  def summary = @record.summary
 
-  # First published and last changed, as dates ("YYYY-MM-DD" in the file).
   def created_on = Date.iso8601(@content.fetch("created"))
-  def updated_on = Date.iso8601(@content.fetch("updated"))
 
-  def summary = translated(@content, "summary")
+  def updated_on = [ @record.updated_at.to_date, Date.iso8601(@content.fetch("updated")) ].max
 
   # Where the owner works now, and as what: the experience whose latest role
   # hasn't ended.
   def current_experience = experiences.find { |experience| experience.roles.first.current? }
   def current_role = current_experience&.roles&.first
+  def current_job = current_role && "#{current_role.title} @ #{current_experience.company}"
 
   def skill_groups
     @content.fetch("skills", []).map do |group|
@@ -117,8 +129,13 @@ class BaseCv
     data["#{field}_en"]
   end
 
-  def build_link(link)
-    Link.new(label: link.fetch("label"), url: link.fetch("url"), display: link.fetch("display"), icon: link["icon"])
+  def availability
+    if @record.employed? && current_job
+      Availability.new(state: "employed", text: current_job)
+    else
+      state = @record.employed? ? "open_to_offers" : @record.availability
+      Availability.new(state:, text: I18n.t("cv.availability.#{state}"))
+    end
   end
 
   def build_role(role)

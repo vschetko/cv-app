@@ -1,5 +1,5 @@
 namespace :staging do
-  desc "Empty Staging's databases and create the Owner's account again (Staging only)"
+  desc "Empty Staging's databases, import the Base CV and create the Owner's account again (Staging only)"
   task :reset do
     host = "staging.shchetkov.dev"
     abort "staging:reset runs only on Staging (APP_HOST=#{host}); here APP_HOST is #{ENV["APP_HOST"].inspect}." unless ENV["APP_HOST"] == host
@@ -21,6 +21,7 @@ namespace :staging do
 
       puts user.errors.full_messages
     end
-    puts "Staging is empty; #{user.email_address} can sign in at https://#{host}/admin."
+    BaseCv::Import.call
+    puts "Staging holds only the Base CV from config/cv.yml; #{user.email_address} can sign in at https://#{host}/admin."
   end
 end

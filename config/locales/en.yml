@@ -1,4 +1,11 @@
 en:
+  activerecord:
+    errors:
+      models:
+        profile:
+          attributes:
+            availability:
+              employed_without_current_role: can be Employed only while a current Role exists
   date:
     formats:
       month_year: "%b %Y"
@@ -8,6 +15,9 @@ en:
     email_title: Email
     download_pdf: Download PDF
     present: Present
+    availability:
+      open_to_work: Open to work
+      open_to_offers: Open to offers
     updated: Updated
     project_source: Source code of %{name} on GitHub
     website: Website

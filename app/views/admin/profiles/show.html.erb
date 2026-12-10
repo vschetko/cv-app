@@ -1,0 +1,90 @@
+<% content_for :title, "Profile" %>
+<% content_for :wide, true %>
+
+<div class="admin-heading">
+  <h1>Profile</h1>
+  <%= link_to "View the CV", root_path, target: "_blank", rel: "noopener", class: "admin-link-out" %>
+</div>
+
+<% if @profile.errors.any? %>
+  <div class="admin-flash admin-flash-alert" role="alert">
+    <p>The Profile wasn't saved:</p>
+    <ul>
+      <% @profile.errors.full_messages.each do |message| %>
+        <li><%= message %></li>
+      <% end %>
+    </ul>
+  </div>
+<% end %>
+
+<%= form_with model: @profile, url: admin_profile_path, method: :patch, class: "admin-form" do |form| %>
+  <fieldset class="admin-fieldset">
+    <legend>Owner</legend>
+    <div class="admin-pair">
+      <div class="admin-field">
+        <%= form.label :first_name %>
+        <%= form.text_field :first_name, required: true %>
+      </div>
+      <div class="admin-field">
+        <%= form.label :last_name %>
+        <%= form.text_field :last_name, required: true %>
+      </div>
+    </div>
+    <div class="admin-field">
+      <%= form.label :email %>
+      <%= form.email_field :email, required: true %>
+    </div>
+  </fieldset>
+
+  <fieldset class="admin-fieldset">
+    <legend>Availability</legend>
+    <% Profile::AVAILABILITIES.each do |state| %>
+      <% disabled = state == "employed" && @current_job.nil? && !@profile.employed? %>
+      <div class="admin-choice">
+        <%= form.radio_button :availability, state, disabled: disabled %>
+        <%= form.label :availability, value: state do %>
+          <%= state == "employed" ? "Employed" : t("cv.availability.#{state}", locale: :en) %>
+          <% if state == "employed" %>
+            <span class="admin-hint"><%= @current_job ? "shows “#{@current_job}”" : "needs a current Role" %></span>
+          <% end %>
+        <% end %>
+      </div>
+    <% end %>
+  </fieldset>
+
+  <fieldset class="admin-fieldset">
+    <legend>Text</legend>
+    <p class="admin-hint">Polish is optional: a blank field shows the English text.</p>
+    <% Admin::ProfilesController::TRANSLATED_FIELDS.each do |field| %>
+      <div class="admin-pair">
+        <% %w[en pl].each do |locale| %>
+          <div class="admin-field" lang="<%= locale %>">
+            <%= form.label :"#{field}_#{locale}", "#{Profile.human_attribute_name(field)} (#{locale.upcase})" %>
+            <% if field.in?(%i[summary meta_description]) %>
+              <%= form.text_area :"#{field}_#{locale}", rows: field == :summary ? 8 : 3, required: locale == "en" %>
+            <% else %>
+              <%= form.text_field :"#{field}_#{locale}", required: locale == "en" %>
+            <% end %>
+          </div>
+        <% end %>
+      </div>
+    <% end %>
+  </fieldset>
+
+  <fieldset class="admin-fieldset" data-controller="profile-links">
+    <legend>Links</legend>
+    <div data-profile-links-target="list">
+      <%= form.fields_for :links, include_id: false do |link_form| %>
+        <%= render "link", form: link_form %>
+      <% end %>
+    </div>
+    <template data-profile-links-target="template">
+      <%= form.fields_for :links, Link.new, child_index: "NEW_LINK", include_id: false do |link_form| %>
+        <%= render "link", form: link_form %>
+      <% end %>
+    </template>
+    <button type="button" class="admin-button admin-button-quiet" data-action="profile-links#add">Add link</button>
+  </fieldset>
+
+  <%= form.submit "Save", class: "admin-button" %>
+<% end %>

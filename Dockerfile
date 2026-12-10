@@ -65,7 +65,7 @@ RUN apt-get update -qq && \
 
 RUN bundle install
 
-RUN SECRET_KEY_BASE_DUMMY=1 BROWSER_PATH=/usr/bin/chromium ./bin/rails cv:pdf
+RUN SECRET_KEY_BASE_DUMMY=1 BROWSER_PATH=/usr/bin/chromium ./bin/rails db:prepare cv:import cv:pdf
 
 
 # Final stage for app image

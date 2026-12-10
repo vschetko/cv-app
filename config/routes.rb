@@ -18,5 +18,6 @@ Rails.application.routes.draw do
   namespace :admin do
     root "dashboard#show"
     resource :session, only: %i[ new create destroy ]
+    resource :profile, only: %i[ show update ]
   end
 end

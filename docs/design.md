@@ -59,9 +59,14 @@ A personal website that works as a business card. It shows a live CV, has a Vari
 
 All content is edited in the admin area and stored in the database, so updates go live without a deploy.
 
-Until the models exist, the Base CV's content is one YAML file in the repo, with `_en`/`_pl` field pairs as in ADR 0002 and the same PL→EN fallback. The views read it through a small plain Ruby object, so the models can replace the file later without changing the views. Changing the content then means a deploy.
+The views read the Base CV through one plain Ruby object, `BaseCv`, so each section can move from the YAML file `config/cv.yml` into the database without changing them. During 0.5.0 the sections move one by one: the **Profile** is in the database and edited at `/admin/profile`; the other sections are still read from the file, with `_en`/`_pl` field pairs as in ADR 0002 and the same PL→EN fallback, and changing them still means a deploy.
 
-- Models: `Profile` (name, headline, summary, location, email and Availability, an "open to work" flag), `Experience`, `Education`, `Skill`, `Project`, `Link`, `CurrentFocus`
+- **Import on deploy**: `bin/rails cv:import` copies each section from `config/cv.yml` into its table only when that table is empty, so running it again changes nothing and never overwrites the Owner's edits. `bin/docker-entrypoint` runs it right after `db:prepare`, so a new database (production, Staging after `staging:reset`, a fresh development setup through `db/seeds.rb`) never shows an empty CV. The imported rows keep the file's `updated` date as their change time.
+- **The "Updated" date** (footer, sitemap `lastmod`, JSON-LD `dateModified`) is the later of the Profile's last change and the file's `updated` date. Editing or removing a Link moves the Profile's change time too. Revisions (#78) replace this with the time of the latest Revision.
+- **Profile**: one record, never more (a unique guard column with a check constraint). First and last name, email, Availability, and headline, location, work setup, summary and meta description as `_en`/`_pl` columns; English and the email are required, Polish is optional.
+- **Availability**: `open_to_work`, `open_to_offers` or `employed`, with fixed wording in the locale files (`cv.availability.*`). Open to work has a green mark on the page and is text only in the PDF; Open to offers is plain; Employed shows "title @ company" from the current Role, can only be chosen while a current Role exists, and shows the Open to offers wording if that Role later ends.
+- **Link**: belongs to the Profile, ordered by hand (`position`); a label, an http(s) URL, display text and an icon from a fixed set (LinkedIn, GitHub or none).
+- Models still to come: `Experience`, `Education`, `Skill`, `Project`, `CurrentFocus`
 - Each list model has an explicit ordering; description fields hold Markdown
 - Translations (see ADR 0002): explicit `*_en` and `*_pl` columns, read through a small hand-written concern, so `record.title` returns the current locale's value. A missing PL value falls back to EN.
 - `CurrentFocus`: text in EN and PL and an `eta_at` timestamp
