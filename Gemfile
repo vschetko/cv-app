@@ -39,10 +39,7 @@ gem "thruster", require: false
 gem "sentry-ruby", "~> 7.3"
 gem "sentry-rails", "~> 7.3"
 
-group :pdf do
-  gem "ferrum", require: false
-  gem "pdf-reader", require: false
-end
+gem "ferrum", require: false
 
 group :development, :test do
   # See https://guides.rubyonrails.org/debugging_rails_applications.html#debugging-with-the-debug-gem
@@ -74,4 +71,5 @@ group :test do
   # Use system testing [https://guides.rubyonrails.org/testing.html#system-testing]
   gem "capybara"
   gem "selenium-webdriver"
+  gem "pdf-reader", require: false
 end

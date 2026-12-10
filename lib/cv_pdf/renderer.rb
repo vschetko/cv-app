@@ -4,7 +4,6 @@ require "puma/server"
 
 class CvPdf
   class Renderer
-    HOST = "shchetkov.dev"
     FONT = "Inter"
     FONT_WEIGHTS = [ 400, 600, 700 ].freeze
     FONT_SAMPLE = "Aął"
@@ -50,7 +49,8 @@ class CvPdf
     private
 
     def serve
-      app = ->(env) { @app.call(env.merge("HTTP_HOST" => HOST, "HTTP_X_FORWARDED_PROTO" => "https")) }
+      host = ENV.fetch("APP_HOST", "shchetkov.dev")
+      app = ->(env) { @app.call(env.merge("HTTP_HOST" => host, "HTTP_X_FORWARDED_PROTO" => "https")) }
       server = Puma::Server.new(app, nil, min_threads: 1, max_threads: 4, log_writer: Puma::LogWriter.null)
       server.add_tcp_listener("127.0.0.1", 0)
       server.run
@@ -61,7 +61,7 @@ class CvPdf
 
     def browse
       browser = Ferrum::Browser.new(timeout: @timeout, process_timeout: @timeout, browser_path: ENV["BROWSER_PATH"],
-        browser_options: Process.uid.zero? ? { "no-sandbox" => nil } : {})
+        browser_options: { "no-sandbox" => nil })
       yield browser.create_page
     ensure
       browser&.quit

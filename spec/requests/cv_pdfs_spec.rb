@@ -1,12 +1,7 @@
 require "rails_helper"
 
 RSpec.describe "CV PDF download", type: :request do
-  let(:directory) { Pathname(Dir.mktmpdir) }
-
-  before { stub_const("CvPdf::DIRECTORY", directory) }
-  after { FileUtils.remove_entry(directory) }
-
-  def store(locale, content) = directory.join("#{locale}.pdf").write(content)
+  def store(locale, content) = CvPdf.path(locale).write(content)
 
   it "downloads the English CV PDF from /cv.pdf" do
     store("en", "%PDF-en")

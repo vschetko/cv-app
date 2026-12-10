@@ -24,7 +24,7 @@ RUN apt-get update -qq && \
 ENV RAILS_ENV="production" \
     BUNDLE_DEPLOYMENT="1" \
     BUNDLE_PATH="/usr/local/bundle" \
-    BUNDLE_WITHOUT="development:pdf" \
+    BUNDLE_WITHOUT="development" \
     LD_PRELOAD="/usr/local/lib/libjemalloc.so"
 
 # Throw-away build stage to reduce size of final image
@@ -55,21 +55,15 @@ RUN bundle exec bootsnap precompile -j 1 app/ lib/
 RUN SECRET_KEY_BASE_DUMMY=1 ./bin/rails assets:precompile
 
 
-FROM build AS pdf
-
-ENV BUNDLE_WITHOUT="development"
-
-RUN apt-get update -qq && \
-    apt-get install --no-install-recommends -y chromium && \
-    rm -rf /var/lib/apt/lists /var/cache/apt/archives
-
-RUN bundle install
-
-RUN SECRET_KEY_BASE_DUMMY=1 BROWSER_PATH=/usr/bin/chromium ./bin/rails db:prepare cv:import cv:pdf
-
-
 # Final stage for app image
 FROM base
+
+# Install headless Chromium for rendering the CV PDF
+RUN apt-get update -qq && \
+    apt-get install --no-install-recommends -y chromium-headless-shell && \
+    rm -rf /var/lib/apt/lists /var/cache/apt/archives
+
+ENV BROWSER_PATH="/usr/bin/chromium-headless-shell"
 
 # Run and own only the runtime files as a non-root user for security
 RUN groupadd --system --gid 1000 rails && \
@@ -79,9 +73,8 @@ USER 1000:1000
 # Copy built artifacts: gems, application
 COPY --chown=rails:rails --from=build "${BUNDLE_PATH}" "${BUNDLE_PATH}"
 COPY --chown=rails:rails --from=build /rails /rails
-COPY --chown=rails:rails --from=pdf /rails/generated/cv /rails/generated/cv
 
-# Entrypoint prepares the database.
+# Entrypoint prepares the database and the CV PDF.
 ENTRYPOINT ["/rails/bin/docker-entrypoint"]
 
 # Start server via Thruster by default, this can be overwritten at runtime
