@@ -2,6 +2,10 @@ en:
   activerecord:
     errors:
       models:
+        education:
+          attributes:
+            end_year:
+              before_start_year: can't be before the start year
         profile:
           attributes:
             availability:
