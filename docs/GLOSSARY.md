@@ -40,6 +40,10 @@ _Avoid_: Job, position, employment
 A job title the Owner held at one employer over a period, from a start month to an end month, or to the present while it is current. One Experience can have several Roles, such as a promotion. The title is not translated: job titles stay English on both CVs.
 _Avoid_: Position, title (for the whole period)
 
+**Education**:
+One degree on the CV: the degree, the school, and the years it started and ended. Education is listed newest first, by end year.
+_Avoid_: Degree (for the whole entry), school, qualification
+
 **Skill**:
 One named technology or practice on the CV, such as "Go (Gin, gRPC)", listed within a skill group such as "Data". A Variant can Highlight or Hide a single Skill.
 _Avoid_: Tag, technology, chip

@@ -28,6 +28,18 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_10_160003) do
     t.index ["experience_id"], name: "index_bullets_on_experience_id"
   end
 
+  create_table "educations", force: :cascade do |t|
+    t.string "degree_en", null: false
+    t.string "degree_pl"
+    t.string "school_en", null: false
+    t.string "school_pl"
+    t.integer "start_year", null: false
+    t.integer "end_year", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.check_constraint "end_year >= start_year", name: "educations_years_in_order"
+  end
+
   create_table "experiences", force: :cascade do |t|
     t.string "company", null: false
     t.string "location_en", null: false
