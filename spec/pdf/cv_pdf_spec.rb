@@ -35,6 +35,7 @@ RSpec.describe "CV PDF" do
     Education.delete_all
     SkillGroup.destroy_all
     Language.delete_all
+    Project.destroy_all
   end
 
   def file(locale) = File.join(@directory, "#{locale}.pdf")

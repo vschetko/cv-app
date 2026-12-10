@@ -3,8 +3,9 @@ class BaseCv::Import
     %w[headline location work_setup summary meta_description].flat_map { |field| [ "#{field}_en", "#{field}_pl" ] }
   LINK_FIELDS = %w[label url display icon].freeze
   EDUCATION_FIELDS = %w[degree_en degree_pl school_en school_pl].freeze
-  SKILL_SEPARATOR = /[,·](?![^()]*\))/
+  LIST_SEPARATOR = /[,·](?![^()]*\))/
   LANGUAGE_FIELDS = %w[name_en name_pl level].freeze
+  PROJECT_FIELDS = %w[name_en name_pl context_en context_pl description_en description_pl url].freeze
 
   Error = Class.new(StandardError)
 
@@ -23,6 +24,7 @@ class BaseCv::Import
       imported << "Education" if import_section("Education", Education) { import_education }
       imported << "Skills" if import_section("Skills", SkillGroup) { import_skills }
       imported << "Languages" if import_section("Languages", Language) { import_languages }
+      imported << "Projects" if import_section("Projects", Project) { import_projects }
     end
     imported
   end
@@ -95,8 +97,8 @@ class BaseCv::Import
   end
 
   def skill_pairs(group)
-    english = skill_names(group.fetch("items_en"))
-    polish = skill_names(group["items_pl"])
+    english = list_names(group.fetch("items_en"))
+    polish = list_names(group["items_pl"])
     if polish.any? && polish.size != english.size
       raise Error, "Skill group #{group.fetch("group_en")} has #{english.size} English and #{polish.size} Polish Skills; " \
         "they are paired by position, so the counts must match"
@@ -105,7 +107,7 @@ class BaseCv::Import
     english.zip(polish)
   end
 
-  def skill_names(text) = text.to_s.split(SKILL_SEPARATOR).map(&:strip).reject(&:empty?)
+  def list_names(text) = text.to_s.split(LIST_SEPARATOR).map(&:strip).reject(&:empty?)
 
   def polish(english, polish) = (polish unless polish == english)
 
@@ -117,6 +119,17 @@ class BaseCv::Import
       end
 
       Language.create!(**entry.slice(*LANGUAGE_FIELDS).symbolize_keys, position:, **timestamps)
+    end
+  end
+
+  def import_projects
+    Project.no_touching do
+      @content.fetch("projects", []).each_with_index do |entry, position|
+        Project.create!(**entry.slice(*PROJECT_FIELDS).symbolize_keys, position:, **timestamps,
+          stack_items_attributes: list_names(entry["stack"]).each_with_index.map do |name, item_position|
+            { name:, position: item_position, **timestamps }
+          end)
+      end
     end
   end
 

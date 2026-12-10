@@ -200,11 +200,13 @@
               <% end %>
               <%= project.name %><% if project.context %> <%= cv_aside(project.context) %><% end %></h3>
             <p class="cv-project-description"><%= project.description %></p>
-            <ul class="cv-chips">
-              <% cv_skill_items(project.stack).each do |item| %>
-                <%= cv_chip(item) %>
-              <% end %>
-            </ul>
+            <% if project.stack.any? %>
+              <ul class="cv-chips">
+                <% project.stack.each do |item| %>
+                  <%= cv_chip(item) %>
+                <% end %>
+              </ul>
+            <% end %>
           </article>
         <% end %>
       </div>

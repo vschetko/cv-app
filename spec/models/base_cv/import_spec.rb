@@ -80,12 +80,25 @@ RSpec.describe BaseCv::Import do
       .to eq(yaml.fetch("languages").each_with_index.map { |entry, position| { **entry.slice("name_en", "name_pl", "level"), "position" => position } })
   end
 
+  it "copies the Projects in the file's order, splitting each stack into items at the commas outside brackets" do
+    expect(described_class.call).to include("Projects")
+
+    data = yaml.fetch("projects")
+    projects = Project.ordered.includes(:stack_items)
+    fields = %w[name_en name_pl context_en context_pl description_en description_pl url]
+    expect(projects.map { |project| project.slice(*fields, "position") })
+      .to eq(data.each_with_index.map { |entry, position| { **fields.index_with { entry[_1] }, "position" => position } })
+    expect(projects.map { |project| project.stack_items.map(&:name).join(", ") }).to eq(data.map { _1["stack"] })
+    expect(projects.first.stack_items.map(&:name)).to eq([ "Ruby on Rails 8", "Hotwire", "SQLite", "RSpec", "Kamal", "GitHub Actions" ])
+    projects.each { |project| expect(project.stack_items.map(&:position)).to eq((0...project.stack_items.size).to_a) }
+  end
+
   it "keeps the file's date as the imported rows' change time" do
     described_class.call
 
     changed_at = Time.zone.parse(yaml.fetch("updated"))
     expect(Profile.instance).to have_attributes(created_at: changed_at, updated_at: changed_at)
-    [ Link, Experience, Role, Bullet, Education, SkillGroup, Skill, Language ].each do |model|
+    [ Link, Experience, Role, Bullet, Education, SkillGroup, Skill, Language, Project, StackItem ].each do |model|
       expect(model.pluck(:created_at, :updated_at).flatten.uniq).to eq([ changed_at ])
     end
   end
@@ -94,7 +107,7 @@ RSpec.describe BaseCv::Import do
     described_class.call
 
     expect { expect(described_class.call).to eq([]) }
-      .not_to(change { [ Profile, Link, Experience, Role, Bullet, Education, SkillGroup, Skill, Language ].map { _1.pluck(:id, :updated_at) } })
+      .not_to(change { [ Profile, Link, Experience, Role, Bullet, Education, SkillGroup, Skill, Language, Project, StackItem ].map { _1.pluck(:id, :updated_at) } })
   end
 
   it "doesn't bring back Experiences the Owner deleted" do
@@ -129,7 +142,7 @@ RSpec.describe BaseCv::Import do
     end
 
     it "imports it, as the file's current Role is imported first" do
-      expect(described_class.call).to contain_exactly("Profile", "Experience", "Education", "Skills", "Languages")
+      expect(described_class.call).to contain_exactly("Profile", "Experience", "Education", "Skills", "Languages", "Projects")
       expect(Profile.instance).to be_employed
     end
   end
@@ -137,7 +150,7 @@ RSpec.describe BaseCv::Import do
   it "never adds to Experiences the Owner already has" do
     create(:experience, company: "Edited")
 
-    expect(described_class.call).to eq(%w[Profile Education Skills Languages])
+    expect(described_class.call).to eq(%w[Profile Education Skills Languages Projects])
     expect(Experience.pluck(:company)).to eq([ "Edited" ])
   end
 
@@ -189,6 +202,21 @@ RSpec.describe BaseCv::Import do
 
     expect(described_class.call).to eq([])
     expect(Language.count).to eq(0)
+  end
+
+  it "doesn't bring back Projects the Owner deleted" do
+    described_class.call
+    Project.destroy_all
+
+    expect(described_class.call).to eq([])
+    expect(StackItem.count).to eq(0)
+  end
+
+  it "never adds to Projects the Owner has edited" do
+    create(:project, name_en: "Edited")
+
+    expect(described_class.call).not_to include("Projects")
+    expect(Project.pluck(:name_en)).to eq([ "Edited" ])
   end
 
   it "never adds to Languages the Owner has edited" do

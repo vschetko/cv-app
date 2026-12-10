@@ -1,17 +1,16 @@
 # The Base CV: the full CV everyone sees when no Variant applies.
 #
-# The Profile, the Skills, the Experiences, Education and Languages come from the
-# database; the other sections still come from the YAML file config/cv.yml
-# until their models exist (see docs/design.md, "Content model"). Views talk
-# only to this object, so the models can replace the file without changing
-# them. An Experience without Roles is left out.
+# Every section comes from the database; the YAML file config/cv.yml still
+# holds the created and updated dates and the consent line (see
+# docs/design.md, "Content model"). Views talk only to this object. An
+# Experience without Roles is left out.
 #
 # Translated fields are stored as `<field>_en` / `<field>_pl` pairs (ADR 0002)
 # and read in the current locale; a missing or empty Polish value falls back
 # to English.
 class BaseCv
   CONTENT_PATH = Rails.root.join("config/cv.yml")
-  SECTION_MODELS = [ ::Profile, ::Experience, ::Education, ::SkillGroup, ::Language ].freeze
+  SECTION_MODELS = [ ::Profile, ::Experience, ::Education, ::SkillGroup, ::Language, ::Project ].freeze
   SECTIONS = {
     "summary" => :summary, "skills" => :skill_groups, "experience" => :experiences,
     "education" => :education, "languages" => :languages, "projects" => :projects
@@ -103,14 +102,9 @@ class BaseCv
   end
 
   def projects
-    @content.fetch("projects", []).map do |project|
-      Project.new(
-        name: translated(project, "name"),
-        context: translated(project, "context"),
-        description: translated(project, "description"),
-        stack: project.fetch("stack"),
-        url: project["url"]
-      )
+    (@projects ||= {})[I18n.locale] ||= ::Project.ordered.includes(:stack_items).map do |project|
+      Project.new(name: project.name, context: project.context, description: project.description,
+        stack: project.stack_items.map(&:name), url: project.url)
     end
   end
 

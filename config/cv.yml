@@ -1,8 +1,6 @@
-# Content of the Base CV (see docs/design.md, "Content model"). The profile,
-# the skills, the experiences, education and languages are copied into the
-# database by `bin/rails cv:import`, each section once, and are edited in the
-# Admin area from then on; the other sections are read from here through
-# BaseCv until their models exist. An experience's `bullets_en` and
+# Content of the Base CV (see docs/design.md, "Content model"). Every section
+# is copied into the database by `bin/rails cv:import`, each section once, and
+# is edited in the Admin area from then on. An experience's `bullets_en` and
 # `bullets_pl` are paired by position, so the two lists must be the same
 # length. A skill group's `items_en` and `items_pl` are split into Skills at
 # the commas outside brackets and paired by position too; a Polish Skill the
@@ -232,8 +230,8 @@ experiences:
         wewnętrznego mikroserwisu udostępniającego wyłącznie API po frontend
         w React oparty na architekturze Flux dla aplikacji fintech.
 
-# Shown after Experience. `url` and `context` are optional; `stack` is one
-# line, split into chips like the skills.
+# `url` and `context` are optional; `stack` is one line, split into stack
+# items at the commas outside brackets, like the skills.
 projects:
   - name_en: shchetkov.dev
     url: https://github.com/vschetko/cv-app

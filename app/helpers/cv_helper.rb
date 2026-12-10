@@ -68,13 +68,6 @@ module CvHelper
     tag.li(tag.span(content, class: "cv-chip", data: { chips_target: "chip", action: CV_CHIP_ACTIONS }))
   end
 
-  # Splits a project's stack line such as "AWS (EC2, S3), Docker · GitHub Actions"
-  # into items at top-level commas and middle dots, keeping parentheses together.
-  # (Parentheses don't nest in the content.)
-  def cv_skill_items(line)
-    line.split(/[,·](?![^()]*\))/).map(&:strip).reject(&:empty?)
-  end
-
   # A muted aside after a title, such as a job's location: "· Remote".
   def cv_aside(text)
     tag.span(class: "cv-muted") { tag.span("· ", class: "cv-separator") + text }
