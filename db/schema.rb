@@ -10,7 +10,41 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_08_180319) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_10_123957) do
+  create_table "links", force: :cascade do |t|
+    t.integer "profile_id", null: false
+    t.string "label", null: false
+    t.string "url", null: false
+    t.string "display", null: false
+    t.string "icon"
+    t.integer "position", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["profile_id"], name: "index_links_on_profile_id"
+  end
+
+  create_table "profiles", force: :cascade do |t|
+    t.integer "singleton", default: 1, null: false
+    t.string "first_name", null: false
+    t.string "last_name", null: false
+    t.string "email", null: false
+    t.string "availability", null: false
+    t.string "headline_en", null: false
+    t.string "headline_pl"
+    t.string "location_en", null: false
+    t.string "location_pl"
+    t.string "work_setup_en", null: false
+    t.string "work_setup_pl"
+    t.text "summary_en", null: false
+    t.text "summary_pl"
+    t.text "meta_description_en", null: false
+    t.text "meta_description_pl"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["singleton"], name: "index_profiles_on_singleton", unique: true
+    t.check_constraint "singleton = 1", name: "profiles_singleton"
+  end
+
   create_table "sessions", force: :cascade do |t|
     t.integer "user_id", null: false
     t.string "ip_address"
@@ -28,5 +62,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_08_180319) do
     t.index ["email_address"], name: "index_users_on_email_address", unique: true
   end
 
+  add_foreign_key "links", "profiles"
   add_foreign_key "sessions", "users"
 end
