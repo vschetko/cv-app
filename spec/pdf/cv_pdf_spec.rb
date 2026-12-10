@@ -31,6 +31,7 @@ RSpec.describe "CV PDF" do
     FileUtils.remove_entry(@directory)
     Profile.destroy_all
     Experience.destroy_all
+    BaseCv::ImportedSection.delete_all
   end
 
   def file(locale) = File.join(@directory, "#{locale}.pdf")
