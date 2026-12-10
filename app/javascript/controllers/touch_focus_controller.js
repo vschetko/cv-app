@@ -6,12 +6,11 @@ import { Controller } from "@hotwired/stimulus"
 // makes the browser scroll the page by itself.
 //
 // - A tap marks the item tapped; a tap anywhere else clears it.
-// - Scrolling clears it, and marks the html element .is-scrolling (which
-//   also hides the section title's "../"). Once the page stops, the item
-//   being read is marked, always in the highlighted section (whose title
-//   shows "../"), so the title and the item never belong to different
-//   sections; the section navigation, an outlet, says which section that
-//   is. Which item depends on the direction: scrolling down, reading goes
+// - Scrolling clears it, and marks the html element .is-scrolling. Once the
+//   page stops, the item being read is marked, always in the highlighted
+//   section (whose title shows "../"), so the title and the item never
+//   belong to different sections; the section navigation, an outlet, says
+//   which section that is. Which item depends on the direction: scrolling down, reading goes
 //   on from the top of the screen, so it's the first item that starts on
 //   screen; scrolling up, the visitor went back to what now sits at the
 //   top, so it's the topmost item that is mostly in view. Failing that, the

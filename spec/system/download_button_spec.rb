@@ -23,6 +23,19 @@ RSpec.describe "CV PDF download button", type: :system, js: true do
     emulate_media
   end
 
+  def colours = page.evaluate_script(<<~JS)
+    (() => { const style = getComputedStyle(document.querySelector(".cv-download")); return [style.color, style.backgroundColor] })()
+  JS
+
+  it "turns green under the pointer" do
+    visit "/"
+    resting = colours
+    find(".cv-download").hover
+    sleep 0.3
+
+    expect(colours).not_to eq(resting)
+  end
+
   %w[light dark].each do |scheme|
     it "keeps its label at AA text contrast in the #{scheme} theme" do
       emulate_media(color_scheme: scheme)
