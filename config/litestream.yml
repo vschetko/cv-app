@@ -1,0 +1,24 @@
+heartbeat-url: ${LITESTREAM_HEARTBEAT_URL}
+heartbeat-interval: 5m
+
+snapshot:
+  interval: 24h
+  retention: 168h
+
+l0-retention-check-interval: 5m
+
+levels:
+  - interval: 5m
+  - interval: 15m
+  - interval: 1h
+
+dbs:
+  - path: /rails/storage/production.sqlite3
+    replica:
+      type: s3
+      endpoint: ${LITESTREAM_R2_ENDPOINT}
+      region: auto
+      bucket: cv-app-backups
+      path: production.sqlite3
+      access-key-id: ${LITESTREAM_ACCESS_KEY_ID}
+      secret-access-key: ${LITESTREAM_SECRET_ACCESS_KEY}

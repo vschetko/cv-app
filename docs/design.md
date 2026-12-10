@@ -22,7 +22,7 @@ A personal website that works as a business card. It shows a live CV, has a Vari
 
 - **One small VPS** (2 vCPU, 4 GB RAM, 80 GB disk, about €60 a year) in the EU, deployed with Kamal 2
   - Chosen on price and availability: the usual budget providers had their cheapest plans sold out or unorderable, and the next tier up was far over budget
-  - Kamal and Litestream make the server disposable, so moving to another host is cheap: change the host in `deploy.yml`, run `litestream restore` and `kamal setup`, then update DNS
+  - Kamal and Litestream make the server disposable, so moving to another host is cheap: point `DEPLOY_HOST` at it, restore the database from R2, run `kamal setup` (see "Backups and restore" in `docs/workflow.md`)
 - Domain: **shchetkov.dev**, with DNS on Cloudflare's free plan
 - Web traffic reaches the server only through a **Cloudflare Tunnel** (see ADR 0005)
   - A `cloudflared` Kamal accessory, pinned to an exact version, connects out to Cloudflare (`kamal deploy` doesn't restart accessories: after bumping the version, run `bin/kamal accessory reboot cloudflared`); kamal-proxy publishes no ports (`publish: false`) and does no TLS (`ssl: false`)
@@ -32,7 +32,13 @@ A personal website that works as a business card. It shows a live CV, has a Vari
   - A Cloudflare redirect rule sends `www.shchetkov.dev` to `https://shchetkov.dev`
   - Rails sets `config.assume_ssl = true` and `config.force_ssl = true`
   - `.dev` is HSTS-preloaded, so HTTPS is mandatory everywhere
-- Litestream replicates the SQLite database continuously to Cloudflare R2 (free tier). It runs as a Kamal accessory.
+- **Litestream** replicates the primary database (`storage/production.sqlite3`) continuously to the Cloudflare R2 bucket `cv-app-backups` (free tier, EU jurisdiction), within about a second of each change
+  - A Kamal accessory (`litestream/litestream`, pinned like `cloudflared`), so exactly one process replicates even while a deploy runs two app containers; it runs as the app's user, `1000:1000`
+  - Cache and queue databases are not replicated; a restore loses only queued jobs
+  - A snapshot a day, kept 7 days. Compaction and L0 retention checks run every 5 minutes, not at Litestream's defaults, to stay well inside R2's free million class A operations a month
+  - A heartbeat pings a Sentry Cron monitor every 5 minutes while the database syncs; it alerts after 3 missed pings
+  - Two R2 tokens, both for `cv-app-backups` only: Read & Write for the accessory, read-only (kept in 1Password) for restores. The app itself holds no R2 token for backups
+  - Staging never replicates. Restores, the drill (copy production into staging) and moving servers are in `docs/workflow.md`
 - Active Storage stores images (photo, project screenshots) directly in R2; libvips makes the image variants. Both were removed in 0.4.0 because nothing used them, and come back with build step 10 (Active Storage on R2). Until the Profile model exists, the photo is a static asset in the repo
 - The admin area can export everything as one YAML file, as a backup a person can read
 - **Content Security Policy**, enforced in every environment, so violations show up in development and test too (`config/initializers/content_security_policy.rb`):
