@@ -37,7 +37,7 @@ One employer on the CV: the company, where the work was done, the Roles held the
 _Avoid_: Job, position, employment
 
 **Role**:
-A job title the Owner held at one employer over a period, from a start month to an end month, or to the present while it is current. One Experience can have several Roles, such as a promotion.
+A job title the Owner held at one employer over a period, from a start month to an end month, or to the present while it is current. One Experience can have several Roles, such as a promotion. The title is not translated: job titles stay English on both CVs.
 _Avoid_: Position, title (for the whole period)
 
 **Skill**:
