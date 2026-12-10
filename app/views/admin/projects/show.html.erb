@@ -1,0 +1,37 @@
+<% content_for :title, "Projects" %>
+<% content_for :wide, true %>
+
+<div class="admin-heading">
+  <h1>Projects</h1>
+  <%= link_to "View the CV", root_path(anchor: "projects"), target: "_blank", rel: "noopener", class: "admin-link-out" %>
+</div>
+
+<% if @form.errors.any? %>
+  <div class="admin-flash admin-flash-alert" role="alert">
+    <p>Projects weren't saved:</p>
+    <ul>
+      <% @form.errors.full_messages.each do |message| %>
+        <li><%= message %></li>
+      <% end %>
+    </ul>
+  </div>
+<% end %>
+
+<%= form_with model: @form, url: admin_projects_path, method: :patch, class: "admin-form" do |form| %>
+  <div class="admin-fieldset" data-controller="nested-rows" data-nested-rows-placeholder-value="NEW_PROJECT">
+    <p class="admin-hint">The CV page shows the Projects and their stacks in this order; the CV PDF leaves Projects out. Polish is optional: a blank field shows the English text. The context (such as "Internal tool at AirHelp"), the URL and the stack are optional.</p>
+    <div data-nested-rows-target="list">
+      <%= form.fields_for :projects, include_id: false do |project_form| %>
+        <%= render "project", form: project_form %>
+      <% end %>
+    </div>
+    <template data-nested-rows-target="template">
+      <%= form.fields_for :projects, Project.new, child_index: "NEW_PROJECT", include_id: false do |project_form| %>
+        <%= render "project", form: project_form %>
+      <% end %>
+    </template>
+    <button type="button" class="admin-button admin-button-quiet" data-action="nested-rows#add">Add Project</button>
+  </div>
+
+  <%= form.submit "Save", class: "admin-button" %>
+<% end %>
