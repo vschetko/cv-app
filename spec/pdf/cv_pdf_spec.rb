@@ -38,6 +38,7 @@ RSpec.describe "CV PDF" do
 
   after(:context) do
     FileUtils.remove_entry(@directory)
+    Revision.delete_all
     Profile.destroy_all
     Experience.destroy_all
     BaseCv::ImportedSection.delete_all
