@@ -1,0 +1,27 @@
+<% education = form.object %>
+<fieldset class="admin-row" data-nested-rows-target="row" <%= "hidden" if education.marked_for_destruction? %>>
+  <legend>Entry</legend>
+  <%= form.hidden_field :id if education.persisted? %>
+  <%= form.hidden_field :_destroy, value: education.marked_for_destruction? ? "1" : "0", data: { nested_rows_target: "destroy" } %>
+  <% %i[degree school].each do |field| %>
+    <div class="admin-pair">
+      <% %w[en pl].each do |locale| %>
+        <div class="admin-field" lang="<%= locale %>">
+          <%= form.label :"#{field}_#{locale}" %>
+          <%= form.text_field :"#{field}_#{locale}", required: locale == "en" %>
+        </div>
+      <% end %>
+    </div>
+  <% end %>
+  <div class="admin-pair">
+    <% %i[start_year end_year].each do |field| %>
+      <div class="admin-field">
+        <%= form.label field %>
+        <%= form.number_field field, min: Education::YEARS.min, max: Education::YEARS.max, step: 1, required: true %>
+      </div>
+    <% end %>
+  </div>
+  <div class="admin-row-actions">
+    <button type="button" class="admin-button admin-button-quiet" data-action="nested-rows#remove">Remove</button>
+  </div>
+</fieldset>
