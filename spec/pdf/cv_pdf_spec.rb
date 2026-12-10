@@ -4,6 +4,7 @@ require Rails.root.join("lib/cv_pdf/renderer").to_s
 
 RSpec.describe "CV PDF" do
   before(:context) do
+    BaseCv::Import.call
     @directory = Dir.mktmpdir
     @printed_text = {}
     CvPdf::Renderer.new.render(@directory) do |locale, page|
@@ -26,7 +27,10 @@ RSpec.describe "CV PDF" do
     end
   end
 
-  after(:context) { FileUtils.remove_entry(@directory) }
+  after(:context) do
+    FileUtils.remove_entry(@directory)
+    Profile.destroy_all
+  end
 
   def file(locale) = File.join(@directory, "#{locale}.pdf")
   def reader(locale) = PDF::Reader.new(file(locale))

@@ -1,26 +1,30 @@
-# Content of the Base CV, until the models and the admin area exist
-# (see docs/design.md, "Content model"). Read through BaseCv.
+# Content of the Base CV (see docs/design.md, "Content model"). The profile is
+# copied into the database by `bin/rails cv:import` when its table is empty,
+# and is edited in the Admin area from then on; the other sections are read
+# from here through BaseCv until their models exist.
 #
 # Translated fields come in pairs, `<field>_en` and `<field>_pl` (as in
 # ADR 0002); a missing or empty `_pl` value falls back to `_en`.
 # Dates are "YYYY-MM"; an experience role without `end` is current.
 
-# When the content was first published and last changed: shown as "Updated
-# Dec 2026" in the footer and given to search engines (structured data and
-# sitemap). Change `updated` with every content edit.
+# When the content was first published and last changed in this file. The
+# page shows the later of `updated` and the Profile's last change as "Updated
+# Dec 2026" in the footer and gives it to search engines (structured data and
+# sitemap). Change `updated` with every edit of this file; the imported
+# Profile keeps it as its change time.
 created: "2026-12-05"
 updated: "2026-12-08"
 
 profile:
-  name: Valerii Shchetko
+  first_name: Valerii
+  last_name: Shchetko
   headline_en: Product Engineer · Ruby on Rails, full-stack
   headline_pl: Product Engineer · Ruby on Rails, full-stack
   location_en: Wrocław, Poland
   location_pl: Wrocław, Polska
   work_setup_en: Remote, hybrid or relocation within the EU
   work_setup_pl: Praca zdalna, hybrydowa lub relokacja w obrębie UE
-  availability_en: Open to work
-  availability_pl: Rozważam nowe oferty
+  availability: open_to_work
   email: val@shchetkov.dev
   links:
     - label: LinkedIn
@@ -32,33 +36,33 @@ profile:
       icon: github
       display: github.com/vschetko
 
-# The search-result snippet: Google shows about 155–160 characters, and the
-# page title above it already carries the name.
-meta_description_en: >-
-  Product engineer in Wrocław: 10+ years of Ruby on Rails and Go, 9 of them in
-  air passenger claims. Full-stack, AWS, AI agents. Open to work.
-meta_description_pl: >-
-  Product engineer z Wrocławia: ponad 10 lat z Ruby on Rails i Go, w tym 9
-  w roszczeniach pasażerów lotniczych. Full-stack, AWS, agenci AI. Rozważam
-  nowe oferty.
+  # The search-result snippet: Google shows about 155–160 characters, and the
+  # page title above it already carries the name.
+  meta_description_en: >-
+    Product engineer in Wrocław: 10+ years of Ruby on Rails and Go, 9 of them in
+    air passenger claims. Full-stack, AWS, AI agents. Open to work.
+  meta_description_pl: >-
+    Product engineer z Wrocławia: ponad 10 lat z Ruby on Rails i Go, w tym 9
+    w roszczeniach pasażerów lotniczych. Full-stack, AWS, agenci AI. Szukam
+    pracy.
 
-summary_en: >-
-  Product engineer with 10+ years of building web products in Ruby on Rails and
-  Go, 9 of them in air passenger rights and compensation claims. I work across
-  the stack (backend, frontend, data and AWS) and turn business goals into
-  technical decisions, guided by data, user needs and UX. I also bring AI agents
-  into a team's daily work: specifications, code review and parallel
-  development. Looking for a product team where I can own features from idea to
-  measurable result.
-summary_pl: >-
-  Product engineer z ponad 10-letnim doświadczeniem w tworzeniu aplikacji
-  webowych w Ruby on Rails i Go, w tym 9 lat w branży praw pasażerów lotniczych
-  i roszczeń odszkodowawczych. Pracuję na wszystkich warstwach aplikacji
-  (backend, frontend, dane i AWS) i przekładam cele biznesowe na decyzje
-  techniczne, kierując się danymi, potrzebami użytkowników i UX. Wprowadzam też
-  agentów AI do codziennej pracy zespołu: specyfikacji, code review
-  i równoległego developmentu. Szukam zespołu produktowego, w którym mogę
-  odpowiadać za funkcje od pomysłu do mierzalnego efektu.
+  summary_en: >-
+    Product engineer with 10+ years of building web products in Ruby on Rails and
+    Go, 9 of them in air passenger rights and compensation claims. I work across
+    the stack (backend, frontend, data and AWS) and turn business goals into
+    technical decisions, guided by data, user needs and UX. I also bring AI agents
+    into a team's daily work: specifications, code review and parallel
+    development. Looking for a product team where I can own features from idea to
+    measurable result.
+  summary_pl: >-
+    Product engineer z ponad 10-letnim doświadczeniem w tworzeniu aplikacji
+    webowych w Ruby on Rails i Go, w tym 9 lat w branży praw pasażerów lotniczych
+    i roszczeń odszkodowawczych. Pracuję na wszystkich warstwach aplikacji
+    (backend, frontend, dane i AWS) i przekładam cele biznesowe na decyzje
+    techniczne, kierując się danymi, potrzebami użytkowników i UX. Wprowadzam też
+    agentów AI do codziennej pracy zespołu: specyfikacji, code review
+    i równoległego developmentu. Szukam zespołu produktowego, w którym mogę
+    odpowiadać za funkcje od pomysłu do mierzalnego efektu.
 
 skills:
   - group_en: Languages & frameworks

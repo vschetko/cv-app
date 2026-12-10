@@ -1,6 +1,5 @@
 <%# Search engines and link previews: see docs/cv-format.md, section 3. %>
 <% profile = cv.profile %>
-<% first_name, last_name = profile.name.split(" ", 2) %>
 <meta name="description" content="<%= cv.meta_description %>">
 <link rel="canonical" href="<%= root_url %>">
 <% cv_urls.each do |locale, url| %>
@@ -20,8 +19,8 @@
 <% (I18n.available_locales - [ I18n.locale ]).each do |locale| %>
 <meta property="og:locale:alternate" content="<%= cv_og_locale(locale) %>">
 <% end %>
-<meta property="profile:first_name" content="<%= first_name %>">
-<meta property="profile:last_name" content="<%= last_name %>">
+<meta property="profile:first_name" content="<%= profile.first_name %>">
+<meta property="profile:last_name" content="<%= profile.last_name %>">
 <meta name="twitter:card" content="summary_large_image">
 
 <%= cv_structured_data(cv) %>

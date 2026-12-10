@@ -9,6 +9,9 @@ pl:
     email_title: E-mail
     download_pdf: Pobierz PDF
     present: obecnie
+    availability:
+      open_to_work: Szukam pracy
+      open_to_offers: Rozważam nowe oferty
     updated: "Aktualizacja:"
     project_source: Kod źródłowy %{name} na GitHubie
     website: Strona

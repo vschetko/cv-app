@@ -1,6 +1,8 @@
 require "rails_helper"
 
 RSpec.describe "Base CV page", type: :request do
+  include ActiveSupport::Testing::TimeHelpers
+
   def page = Capybara.string(response.body)
 
   # Opera for Android numbers its versions apart from its Chromium engine,
@@ -211,6 +213,54 @@ RSpec.describe "Base CV page", type: :request do
 
     get "/pl"
     expect(page).to have_css("footer p", text: "Aktualizacja: gru 2026")
+  end
+
+  it "moves the Updated date when the Owner edits the Profile, in the footer, sitemap and structured data" do
+    travel_to Time.zone.parse("2027-02-03 10:00") do
+      Profile.instance.update!(headline_en: "Staff Engineer")
+    end
+
+    get "/"
+    expect(page).to have_css('footer time[datetime="2027-02-03"]', text: "Feb 2027")
+    data = JSON.parse(page.find('script[type="application/ld+json"]', visible: :all).text(:all))
+    expect(data["dateModified"]).to eq("2027-02-03")
+
+    get "/sitemap.xml"
+    expect(response.body.scan(%r{<lastmod>(.*?)</lastmod>}).flatten.uniq).to eq([ "2027-02-03" ])
+  end
+
+  {
+    "open_to_work" => [ "Open to work", "Szukam pracy", true ],
+    "open_to_offers" => [ "Open to offers", "Rozważam nowe oferty", false ]
+  }.each do |state, (english, polish, marked)|
+    it "shows the Availability #{state} in both languages#{", marked green" if marked}" do
+      Profile.instance.update!(availability: state)
+
+      get "/"
+      expect(page).to have_css(".cv-availability", exact_text: english)
+      expect(page).to have_css(".cv-availability-open", count: marked ? 1 : 0)
+
+      get "/pl"
+      expect(page).to have_css(".cv-availability", exact_text: polish)
+    end
+  end
+
+  it "says open to offers when the Owner is employed but no current Role exists" do
+    Profile.instance.update_column(:availability, "employed")
+
+    get "/"
+    expect(page).to have_css(".cv-availability", exact_text: "Open to offers")
+    get "/pl"
+    expect(page).to have_css(".cv-availability", exact_text: "Rozważam nowe oferty")
+  end
+
+  it "shows a Link without an icon as text, and the others as icons" do
+    create(:link, profile: Profile.instance, label: "Blog", url: "https://blog.example.com", display: "blog.example.com", icon: nil, position: 5)
+
+    get "/"
+    expect(page).to have_css("a.cv-contact-link.cv-contact-link-plain[href='https://blog.example.com']", text: "Blog: blog.example.com")
+    expect(page).to have_no_css("a.cv-contact-link-plain[href='https://github.com/vschetko']")
+    expect(page).to have_css("a[href='https://github.com/vschetko'] svg")
   end
 
   it "gives the site's address in the current language, for print only" do
