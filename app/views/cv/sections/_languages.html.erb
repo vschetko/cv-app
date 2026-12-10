@@ -1,0 +1,9 @@
+<%= cv_section("languages") do %>
+  <div class="cv-section-body">
+    <ul class="cv-chips cv-chips-plain" data-controller="chips">
+      <% cv.languages.each do |language| %>
+        <%= cv_chip(safe_join([ "#{language.name}: ", tag.strong(language.level) ])) %>
+      <% end %>
+    </ul>
+  </div>
+<% end %>

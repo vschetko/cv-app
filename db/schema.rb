@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_10_170600) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_10_180001) do
   create_table "base_cv_imported_sections", force: :cascade do |t|
     t.string "section", null: false
     t.datetime "created_at", null: false
@@ -92,6 +92,19 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_10_170600) do
     t.check_constraint "singleton = 1", name: "profiles_singleton"
   end
 
+  create_table "projects", force: :cascade do |t|
+    t.string "name_en", null: false
+    t.string "name_pl"
+    t.string "context_en"
+    t.string "context_pl"
+    t.text "description_en", null: false
+    t.text "description_pl"
+    t.string "url"
+    t.integer "position", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+  end
+
   create_table "roles", force: :cascade do |t|
     t.integer "experience_id", null: false
     t.string "title", null: false
@@ -130,6 +143,15 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_10_170600) do
     t.index ["skill_group_id"], name: "index_skills_on_skill_group_id"
   end
 
+  create_table "stack_items", force: :cascade do |t|
+    t.integer "project_id", null: false
+    t.string "name", null: false
+    t.integer "position", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["project_id"], name: "index_stack_items_on_project_id"
+  end
+
   create_table "users", force: :cascade do |t|
     t.string "email_address", null: false
     t.string "password_digest", null: false
@@ -143,4 +165,5 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_10_170600) do
   add_foreign_key "roles", "experiences"
   add_foreign_key "sessions", "users"
   add_foreign_key "skills", "skill_groups"
+  add_foreign_key "stack_items", "projects"
 end

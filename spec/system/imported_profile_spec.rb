@@ -1,7 +1,7 @@
 require "rails_helper"
 
-RSpec.describe "The Profile imported from config/cv.yml", type: :system do
-  let(:data) { YAML.safe_load_file(BaseCv::CONTENT_PATH).fetch("profile") }
+RSpec.describe "The Profile imported from db/seeds/cv.yml", type: :system do
+  let(:data) { YAML.safe_load_file(BaseCv::Import::SEED_PATH).fetch("profile") }
 
   it "shows the same header in English and Polish as the file did" do
     { "/" => "en", "/pl" => "pl" }.each do |path, locale|

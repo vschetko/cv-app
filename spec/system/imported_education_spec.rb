@@ -1,7 +1,7 @@
 require "rails_helper"
 
-RSpec.describe "Education imported from config/cv.yml", type: :system do
-  let(:entries) { YAML.safe_load_file(BaseCv::CONTENT_PATH).fetch("education") }
+RSpec.describe "Education imported from db/seeds/cv.yml", type: :system do
+  let(:entries) { YAML.safe_load_file(BaseCv::Import::SEED_PATH).fetch("education") }
 
   it "shows the same section in English and Polish as the file did" do
     { "/" => "en", "/pl" => "pl" }.each do |path, locale|

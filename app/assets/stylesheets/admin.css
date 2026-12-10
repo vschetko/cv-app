@@ -221,7 +221,8 @@
   }
 }
 
-.admin-skills {
+.admin-skills,
+.admin-stack {
   display: grid;
   gap: 0.75rem;
   justify-items: start;
@@ -231,7 +232,8 @@
   }
 }
 
-.admin-skill {
+.admin-skill,
+.admin-stack-item {
   gap: 0.75rem;
   margin-bottom: 0.75rem;
   padding: 0.75rem;

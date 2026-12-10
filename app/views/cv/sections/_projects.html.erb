@@ -1,0 +1,26 @@
+<%# Not in the CV PDF: it keeps the PDF within 2 pages (docs/cv-format.md). %>
+<%= cv_section("projects", class: "screen-only") do %>
+  <div class="cv-section-body" data-controller="chips">
+    <% cv.projects.each do |project| %>
+      <article class="cv-card cv-project">
+        <h3>
+          <%# The repository, as GitHub's mark on the right of the title; it opens in a new tab. %>
+          <% if project.url %>
+            <%= link_to project.url, class: "cv-project-repo", target: "_blank", rel: "noopener",
+                  title: t("cv.project_source", name: project.name), aria: { label: t("cv.project_source", name: project.name) } do %>
+              <%= render "cv/icons/github" %>
+            <% end %>
+          <% end %>
+          <%= project.name %><% if project.context %> <%= cv_aside(project.context) %><% end %></h3>
+        <p class="cv-project-description"><%= project.description %></p>
+        <% if project.stack.any? %>
+          <ul class="cv-chips">
+            <% project.stack.each do |item| %>
+              <%= cv_chip(item) %>
+            <% end %>
+          </ul>
+        <% end %>
+      </article>
+    <% end %>
+  </div>
+<% end %>

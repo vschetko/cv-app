@@ -1,0 +1,22 @@
+<%= cv_section("skills") do %>
+  <div class="cv-section-body">
+    <%# A skill is plain text in the HTML, which parsers and reader modes
+        keep (they drop buttons). In the browser the chips controller makes
+        it a toggle button: pressing it marks it green, for whoever is
+        reading the page. It changes nothing else. %>
+    <dl class="cv-skills" data-controller="chips">
+      <% cv.skill_groups.each do |group| %>
+        <div>
+          <dt><%= group.name %></dt>
+          <dd>
+            <ul class="cv-chips">
+              <% group.skills.each do |skill| %>
+                <%= cv_chip(skill) %>
+              <% end %>
+            </ul>
+          </dd>
+        </div>
+      <% end %>
+    </dl>
+  </div>
+<% end %>

@@ -88,7 +88,7 @@ Kamal reads its secrets through `.kamal/secrets` (`.kamal/secrets.staging` with 
 
 The code is [MIT](LICENSE). These files are not covered by it; they are © Valerii Shchetko, all rights reserved:
 
-- the CV text in [`config/cv.yml`](config/cv.yml) and in the database it is imported into, and the CV PDFs made from it
+- the CV text in [`db/seeds/cv.yml`](db/seeds/cv.yml) and in the database it is imported into, and the CV PDFs made from it
 - the photo [`app/assets/images/profile.jpg`](app/assets/images/profile.jpg) and the social image [`app/assets/images/og-image.jpg`](app/assets/images/og-image.jpg)
 - the "VS" icons [`public/icon.svg`](public/icon.svg), [`public/icon.png`](public/icon.png) and [`public/apple-touch-icon.png`](public/apple-touch-icon.png)
 

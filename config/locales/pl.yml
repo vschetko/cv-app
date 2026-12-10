@@ -22,6 +22,9 @@ pl:
       native: ojczysty
     updated: "Aktualizacja:"
     project_source: Kod źródłowy %{name} na GitHubie
+    recruitment_consent: >-
+      Wyrażam zgodę na przetwarzanie moich danych osobowych dla potrzeb procesu
+      rekrutacji zgodnie z RODO.
     website: Strona
     theme:
       dark_now: "Motyw: ciemny. Przełącz na jasny motyw"
