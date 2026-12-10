@@ -8,6 +8,7 @@ class Admin::EducationsController < Admin::BaseController
 
   def update
     if @form.update(params.fetch(:education, {}).permit(*@form.permitted))
+      CvPdf.refresh_later
       redirect_to admin_education_path, notice: "Saved"
     else
       render :show, status: :unprocessable_content

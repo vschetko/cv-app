@@ -61,6 +61,70 @@ RSpec.describe "Admin Profile page", type: :request do
       expect(page).to have_css(".cv-location", text: "Breslau")
     end
 
+    it "re-renders the CV PDF after a save, but not after a failed one" do
+      expect { update(headline_en: "Staff Engineer") }.to have_enqueued_job(CvPdfJob)
+      expect { update(first_name: "") }.not_to have_enqueued_job(CvPdfJob)
+    end
+
+    describe "the CV PDF's state" do
+      include ActiveSupport::Testing::TimeHelpers
+
+      let(:renderer) { instance_double(CvPdf::Renderer) }
+      let(:today) { Time.current.change(hour: 14, min: 2) }
+
+      def status
+        get "/admin/profile"
+        page.find(".admin-cv-pdf").text
+      end
+
+      def render_at(time)
+        allow(renderer).to receive(:render) { |directory| CvPdf::PAGES.each_key { File.write(File.join(directory, "#{_1}.pdf"), "%PDF") } }
+        travel_to(time) { CvPdf.render(renderer:) }
+      end
+
+      def fail_at(time)
+        allow(renderer).to receive(:render).and_raise(Ferrum::TimeoutError)
+        travel_to(time) { expect { CvPdf.render(renderer:) }.to raise_error(Ferrum::TimeoutError) }
+      end
+
+      it "says when nothing has been rendered" do
+        expect(status).to eq("CV PDF: Not rendered yet")
+      end
+
+      it "says when it was rendered" do
+        render_at(today)
+
+        expect(status).to eq("CV PDF: Up to date (rendered 14:02)")
+      end
+
+      it "names the day of a render before today" do
+        render_at(Time.zone.local(2026, 12, 8, 13, 40))
+
+        expect(status).to eq("CV PDF: Up to date (rendered 8 Dec 13:40)")
+      end
+
+      it "shows a render waiting right after a save" do
+        render_at(1.minute.ago)
+        update(headline_en: "Staff Engineer")
+
+        expect(status).to eq("CV PDF: Rendering…")
+      end
+
+      it "says when a render failed, and which version visitors get" do
+        render_at(today - 22.minutes)
+        fail_at(today)
+
+        expect(status).to eq("CV PDF: Failed at 14:02. Visitors get the version from 13:40.")
+        expect(page).to have_css(".admin-cv-pdf-failed")
+      end
+
+      it "says when visitors get no PDF because the first render failed" do
+        fail_at(today)
+
+        expect(status).to eq("CV PDF: Failed at 14:02. Visitors get no PDF yet.")
+      end
+    end
+
     it "adds, removes and reorders the Links" do
       linkedin, github = profile.links
       update(links_attributes: {

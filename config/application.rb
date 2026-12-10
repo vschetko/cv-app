@@ -25,6 +25,8 @@ module CvApp
     config.i18n.available_locales = [ :en, :pl ]
     config.i18n.default_locale = :en
 
+    config.time_zone = "Warsaw"
+
     config.action_dispatch.default_headers.merge!(
       "X-Frame-Options" => "DENY",
       "Permissions-Policy" => "camera=(), microphone=(), geolocation=(), payment=(), usb=()"

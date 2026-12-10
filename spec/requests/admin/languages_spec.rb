@@ -72,6 +72,11 @@ RSpec.describe "Admin Languages page", type: :request do
       expect(page).to have_no_css("section[aria-labelledby=languages]")
     end
 
+    it "re-renders the CV PDF after a save, but not after a failed one" do
+      expect { update(Language.ordered.each_with_index.to_h { |language, i| [ i.to_s, kept(language, i) ] }) }.to have_enqueued_job(CvPdfJob)
+      expect { update("0" => { name_en: "", level: "b1", position: 0, _destroy: "0" }) }.not_to have_enqueued_job(CvPdfJob)
+    end
+
     it "saves an empty section without parameters" do
       Language.delete_all
 

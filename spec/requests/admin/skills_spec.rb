@@ -93,6 +93,11 @@ RSpec.describe "Admin Skills page", type: :request do
       expect(page).to have_no_css(".cv-nav a[href='#skills']")
     end
 
+    it "re-renders the CV PDF after a save, but not after a failed one" do
+      expect { update(groups.to_h { [ _1.id.to_s, kept(_1).merge(name_en: "#{_1.name_en}!") ] }) }.to have_enqueued_job(CvPdfJob)
+      expect { update("0" => { name_en: "", position: "9", _destroy: "0" }) }.not_to have_enqueued_job(CvPdfJob)
+    end
+
     it "saves an empty section without parameters" do
       SkillGroup.destroy_all
 
