@@ -71,19 +71,19 @@
     <% end %>
   </fieldset>
 
-  <fieldset class="admin-fieldset" data-controller="profile-links">
+  <fieldset class="admin-fieldset" data-controller="nested-rows">
     <legend>Links</legend>
-    <div data-profile-links-target="list">
+    <div data-nested-rows-target="list">
       <%= form.fields_for :links, include_id: false do |link_form| %>
         <%= render "link", form: link_form %>
       <% end %>
     </div>
-    <template data-profile-links-target="template">
-      <%= form.fields_for :links, Link.new, child_index: "NEW_LINK", include_id: false do |link_form| %>
+    <template data-nested-rows-target="template">
+      <%= form.fields_for :links, Link.new, child_index: "NEW_ROW", include_id: false do |link_form| %>
         <%= render "link", form: link_form %>
       <% end %>
     </template>
-    <button type="button" class="admin-button admin-button-quiet" data-action="profile-links#add">Add link</button>
+    <button type="button" class="admin-button admin-button-quiet" data-action="nested-rows#add">Add link</button>
   </fieldset>
 
   <%= form.submit "Save", class: "admin-button" %>

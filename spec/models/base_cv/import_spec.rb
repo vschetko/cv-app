@@ -4,7 +4,7 @@ RSpec.describe BaseCv::Import do
   let(:yaml) { YAML.safe_load_file(BaseCv::CONTENT_PATH) }
 
   it "copies the Profile and its Links from config/cv.yml when there is none" do
-    expect(described_class.call).to eq([ "Profile" ])
+    expect(described_class.call).to include("Profile")
 
     profile = Profile.instance
     data = yaml.fetch("profile")

@@ -193,7 +193,7 @@
   font-size: 0.9rem;
 }
 
-.admin-link {
+.admin-row {
   display: grid;
   gap: 1rem;
   margin: 0 0 1rem;
@@ -212,7 +212,7 @@
   }
 }
 
-.admin-link-actions {
+.admin-row-actions {
   display: flex;
   flex-wrap: wrap;
   gap: 0.5rem;

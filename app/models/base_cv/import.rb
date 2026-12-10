@@ -12,7 +12,9 @@ class BaseCv::Import
 
   def call
     imported = []
-    ApplicationRecord.transaction { imported << "Profile" if import_profile }
+    ApplicationRecord.transaction do
+      imported << "Profile" if import_profile
+    end
     imported
   end
 

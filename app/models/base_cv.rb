@@ -10,6 +10,7 @@
 # to English.
 class BaseCv
   CONTENT_PATH = Rails.root.join("config/cv.yml")
+  SECTION_MODELS = [ ::Profile ].freeze
 
   Profile = Data.define(:first_name, :last_name, :headline, :location, :work_setup, :availability, :email, :links) do
     def name = "#{first_name} #{last_name}"
@@ -63,7 +64,10 @@ class BaseCv
 
   def created_on = Date.iso8601(@content.fetch("created"))
 
-  def updated_on = [ @record.updated_at.to_date, Date.iso8601(@content.fetch("updated")) ].max
+  def updated_on
+    changes = SECTION_MODELS.filter_map { |model| model.maximum(:updated_at)&.to_date }
+    [ Date.iso8601(@content.fetch("updated")), *changes ].max
+  end
 
   # Where the owner works now, and as what: the experience whose latest role
   # hasn't ended.
