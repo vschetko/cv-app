@@ -86,3 +86,150 @@
     outline-offset: 2px;
   }
 }
+
+.admin-main-wide {
+  max-width: 60rem;
+}
+
+.admin-nav {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  max-width: 60rem;
+  margin: 0 auto;
+  padding: 1.5rem 1.5rem 0;
+
+  a {
+    color: var(--cv-muted);
+    font-weight: 600;
+    text-decoration: none;
+
+    &:hover,
+    &[aria-current="page"] {
+      color: var(--cv-heading);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--cv-accent);
+      outline-offset: 2px;
+    }
+  }
+}
+
+.admin-nav-sign-out {
+  margin-left: auto;
+}
+
+.admin-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+
+  h1 {
+    margin-bottom: 1.5rem;
+  }
+}
+
+.admin-link-out {
+  color: var(--cv-accent);
+  font-weight: 600;
+}
+
+.admin-fieldset {
+  display: grid;
+  gap: 1rem;
+  margin: 0;
+  padding: 1.25rem;
+  border: 1px solid var(--cv-border);
+  border-radius: 0.5rem;
+
+  legend {
+    padding: 0 0.5rem;
+    color: var(--cv-heading);
+    font-size: 1.1rem;
+    font-weight: 700;
+  }
+}
+
+.admin-pair {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  gap: 1rem;
+}
+
+.admin-field {
+  textarea,
+  select {
+    padding: 0.625rem 0.75rem;
+    border: 1px solid var(--cv-border);
+    border-radius: 0.5rem;
+    background: var(--cv-surface);
+    color: var(--cv-heading);
+    font: inherit;
+    resize: vertical;
+
+    &:focus-visible {
+      outline: 2px solid var(--cv-accent);
+      outline-offset: 1px;
+    }
+  }
+}
+
+.admin-choice {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+
+  input:disabled + label {
+    color: var(--cv-muted);
+  }
+}
+
+.admin-hint {
+  margin: 0;
+  color: var(--cv-muted);
+  font-size: 0.9rem;
+}
+
+.admin-link {
+  display: grid;
+  gap: 1rem;
+  margin: 0 0 1rem;
+  padding: 1rem;
+  border: 1px solid var(--cv-border);
+  border-radius: 0.5rem;
+  background: var(--cv-surface);
+
+  &[hidden] {
+    display: none;
+  }
+
+  legend {
+    padding: 0 0.5rem;
+    color: var(--cv-muted);
+  }
+}
+
+.admin-link-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.admin-button-quiet {
+  border-color: var(--cv-border);
+  background: none;
+  font-weight: 500;
+}
+
+.admin .field_with_errors {
+  display: contents;
+
+  input,
+  textarea,
+  select {
+    border-color: var(--cv-accent);
+  }
+}

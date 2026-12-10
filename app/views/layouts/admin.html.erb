@@ -16,7 +16,14 @@
   </head>
 
   <body class="admin" data-controller="fetch-error-reload" data-action="turbo:fetch-request-error@document->fetch-error-reload#reload">
-    <main class="admin-main">
+    <% if authenticated? %>
+      <nav class="admin-nav" aria-label="Admin area">
+        <%= link_to "Admin area", admin_root_path, aria: { current: ("page" if current_page?(admin_root_path)) } %>
+        <%= link_to "Profile", admin_profile_path, aria: { current: ("page" if current_page?(admin_profile_path)) } %>
+        <%= button_to "Sign out", admin_session_path, method: :delete, class: "admin-button admin-button-quiet", form_class: "admin-nav-sign-out" %>
+      </nav>
+    <% end %>
+    <main class="<%= class_names("admin-main", "admin-main-wide": content_for?(:wide)) %>">
       <% flash.each do |type, message| %>
         <p class="admin-flash admin-flash-<%= type %>" role="<%= type == "alert" ? "alert" : "status" %>"><%= message %></p>
       <% end %>
