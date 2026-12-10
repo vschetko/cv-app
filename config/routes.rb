@@ -19,6 +19,7 @@ Rails.application.routes.draw do
     root "dashboard#show"
     resource :session, only: %i[ new create destroy ]
     resource :profile, only: %i[ show update ]
+    resource :skills, only: %i[ show update ]
     resources :experiences, only: %i[ index show create update destroy ]
     resource :education, only: %i[ show update ]
   end
