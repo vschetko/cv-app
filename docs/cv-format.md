@@ -110,13 +110,13 @@ Left out on purpose:
 ### File and metadata
 - **URLs and file names**: `/cv.pdf` and `/pl/cv.pdf`, served as `Firstname-Lastname-CV.pdf` and `…-CV-PL.pdf`. Workable: "Put your name in the filename of your CV" [3].
 - The PDF title comes from the page `<title>`.
-- Rendering: pre-rendered (ADR 0006) by headless Chrome, driven by Ferrum, with `preferCSSPageSize: true` (so `@page { size: A4 }` applies), `tagged: true` (an accessible, tagged PDF; experimental, on by default in Puppeteer), `outline: true` (bookmarks) [17]. Ferrum passes its options straight to Chrome's `Page.printToPDF`, so these are `prefer_css_page_size`, `generate_tagged_pdf` and `generate_document_outline` (checked against Ferrum 1.0 on 2026-12-08). The renderer's local server hands each request to the app as `https://shchetkov.dev`, so the address in the PDF is the site's, wherever it is rendered.
+- Rendering: pre-rendered (ADR 0006) by headless Chrome, driven by Ferrum, with `preferCSSPageSize: true` (so `@page { size: A4 }` applies), `tagged: true` (an accessible, tagged PDF; experimental, on by default in Puppeteer), `outline: true` (bookmarks) [17]. Ferrum passes its options straight to Chrome's `Page.printToPDF`, so these are `prefer_css_page_size`, `generate_tagged_pdf` and `generate_document_outline` (checked against Ferrum 1.0 on 2026-12-08). The renderer's local server hands each request to the app as `https://` plus `APP_HOST` (`shchetkov.dev` when unset), so the address in the PDF is the site's, wherever it is rendered, and Staging's PDF has Staging's address.
 
 ### Format: PDF or DOCX?
 Greenhouse accepts `.doc .docx .pdf .rtf .txt` [2]. Hiring managers name text-based PDFs as the format that works best with an ATS more often than .docx (53% vs 43%) [20]. Workable (2023) prefers `.doc/.docx` but accepts a PDF "exported from your word processor", not scanned [3]. UF says ".docx or .pdf", with PDF preserving the formatting [4]. A text-based PDF that follows the rules above is accepted everywhere we checked. **No DOCX for now (our choice).**
 
 ### Automated check (a spec)
-UF's ".txt test": the CV should still read correctly with all formatting removed [4]. `spec/pdf/cv_pdf_spec.rb` renders both PDFs in CI, reads them with `pdf-reader` and checks that:
+UF's ".txt test": the CV should still read correctly with all formatting removed [4]. `spec/pdf/cv_pdf_spec.rb` renders both PDFs in CI through the same job as production, reads them with `pdf-reader` and checks that:
 - the name is on the first line
 - the section headings come out in source order
 - each contact detail is labelled, and the address is the site's

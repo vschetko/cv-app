@@ -107,10 +107,13 @@ The views read the Base CV through one plain Ruby object, `BaseCv`, so each sect
 - The Base CV is public and indexed, with a proper `<title>` and meta description per language, Open Graph tags, and JSON-LD `ProfilePage` markup with the owner as `Person`
 - The CV's structure, the page layout and the PDF rules are in `docs/cv-format.md`. Section order: Profile header, Summary, Skills, Experience, Education, Languages, Projects
 - The photo appears in the page header, the Open Graph image and the JSON-LD, never in the CV PDF
-- The **CV PDF** is pre-rendered by headless Chrome from the page and its print stylesheet (ADR 0006), one per language, behind a "Download PDF" link:
-  - `bin/rails cv:pdf` renders both into `generated/cv/` (git-ignored). It starts the app on a local port and drives Chrome with Ferrum. In the Docker image a `pdf` build stage installs Chromium and the `pdf` Gemfile group and runs it; the final image gets only the two files
-  - A missing file answers 404; locally, run `bin/rails cv:pdf` first
-  - `/cv.pdf` and `/pl/cv.pdf`, sent with a `<First>-<Last>-CV[-PL].pdf` file name and `X-Robots-Tag: noindex`, so search results point to the page, and cached for 5 minutes, so a release replaces it quickly at Cloudflare
+- The **CV PDF** is pre-rendered by headless Chrome from the page and its print stylesheet (ADR 0006), one per language, behind a "Download PDF" link. It is re-rendered on the server (ADR 0010):
+  - `CvPdfJob` renders both into `storage/cv/` on the app's volume. It starts the app on a local port and drives `chromium-headless-shell`, installed in the production image, with Ferrum, always with `--no-sandbox`; it only ever loads the app's own pages. The files are written to a temporary directory and renamed into place, so a download never gets a half-written file
+  - Every successful save in the Admin area calls `CvPdf.refresh_later`. One render runs at a time, and a waiting job skips if a render started after it was enqueued, so quick saves collapse into one or two renders
+  - On boot, the entrypoint's `cv:pdf:refresh` renders synchronously unless the stored files come from the same release (`KAMAL_VERSION`); a failure goes to Sentry and the app boots anyway
+  - A failed render keeps the previous files, goes to Sentry after the last of 4 attempts, and shows on the Admin area's Profile page with the CV PDF's state ("Up to date", "Rendering…" or "Failed")
+  - The files aren't backed up: a render can always recreate them. A missing file answers 404; locally, run `bin/rails cv:pdf` first
+  - `/cv.pdf` and `/pl/cv.pdf`, sent with a `<First>-<Last>-CV[-PL].pdf` file name and `X-Robots-Tag: noindex`, so search results point to the page, and cached for 5 minutes. The CV page links them as `/cv.pdf?r=<digest>`, so a new render gets a URL no cache holds
   - A4, at most 2 pages, with the most important content on page 1; one column; name and contact details in the body, not in page headers or footers
   - The Polish CV PDF ends with a short consent clause for processing personal data in the current recruitment (RODO)
   - Live Widgets are left out

@@ -28,6 +28,7 @@ Read these first: they explain what is being built and why.
   - [0006](docs/adr/0006-cv-pdf-is-pre-rendered.md): the CV PDF is pre-rendered, not made on request or by the visitor's browser
   - [0007](docs/adr/0007-staging-is-a-kamal-destination-on-the-production-server.md): staging is a Kamal destination on the production server
   - [0008](docs/adr/0008-admin-area-behind-cloudflare-access.md): the Admin area is behind Cloudflare Access as well as its own login
+  - [0010](docs/adr/0010-cv-pdf-is-re-rendered-on-the-server.md): the CV PDF is re-rendered on the server by a job
 - [`CHANGELOG.md`](CHANGELOG.md): what changed, release by release
 
 ## How it is built
@@ -42,7 +43,7 @@ The work is AI-assisted with [Claude Code](https://claude.com/claude-code). The 
 - Ruby 3.4, Rails 8.1, Hotwire (Turbo, Stimulus), importmap, Propshaft
 - Plain modern CSS; no Node build
 - SQLite with Solid Queue and Solid Cache ([ADR 0004](docs/adr/0004-sqlite-in-production.md)); Litestream backs the database up continuously to Cloudflare R2
-- The CV PDF is rendered by headless Chrome through Ferrum in a Docker build stage, so production carries no Chrome ([ADR 0006](docs/adr/0006-cv-pdf-is-pre-rendered.md))
+- The CV PDF is pre-rendered ([ADR 0006](docs/adr/0006-cv-pdf-is-pre-rendered.md)) by headless Chrome through Ferrum, on the server by a job after each change to the CV and on boot of a new release ([ADR 0010](docs/adr/0010-cv-pdf-is-re-rendered-on-the-server.md))
 - Server errors are reported to Sentry; the server side only, with no JavaScript SDK
 - Deployed with Kamal 2 to a single VPS; visitors reach it only through a Cloudflare Tunnel ([ADR 0005](docs/adr/0005-web-traffic-only-through-a-cloudflare-tunnel.md))
 
@@ -62,7 +63,7 @@ bundle exec rspec   # specs
 bin/rubocop         # style
 bin/brakeman        # security scan
 bin/ci              # everything CI runs, locally
-bin/rails cv:pdf    # render the CV PDFs into generated/cv
+bin/rails cv:pdf    # render the CV PDFs into storage/cv
 ```
 
 Two kinds of spec need Chrome:
