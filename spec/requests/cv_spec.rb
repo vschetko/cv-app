@@ -132,6 +132,18 @@ RSpec.describe "Base CV page", type: :request do
     expect(page).to have_css('.cv-contact li.screen-only a.cv-download[href="/pl/cv.pdf"][download="Valerii-Shchetko-CV-PL.pdf"]', text: "Pobierz PDF")
   end
 
+  it "links the current PDF by its digest, so no cache serves an older one" do
+    renderer = instance_double(CvPdf::Renderer)
+    allow(renderer).to receive(:render) { |directory| CvPdf::PAGES.each_key { File.write(File.join(directory, "#{_1}.pdf"), "%PDF-#{_1}") } }
+    CvPdf.render(renderer:)
+
+    get "/"
+    expect(page).to have_css("a.cv-download[href='/cv.pdf?r=#{Digest::SHA256.hexdigest("%PDF-en").first(16)}']")
+
+    get "/pl"
+    expect(page).to have_css("a.cv-download[href='/pl/cv.pdf?r=#{Digest::SHA256.hexdigest("%PDF-pl").first(16)}']")
+  end
+
   it "labels the email address for print, as the other contact links are" do
     get "/"
 

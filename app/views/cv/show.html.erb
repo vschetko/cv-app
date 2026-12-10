@@ -38,7 +38,7 @@
         <% end %>
       </li>
       <li class="screen-only">
-        <%= link_to cv_pdf_path, class: "cv-download", download: CvPdf.filename(profile.name, I18n.locale), type: "application/pdf" do %>
+        <%= link_to cv_pdf_path(r: CvPdf.digest(I18n.locale)), class: "cv-download", download: CvPdf.filename(profile.name, I18n.locale), type: "application/pdf" do %>
           <%= render "cv/icons/filetype_pdf" %>
           <span><%= t("cv.download_pdf") %></span>
         <% end %>
