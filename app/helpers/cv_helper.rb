@@ -35,6 +35,10 @@ module CvHelper
     tag.time(l(date, format: :month_year), datetime: date.strftime("%Y-%m"))
   end
 
+  def cv_section(section, **attributes, &)
+    tag.section(aria: { labelledby: section }, **attributes) { cv_section_heading(section) + capture(&) }
+  end
+
   # A section title, with the path "../" before it.
   def cv_section_heading(section)
     tag.h2(id: section) { cv_path_hint("../") + t("cv.sections.#{section}") }
@@ -68,12 +72,7 @@ module CvHelper
     tag.li(tag.span(content, class: "cv-chip", data: { chips_target: "chip", action: CV_CHIP_ACTIONS }))
   end
 
-  # Splits a project's stack line such as "AWS (EC2, S3), Docker · GitHub Actions"
-  # into items at top-level commas and middle dots, keeping parentheses together.
-  # (Parentheses don't nest in the content.)
-  def cv_skill_items(line)
-    line.split(/[,·](?![^()]*\))/).map(&:strip).reject(&:empty?)
-  end
+  def cv_recruitment_consent = t("cv.recruitment_consent", default: "").presence
 
   # A muted aside after a title, such as a job's location: "· Remote".
   def cv_aside(text)

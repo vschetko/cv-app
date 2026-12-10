@@ -22,6 +22,6 @@ namespace :staging do
       puts user.errors.full_messages
     end
     BaseCv::Import.call
-    puts "Staging holds only the Base CV from config/cv.yml; #{user.email_address} can sign in at https://#{host}/admin."
+    puts "Staging holds only the Base CV from db/seeds/cv.yml; #{user.email_address} can sign in at https://#{host}/admin."
   end
 end

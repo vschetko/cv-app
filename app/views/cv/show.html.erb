@@ -94,125 +94,12 @@
   </header>
 
   <main class="cv-content" data-controller="touch-focus" data-touch-focus-section-nav-outlet=".cv-nav">
-    <% if @cv.sections.include?("summary") %>
-    <section aria-labelledby="summary">
-      <%= cv_section_heading("summary") %>
-      <div class="cv-section-body">
-        <p class="cv-summary"><%= @cv.summary %></p>
-      </div>
-    </section>
+    <% @cv.sections.each do |section| %>
+      <%= render "cv/sections/#{section}", cv: @cv %>
     <% end %>
 
-    <% if @cv.sections.include?("skills") %>
-    <section aria-labelledby="skills">
-      <%= cv_section_heading("skills") %>
-      <div class="cv-section-body">
-        <%# A skill is plain text in the HTML, which parsers and reader modes
-            keep (they drop buttons). In the browser the chips controller makes
-            it a toggle button: pressing it marks it green, for whoever is
-            reading the page. It changes nothing else. %>
-        <dl class="cv-skills" data-controller="chips">
-          <% @cv.skill_groups.each do |group| %>
-            <div>
-              <dt><%= group.name %></dt>
-              <dd>
-                <ul class="cv-chips">
-                  <% group.skills.each do |skill| %>
-                    <%= cv_chip(skill) %>
-                  <% end %>
-                </ul>
-              </dd>
-            </div>
-          <% end %>
-        </dl>
-      </div>
-    </section>
-    <% end %>
-
-    <% if @cv.sections.include?("experience") %>
-    <section aria-labelledby="experience">
-      <%= cv_section_heading("experience") %>
-      <div class="cv-section-body">
-        <% @cv.experiences.each do |experience| %>
-          <article class="cv-card">
-            <h3><%= experience.company %> <%= cv_aside(experience.location) %></h3>
-            <%# The bullets follow the latest title, before the earlier ones: ATS
-                parsers credit the text after a title to that title. %>
-            <% latest, *earlier = experience.roles %>
-            <%= render "cv/role", role: latest %>
-            <% if experience.bullets.any? %>
-              <ul class="cv-bullets">
-                <% experience.bullets.each do |bullet| %>
-                  <li><%= bullet %></li>
-                <% end %>
-              </ul>
-            <% end %>
-            <%= render partial: "cv/role", collection: earlier %>
-          </article>
-        <% end %>
-      </div>
-    </section>
-    <% end %>
-
-    <% if @cv.sections.include?("education") %>
-    <section aria-labelledby="education">
-      <%= cv_section_heading("education") %>
-      <div class="cv-section-body">
-        <% @cv.education.each do |entry| %>
-          <article class="cv-card">
-            <p class="cv-role">
-              <span><strong><%= entry.degree %></strong>, <%= entry.school %></span>
-              <span class="cv-period"><%= entry.start_year %> – <%= entry.end_year %></span>
-            </p>
-          </article>
-        <% end %>
-      </div>
-    </section>
-    <% end %>
-
-    <% if @cv.sections.include?("languages") %>
-    <section aria-labelledby="languages">
-      <%= cv_section_heading("languages") %>
-      <div class="cv-section-body">
-        <ul class="cv-chips cv-chips-plain" data-controller="chips">
-          <% @cv.languages.each do |language| %>
-            <%= cv_chip(safe_join([ "#{language.name}: ", tag.strong(language.level) ])) %>
-          <% end %>
-        </ul>
-      </div>
-    </section>
-    <% end %>
-
-    <%# Not in the CV PDF: it keeps the PDF within 2 pages (docs/cv-format.md). %>
-    <% if @cv.sections.include?("projects") %>
-    <section aria-labelledby="projects" class="screen-only">
-      <%= cv_section_heading("projects") %>
-      <div class="cv-section-body" data-controller="chips">
-        <% @cv.projects.each do |project| %>
-          <article class="cv-card cv-project">
-            <h3>
-              <%# The repository, as GitHub's mark on the right of the title; it opens in a new tab. %>
-              <% if project.url %>
-                <%= link_to project.url, class: "cv-project-repo", target: "_blank", rel: "noopener",
-                      title: t("cv.project_source", name: project.name), aria: { label: t("cv.project_source", name: project.name) } do %>
-                  <%= render "cv/icons/github" %>
-                <% end %>
-              <% end %>
-              <%= project.name %><% if project.context %> <%= cv_aside(project.context) %><% end %></h3>
-            <p class="cv-project-description"><%= project.description %></p>
-            <ul class="cv-chips">
-              <% cv_skill_items(project.stack).each do |item| %>
-                <%= cv_chip(item) %>
-              <% end %>
-            </ul>
-          </article>
-        <% end %>
-      </div>
-    </section>
-    <% end %>
-
-    <% if @cv.recruitment_consent %>
-      <p class="cv-consent print-only"><%= @cv.recruitment_consent %></p>
+    <% if cv_recruitment_consent %>
+      <p class="cv-consent print-only"><%= cv_recruitment_consent %></p>
     <% end %>
   </main>
 

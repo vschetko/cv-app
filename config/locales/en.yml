@@ -49,6 +49,19 @@ en:
       skill_group/skills:
         name_en: Skill (EN)
         position: Skill position
+      project:
+        name_en: Name (EN)
+        name_pl: Name (PL)
+        context_en: Context (EN)
+        context_pl: Context (PL)
+        description_en: Description (EN)
+        description_pl: Description (PL)
+        url: URL
+      stack_item:
+        name: Stack item
+      project/stack_items:
+        name: Stack item
+        position: Stack item position
   date:
     formats:
       month_year: "%b %Y"

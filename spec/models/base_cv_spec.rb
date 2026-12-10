@@ -3,7 +3,7 @@ require "rails_helper"
 RSpec.describe BaseCv do
   include ActiveSupport::Testing::TimeHelpers
 
-  subject(:cv) { described_class.new(content, profile:) }
+  subject(:cv) { described_class.new(profile:) }
 
   let(:profile) do
     create(:profile, headline_pl: "Inżynierka", summary_pl: "", updated_at: Time.zone.parse("2026-01-10")).tap do |profile|
@@ -23,19 +23,6 @@ RSpec.describe BaseCv do
     end
   end
   let(:current_role) { experience.roles.find_by!(title: "Lead") }
-
-  let(:content) do
-    {
-      "created" => "2025-06-01",
-      "updated" => "2025-12-01",
-      "projects" => [
-        { "name_en" => "Engine", "name_pl" => "Silnik", "description_en" => "Computes.", "stack" => "Ruby, Go",
-          "url" => "https://example.com/engine" },
-        { "name_en" => "Notes", "context_en" => "Internal", "description_en" => "Annotates.", "stack" => "SQL" }
-      ],
-      "recruitment_consent_pl" => "Zgoda."
-    }
-  end
 
   it "reads the Profile from its record, in the current locale" do
     expect(cv.profile).to have_attributes(first_name: "Ada", last_name: "Lovelace", name: "Ada Lovelace", headline: "Engineer")
@@ -61,7 +48,7 @@ RSpec.describe BaseCv do
   end
 
   describe "Availability" do
-    def availability(locale) = I18n.with_locale(locale) { described_class.new(content, profile:).profile.availability }
+    def availability(locale) = I18n.with_locale(locale) { described_class.new(profile:).profile.availability }
 
     it "says the Owner is open to work, in each language" do
       expect(availability(:en)).to have_attributes(state: "open_to_work", text: "Open to work", open_to_work?: true)
@@ -92,14 +79,15 @@ RSpec.describe BaseCv do
   end
 
   describe "the Updated date" do
-    it "is the Profile's last change when that is later than the file's" do
+    it "is the last change to any section" do
       expect(cv.updated_on).to eq(Date.new(2026, 1, 10))
     end
 
-    it "is the file's date when that is later than the Profile's last change" do
-      content["updated"] = "2026-02-01"
+    it "is the day the CV was first published while no section has content" do
+      Experience.destroy_all
 
-      expect(cv.updated_on).to eq(Date.new(2026, 2, 1))
+      expect(described_class.new(profile: build(:profile)).updated_on).to eq(Date.new(2026, 12, 5))
+      expect(cv.created_on).to eq(Date.new(2026, 12, 5))
     end
 
     it "moves when Education changes" do
@@ -119,7 +107,7 @@ RSpec.describe BaseCv do
         profile.links.first.update!(display: "blog")
       end
 
-      expect(described_class.new(content, profile: profile.reload).updated_on).to eq(Date.new(2026, 3, 5))
+      expect(described_class.new(profile: profile.reload).updated_on).to eq(Date.new(2026, 3, 5))
     end
 
     it "moves when an Experience, a Role or a bullet changes" do
@@ -127,7 +115,7 @@ RSpec.describe BaseCv do
       expect(cv.updated_on).to eq(Date.new(2026, 4, 7))
 
       travel_to(Time.zone.parse("2026-05-08 12:00")) { current_role.destroy! }
-      expect(described_class.new(content, profile:).updated_on).to eq(Date.new(2026, 5, 8))
+      expect(described_class.new(profile:).updated_on).to eq(Date.new(2026, 5, 8))
     end
 
     it "moves forward, not back, when the Experience changed last is deleted" do
@@ -135,7 +123,7 @@ RSpec.describe BaseCv do
       travel_to(Time.zone.parse("2026-04-07 12:00")) { experience.update!(location_en: "Copenhagen") }
       travel_to(Time.zone.parse("2026-04-09 12:00")) { experience.reload.destroy! }
 
-      expect(described_class.new(content, profile: profile.reload).updated_on).to eq(Date.new(2026, 4, 9))
+      expect(described_class.new(profile: profile.reload).updated_on).to eq(Date.new(2026, 4, 9))
     end
 
     it "moves when a skill group or a Skill changes" do
@@ -143,7 +131,7 @@ RSpec.describe BaseCv do
       expect(cv.updated_on).to eq(Date.new(2026, 4, 7))
 
       travel_to(Time.zone.parse("2026-05-08 12:00")) { group.skills.first.update!(name_en: "Postgres") }
-      expect(described_class.new(content, profile:).updated_on).to eq(Date.new(2026, 5, 8))
+      expect(described_class.new(profile:).updated_on).to eq(Date.new(2026, 5, 8))
     end
 
     it "moves forward, not back, when the last skill group is deleted" do
@@ -151,7 +139,7 @@ RSpec.describe BaseCv do
       group = travel_to(Time.zone.parse("2026-04-07 12:00")) { create(:skill_group) }
       travel_to(Time.zone.parse("2026-04-09 12:00")) { group.destroy! }
 
-      expect(described_class.new(content, profile: profile.reload).updated_on).to eq(Date.new(2026, 4, 9))
+      expect(described_class.new(profile: profile.reload).updated_on).to eq(Date.new(2026, 4, 9))
     end
 
     it "moves forward, not back, when the last Education entry is deleted" do
@@ -159,7 +147,23 @@ RSpec.describe BaseCv do
       entry = travel_to(Time.zone.parse("2026-04-07 12:00")) { create(:education) }
       travel_to(Time.zone.parse("2026-04-09 12:00")) { entry.destroy! }
 
-      expect(described_class.new(content, profile: profile.reload).updated_on).to eq(Date.new(2026, 4, 9))
+      expect(described_class.new(profile: profile.reload).updated_on).to eq(Date.new(2026, 4, 9))
+    end
+
+    it "moves when a Project or a stack item changes" do
+      project = travel_to(Time.zone.parse("2026-04-07 12:00")) { create(:project) }
+      expect(cv.updated_on).to eq(Date.new(2026, 4, 7))
+
+      travel_to(Time.zone.parse("2026-05-08 12:00")) { create(:stack_item, project:) }
+      expect(described_class.new(profile:).updated_on).to eq(Date.new(2026, 5, 8))
+    end
+
+    it "moves forward, not back, when the last Project is deleted" do
+      profile
+      project = travel_to(Time.zone.parse("2026-04-07 12:00")) { create(:project) }
+      travel_to(Time.zone.parse("2026-04-09 12:00")) { project.destroy! }
+
+      expect(described_class.new(profile: profile.reload).updated_on).to eq(Date.new(2026, 4, 9))
     end
 
     it "moves forward, not back, when the last Language is deleted" do
@@ -167,13 +171,8 @@ RSpec.describe BaseCv do
       language = travel_to(Time.zone.parse("2026-04-07 12:00")) { create(:language) }
       travel_to(Time.zone.parse("2026-04-09 12:00")) { language.destroy! }
 
-      expect(described_class.new(content, profile: profile.reload).updated_on).to eq(Date.new(2026, 4, 9))
+      expect(described_class.new(profile: profile.reload).updated_on).to eq(Date.new(2026, 4, 9))
     end
-  end
-
-  it "keeps the recruitment consent Polish-only, without a fallback" do
-    expect(cv.recruitment_consent).to be_nil
-    I18n.with_locale(:pl) { expect(cv.recruitment_consent).to eq("Zgoda.") }
   end
 
   it "turns role dates into months, with no end date for the current role" do
@@ -191,7 +190,7 @@ RSpec.describe BaseCv do
     expect(cv.current_job).to eq("Lead @ Analytical Engines")
 
     current_role.update!(end_on: "2024-01")
-    ended = described_class.new(content, profile:)
+    ended = described_class.new(profile:)
     expect(ended.current_role).to be_nil
     expect(ended.current_experience).to be_nil
     expect(ended.current_job).to be_nil
@@ -220,11 +219,16 @@ RSpec.describe BaseCv do
     I18n.with_locale(:pl) { expect(cv.experiences.last.location).to eq("Londyn") }
   end
 
-  it "reads projects in the current locale, with an optional link and context" do
-    engine, notes = cv.projects
+  it "reads the Projects from their records, in the Owner's order and the current locale, with an optional link, context and stack" do
+    create(:project, name_en: "Notes", context_en: "Internal", description_en: "Annotates.", position: 2)
+    engine = create(:project, name_en: "Engine", name_pl: "Silnik", url: "https://example.com/engine", position: 1)
+    create(:stack_item, project: engine, name: "Go", position: 2)
+    create(:stack_item, project: engine, name: "Ruby", position: 1)
 
-    expect(engine).to have_attributes(name: "Engine", stack: "Ruby, Go", url: "https://example.com/engine", context: nil)
-    expect(notes).to have_attributes(name: "Notes", context: "Internal", url: nil)
+    expect(cv.projects).to eq([
+      described_class::Project.new(name: "Engine", context: nil, description: "Computes tables.", stack: %w[Ruby Go], url: "https://example.com/engine"),
+      described_class::Project.new(name: "Notes", context: "Internal", description: "Annotates.", stack: [], url: nil)
+    ])
     I18n.with_locale(:pl) do
       expect(cv.projects.map(&:name)).to eq(%w[Silnik Notes])
       expect(cv.projects.last.description).to eq("Annotates.")
@@ -232,10 +236,11 @@ RSpec.describe BaseCv do
   end
 
   it "names the sections that have content, in CV order" do
+    create(:project)
     expect(cv.sections).to eq(%w[summary experience projects])
 
     Experience.destroy_all
-    expect(described_class.new(content, profile:).sections).to eq(%w[summary projects])
+    expect(described_class.new(profile:).sections).to eq(%w[summary projects])
   end
 
   it "reads Education from its records, newest first, in the current locale" do
@@ -277,13 +282,24 @@ RSpec.describe BaseCv do
     end
   end
 
+  it "reads each section once per locale" do
+    readers = %i[profile skill_groups experiences education languages projects sections]
+
+    english = readers.map { cv.public_send(_1) }
+
+    readers.zip(english).each { |reader, value| expect(cv.public_send(reader)).to equal(value) }
+    expect(cv.updated_on).to equal(cv.updated_on)
+    I18n.with_locale(:pl) { expect(cv.profile).not_to equal(english.first) }
+  end
+
   it "returns empty lists for sections the content leaves out" do
     expect(cv.skill_groups).to eq([])
+    expect(cv.projects).to eq([])
     expect(cv.education).to eq([])
     expect(cv.languages).to eq([])
   end
 
-  describe "the real content in config/cv.yml" do
+  describe "the real content in db/seeds/cv.yml" do
     subject(:cv) { described_class.load }
 
     before { BaseCv::Import.call }
@@ -297,7 +313,8 @@ RSpec.describe BaseCv do
           expect(cv.skill_groups).to all(have_attributes(name: be_present, skills: all(be_present)))
           expect(cv.skill_groups.flat_map(&:skills).size).to eq(42)
           expect(cv.experiences).to all(have_attributes(company: be_present, roles: be_present))
-          expect(cv.projects).to all(have_attributes(name: be_present, description: be_present, stack: be_present))
+          expect(cv.projects).to all(have_attributes(name: be_present, description: be_present, stack: all(be_present)))
+          expect(cv.projects.flat_map(&:stack).size).to eq(21)
           expect(cv.education).to be_present
           expect(cv.languages).to all(have_attributes(name: be_present, level: be_present))
         end

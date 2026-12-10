@@ -41,7 +41,7 @@ RSpec.describe "Admin Languages page", type: :request do
       expect(page).to have_field("Name (PL)", with: "angielski")
       expect(page).to have_select("Level", selected: "C1", options: %w[A1 A2 B1 B2 C1 C2 native])
       expect(page).to have_css("template", visible: :all)
-      expect(page.all("nav a").map(&:text)).to eq([ "Admin area", "Profile", "Skills", "Experience", "Education", "Languages" ])
+      expect(page.all("nav a").map(&:text)).to eq([ "Admin area", "Profile", "Skills", "Experience", "Education", "Languages", "Projects" ])
     end
 
     it "edits, adds, reorders and removes Languages in one save" do

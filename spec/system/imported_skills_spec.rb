@@ -1,7 +1,7 @@
 require "rails_helper"
 
-RSpec.describe "Skills imported from config/cv.yml", type: :system do
-  let(:groups) { YAML.safe_load_file(BaseCv::CONTENT_PATH).fetch("skills") }
+RSpec.describe "Skills imported from db/seeds/cv.yml", type: :system do
+  let(:groups) { YAML.safe_load_file(BaseCv::Import::SEED_PATH).fetch("skills") }
 
   def split(line) = line.split(/[,·](?![^()]*\))/).map(&:strip).reject(&:empty?)
 

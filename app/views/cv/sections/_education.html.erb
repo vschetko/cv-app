@@ -1,0 +1,12 @@
+<%= cv_section("education") do %>
+  <div class="cv-section-body">
+    <% cv.education.each do |entry| %>
+      <article class="cv-card">
+        <p class="cv-role">
+          <span><strong><%= entry.degree %></strong>, <%= entry.school %></span>
+          <span class="cv-period"><%= entry.start_year %> – <%= entry.end_year %></span>
+        </p>
+      </article>
+    <% end %>
+  </div>
+<% end %>

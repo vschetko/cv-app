@@ -58,8 +58,12 @@ A named list of Skills on the CV, such as "Data". The Owner orders the groups an
 _Avoid_: Category, skill line, row
 
 **Project**:
-A piece of work the owner describes on the CV, with screenshots and links. It is part of the Base CV.
+A piece of work the Owner describes on the CV, with a context, a link and a stack, and later screenshots. It is part of the Base CV, shown on the CV page but not in the CV PDF. The Owner orders the Projects and each stack by hand.
 _Avoid_: Portfolio item, app
+
+**Stack item**:
+One technology a Project is built with, such as "Go", listed in the Project's stack. A plain name, not translated and not linked to a Skill.
+_Avoid_: Skill, tag, chip
 
 **Service**:
 A separately deployed application the owner runs, listed on the services board with its live health. It is not part of the CV; a Service appears on the CV only if the owner also writes it up as a Project.

@@ -35,6 +35,7 @@ RSpec.describe "CV PDF" do
     Education.delete_all
     SkillGroup.destroy_all
     Language.delete_all
+    Project.destroy_all
   end
 
   def file(locale) = File.join(@directory, "#{locale}.pdf")
@@ -87,8 +88,8 @@ RSpec.describe "CV PDF" do
         cv.experiences.flat_map(&:roles).each { |role| expect(pdf_text).to include(role.title) }
       end
 
-      it "lists Education as config/cv.yml has it" do
-        YAML.safe_load_file(BaseCv::CONTENT_PATH).fetch("education").each do |entry|
+      it "lists Education as db/seeds/cv.yml has it" do
+        YAML.safe_load_file(BaseCv::Import::SEED_PATH).fetch("education").each do |entry|
           expect(pdf_text.squish).to include("#{entry["degree_#{locale}"]}, #{entry["school_#{locale}"]} #{entry["start"]} – #{entry["end"]}")
         end
       end
@@ -132,8 +133,13 @@ RSpec.describe "CV PDF" do
     end
   end
 
+  it "leaves the Projects out of both PDFs" do
+    expect(text("en")).not_to include("shipIT")
+    expect(text("pl")).not_to include("shipIT")
+  end
+
   it "ends the Polish PDF with the recruitment consent line, which the English one doesn't have" do
-    consent = I18n.with_locale(:pl) { BaseCv.load.recruitment_consent }
+    consent = I18n.t("cv.recruitment_consent", locale: :pl)
 
     expect(text("pl").squish).to end_with(consent.squish)
     expect(text("en")).not_to include(consent.first(30))

@@ -1,0 +1,47 @@
+<% project = form.object %>
+<fieldset class="admin-row" data-nested-rows-target="row" <%= "hidden" if project.marked_for_destruction? %>>
+  <legend>Project</legend>
+  <%= form.hidden_field :id if project.persisted? %>
+  <%= form.hidden_field :position, data: { nested_rows_target: "position" } %>
+  <%= form.hidden_field :_destroy, value: project.marked_for_destruction? ? "1" : "0", data: { nested_rows_target: "destroy" } %>
+  <% %i[name context].each do |field| %>
+    <div class="admin-pair">
+      <% %w[en pl].each do |locale| %>
+        <div class="admin-field" lang="<%= locale %>">
+          <%= form.label :"#{field}_#{locale}" %>
+          <%= form.text_field :"#{field}_#{locale}", required: field == :name && locale == "en" %>
+        </div>
+      <% end %>
+    </div>
+  <% end %>
+  <div class="admin-pair">
+    <% %w[en pl].each do |locale| %>
+      <div class="admin-field" lang="<%= locale %>">
+        <%= form.label :"description_#{locale}" %>
+        <%= form.text_area :"description_#{locale}", rows: 5, required: locale == "en" %>
+      </div>
+    <% end %>
+  </div>
+  <div class="admin-field">
+    <%= form.label :url %>
+    <%= form.url_field :url %>
+  </div>
+  <div class="admin-row-actions">
+    <button type="button" class="admin-button admin-button-quiet" data-action="nested-rows#moveUp">Move Project up</button>
+    <button type="button" class="admin-button admin-button-quiet" data-action="nested-rows#moveDown">Move Project down</button>
+    <button type="button" class="admin-button admin-button-quiet" data-action="nested-rows#remove">Remove Project</button>
+  </div>
+  <div class="admin-stack" data-controller="nested-rows" data-nested-rows-placeholder-value="NEW_STACK_ITEM">
+    <div data-nested-rows-target="list">
+      <%= form.fields_for :stack_items, project.stack_items.sort_by.with_index { |item, index| [ item.position.to_i, index ] }, include_id: false do |item_form| %>
+        <%= render "stack_item", form: item_form %>
+      <% end %>
+    </div>
+    <template data-nested-rows-target="template">
+      <%= form.fields_for :stack_items, StackItem.new, child_index: "NEW_STACK_ITEM", include_id: false do |item_form| %>
+        <%= render "stack_item", form: item_form %>
+      <% end %>
+    </template>
+    <button type="button" class="admin-button admin-button-quiet" data-action="nested-rows#add">Add stack item</button>
+  </div>
+</fieldset>

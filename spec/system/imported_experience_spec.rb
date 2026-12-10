@@ -1,7 +1,7 @@
 require "rails_helper"
 
-RSpec.describe "The Experience imported from config/cv.yml", type: :system do
-  let(:data) { YAML.safe_load_file(BaseCv::CONTENT_PATH).fetch("experiences") }
+RSpec.describe "The Experience imported from db/seeds/cv.yml", type: :system do
+  let(:data) { YAML.safe_load_file(BaseCv::Import::SEED_PATH).fetch("experiences") }
 
   def month(value, locale) = I18n.l(Date.strptime(value.to_s, "%Y-%m"), format: :month_year, locale:)
 
