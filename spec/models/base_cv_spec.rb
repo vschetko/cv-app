@@ -179,6 +179,13 @@ RSpec.describe BaseCv do
     end
   end
 
+  it "names the sections that have content, in CV order" do
+    expect(cv.sections).to eq(%w[summary experience projects])
+
+    Experience.destroy_all
+    expect(described_class.new(content, profile:).sections).to eq(%w[summary projects])
+  end
+
   it "returns empty lists for sections the content leaves out" do
     expect(cv.skill_groups).to eq([])
     expect(cv.education).to eq([])

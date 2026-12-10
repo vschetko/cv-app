@@ -13,6 +13,10 @@ versions are `0.MINOR.PATCH` (see [`docs/workflow.md`](docs/workflow.md#releases
 - The Owner edits Experience in the Admin area.
 - Availability shows whether the Owner is open to work, open to offers or employed.
 
+### Changed
+
+- The CV and its PDF leave out a section with nothing in it, and its link.
+
 ## [0.4.0] - 2026-12-10
 
 ### Added

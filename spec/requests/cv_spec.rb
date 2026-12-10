@@ -69,6 +69,18 @@ RSpec.describe "Base CV page", type: :request do
     expect(page.all("h2").map(&:text)).to eq(%w[Summary Skills Experience Education Languages Projects])
   end
 
+  it "leaves out a section with nothing in it, and its link, in both languages" do
+    Experience.destroy_all
+
+    %w[/ /pl].each do |path|
+      get path
+
+      expect(page).to have_no_css("section[aria-labelledby=experience]")
+      expect(page).to have_no_css(".cv-nav a[href='#experience']")
+      expect(page).to have_css(".cv-nav a[href='#education']")
+    end
+  end
+
   it "offers the languages as EN | PL, the page's own marked and the other a link, each named in full" do
     get "/"
     expect(page.all("nav.cv-language[aria-label='Language'] [aria-hidden='true']").map { _1.text.strip }).to eq(%w[EN | PL])

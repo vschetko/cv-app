@@ -12,6 +12,10 @@
 class BaseCv
   CONTENT_PATH = Rails.root.join("config/cv.yml")
   SECTION_MODELS = [ ::Profile, ::Experience ].freeze
+  SECTIONS = {
+    "summary" => :summary, "skills" => :skill_groups, "experience" => :experiences,
+    "education" => :education, "languages" => :languages, "projects" => :projects
+  }.freeze
 
   Profile = Data.define(:first_name, :last_name, :headline, :location, :work_setup, :availability, :email, :links) do
     def name = "#{first_name} #{last_name}"
@@ -57,6 +61,10 @@ class BaseCv
       email: @record.email,
       links: @record.links.map { |link| Link.new(label: link.label, url: link.url, display: link.display, icon: link.icon) }
     )
+  end
+
+  def sections
+    (@sections ||= {})[I18n.locale] ||= SECTIONS.filter_map { |section, reader| section if public_send(reader).present? }
   end
 
   def meta_description = @record.meta_description
