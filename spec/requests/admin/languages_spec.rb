@@ -41,7 +41,7 @@ RSpec.describe "Admin Languages page", type: :request do
       expect(page).to have_field("Name (PL)", with: "angielski")
       expect(page).to have_select("Level", selected: "C1", options: %w[A1 A2 B1 B2 C1 C2 native])
       expect(page).to have_css("template", visible: :all)
-      expect(page.all("nav a").map(&:text)).to eq([ "Admin area", "Profile", "Skills", "Experience", "Education", "Languages", "Projects" ])
+      expect(page.all("nav a").map(&:text)).to eq([ "Admin area", "Profile", "Skills", "Experience", "Education", "Languages", "Projects", "Revisions" ])
     end
 
     it "edits, adds, reorders and removes Languages in one save" do
@@ -72,8 +72,9 @@ RSpec.describe "Admin Languages page", type: :request do
       expect(page).to have_no_css("section[aria-labelledby=languages]")
     end
 
-    it "re-renders the CV PDF after a save, but not after a failed one" do
-      expect { update(Language.ordered.each_with_index.to_h { |language, i| [ i.to_s, kept(language, i) ] }) }.to have_enqueued_job(CvPdfJob)
+    it "re-renders the CV PDF after a save that changes something, but not after a failed one" do
+      expect { update(Language.ordered.each_with_index.to_h { |language, i| [ i.to_s, kept(language, i) ] }) }.not_to have_enqueued_job(CvPdfJob)
+      expect { update(Language.ordered.each_with_index.to_h { |language, i| [ i.to_s, kept(language, -i) ] }) }.to have_enqueued_job(CvPdfJob)
       expect { update("0" => { name_en: "", level: "b1", position: 0, _destroy: "0" }) }.not_to have_enqueued_job(CvPdfJob)
     end
 

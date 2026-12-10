@@ -16,6 +16,7 @@ versions are `0.MINOR.PATCH` (see [`docs/workflow.md`](docs/workflow.md#releases
 - The Owner edits Languages in the Admin area.
 - The Owner edits Projects in the Admin area; the whole CV is now edited there.
 - Availability shows whether the Owner is open to work, open to offers or employed.
+- Every change to the CV is kept as a Revision, and the Owner can restore any of them.
 
 ### Changed
 

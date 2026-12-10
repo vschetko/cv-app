@@ -7,8 +7,7 @@ class Admin::SkillsController < Admin::BaseController
   end
 
   def update
-    if @form.update(params.fetch(:skill_group, {}).permit(*@form.permitted))
-      CvPdf.refresh_later
+    if Revision.record { @form.update(params.fetch(:skill_group, {}).permit(*@form.permitted)) }
       redirect_to admin_skills_path, notice: "Saved"
     else
       render :show, status: :unprocessable_content

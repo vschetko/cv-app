@@ -242,9 +242,9 @@ RSpec.describe "Base CV page", type: :request do
     expect(page).to have_css("footer p", text: "Aktualizacja: gru 2026")
   end
 
-  it "moves the Updated date when the Owner edits the Profile, in the footer, sitemap and structured data" do
+  it "moves the Updated date to the latest Revision, in the footer, sitemap and structured data" do
     travel_to Time.zone.parse("2027-02-03 10:00") do
-      Profile.instance.update!(headline_en: "Staff Engineer")
+      Revision.record { Profile.instance.update!(headline_en: "Staff Engineer") }
     end
 
     get "/"

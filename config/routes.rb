@@ -24,5 +24,8 @@ Rails.application.routes.draw do
     resource :education, only: %i[ show update ]
     resource :languages, only: %i[ show update ]
     resource :projects, only: %i[ show update ]
+    resources :revisions, only: %i[ index show ] do
+      post :restore, on: :member
+    end
   end
 end

@@ -26,6 +26,7 @@ class BaseCv::Import
       imported << "Skills" if import_section("Skills", SkillGroup) { import_skills }
       imported << "Languages" if import_section("Languages", Language) { import_languages }
       imported << "Projects" if import_section("Projects", Project) { import_projects }
+      Revision.record_current(created_at: BaseCv.content_changed_at) if Revision.none? && Profile.exists?
     end
     imported
   end

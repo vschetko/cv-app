@@ -43,7 +43,7 @@ RSpec.describe "Admin Skills page", type: :request do
       expect(page).to have_field("Skill (PL)", with: "mikroserwisy")
       expect(page).to have_field("Skill (EN)", count: 42)
       expect(page).to have_css("template", visible: :all, count: 6)
-      expect(page.all("nav a").map(&:text)).to eq([ "Admin area", "Profile", "Skills", "Experience", "Education", "Languages", "Projects" ])
+      expect(page.all("nav a").map(&:text)).to eq([ "Admin area", "Profile", "Skills", "Experience", "Education", "Languages", "Projects", "Revisions" ])
       expect(page).to have_css("nav a[aria-current=page]", text: "Skills")
     end
 
