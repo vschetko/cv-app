@@ -15,6 +15,8 @@ class Experience < ApplicationRecord
   validates :company, :location_en, presence: true
   validate :at_most_one_current_role
 
+  after_destroy { Profile.first&.touch }
+
   private
 
   def at_most_one_current_role

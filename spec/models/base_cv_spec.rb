@@ -117,6 +117,14 @@ RSpec.describe BaseCv do
       travel_to(Time.zone.parse("2026-05-08 12:00")) { current_role.destroy! }
       expect(described_class.new(content, profile:).updated_on).to eq(Date.new(2026, 5, 8))
     end
+
+    it "moves forward, not back, when the Experience changed last is deleted" do
+      profile
+      travel_to(Time.zone.parse("2026-04-07 12:00")) { experience.update!(location_en: "Copenhagen") }
+      travel_to(Time.zone.parse("2026-04-09 12:00")) { experience.reload.destroy! }
+
+      expect(described_class.new(content, profile: profile.reload).updated_on).to eq(Date.new(2026, 4, 9))
+    end
   end
 
   it "keeps the recruitment consent Polish-only, without a fallback" do
