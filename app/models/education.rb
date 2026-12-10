@@ -11,6 +11,8 @@ class Education < ApplicationRecord
   validates :start_year, :end_year, numericality: { only_integer: true, in: YEARS }
   validate :end_year_not_before_start_year
 
+  after_destroy { Profile.first&.touch }
+
   private
 
   def end_year_not_before_start_year

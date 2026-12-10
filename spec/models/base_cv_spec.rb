@@ -131,6 +131,14 @@ RSpec.describe BaseCv do
 
       expect(described_class.new(content, profile: profile.reload).updated_on).to eq(Date.new(2026, 4, 9))
     end
+
+    it "moves forward, not back, when the last Education entry is deleted" do
+      profile
+      entry = travel_to(Time.zone.parse("2026-04-07 12:00")) { create(:education) }
+      travel_to(Time.zone.parse("2026-04-09 12:00")) { entry.destroy! }
+
+      expect(described_class.new(content, profile: profile.reload).updated_on).to eq(Date.new(2026, 4, 9))
+    end
   end
 
   it "keeps the recruitment consent Polish-only, without a fallback" do
