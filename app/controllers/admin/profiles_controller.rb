@@ -23,6 +23,6 @@ class Admin::ProfilesController < Admin::BaseController
 
   def set_profile
     @profile = Profile.instance
-    @current_job = BaseCv.from_file.current_job
+    @current_job = BaseCv.load(profile: @profile).current_job
   end
 end

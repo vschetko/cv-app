@@ -1,9 +1,9 @@
 <% link = form.object %>
-<fieldset class="admin-link" data-profile-links-target="link" <%= "hidden" if link.marked_for_destruction? %>>
+<fieldset class="admin-row" data-nested-rows-target="row" <%= "hidden" if link.marked_for_destruction? %>>
   <legend>Link</legend>
   <%= form.hidden_field :id if link.persisted? %>
-  <%= form.hidden_field :position, data: { profile_links_target: "position" } %>
-  <%= form.hidden_field :_destroy, value: link.marked_for_destruction? ? "1" : "0", data: { profile_links_target: "destroy" } %>
+  <%= form.hidden_field :position, data: { nested_rows_target: "position" } %>
+  <%= form.hidden_field :_destroy, value: link.marked_for_destruction? ? "1" : "0", data: { nested_rows_target: "destroy" } %>
   <div class="admin-pair">
     <div class="admin-field">
       <%= form.label :label %>
@@ -22,9 +22,9 @@
     <%= form.label :display, "Display text" %>
     <%= form.text_field :display, required: true %>
   </div>
-  <div class="admin-link-actions">
-    <button type="button" class="admin-button admin-button-quiet" data-action="profile-links#moveUp">Move up</button>
-    <button type="button" class="admin-button admin-button-quiet" data-action="profile-links#moveDown">Move down</button>
-    <button type="button" class="admin-button admin-button-quiet" data-action="profile-links#remove">Remove</button>
+  <div class="admin-row-actions">
+    <button type="button" class="admin-button admin-button-quiet" data-action="nested-rows#moveUp">Move up</button>
+    <button type="button" class="admin-button admin-button-quiet" data-action="nested-rows#moveDown">Move down</button>
+    <button type="button" class="admin-button admin-button-quiet" data-action="nested-rows#remove">Remove</button>
   </div>
 </fieldset>

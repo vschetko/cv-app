@@ -1,0 +1,43 @@
+<% content_for :title, "Experience" %>
+<% content_for :wide, true %>
+
+<div class="admin-heading">
+  <h1>Experience</h1>
+  <%= link_to "View the CV", root_path(anchor: "experience"), target: "_blank", rel: "noopener", class: "admin-link-out" %>
+</div>
+
+<% if @experiences.any? %>
+  <ul class="admin-list">
+    <% @experiences.each do |experience| %>
+      <li class="admin-list-item">
+        <div>
+          <%= link_to experience.company, admin_experience_path(experience), class: "admin-list-title" %>
+          <span class="admin-hint"><%= experience.location_en %></span>
+          <p class="admin-hint">
+            <% if experience.roles.any? %>
+              <%= experience.roles.map(&:title).join(" · ") %>
+            <% else %>
+              <strong class="admin-mark">No Roles: hidden on the CV</strong>
+            <% end %>
+          </p>
+        </div>
+        <%= button_to "Delete", admin_experience_path(experience), method: :delete,
+              class: "admin-button admin-button-quiet",
+              form: { data: { turbo_confirm: "Delete #{experience.company} with its Roles and bullets?" } } %>
+      </li>
+    <% end %>
+  </ul>
+<% else %>
+  <p class="admin-hint">No Experiences yet.</p>
+<% end %>
+
+<%= render "errors", experience: @experience, message: "The Experience wasn't added:" %>
+
+<%= form_with model: @experience, url: admin_experiences_path, class: "admin-form" do |form| %>
+  <fieldset class="admin-fieldset">
+    <legend>New Experience</legend>
+    <p class="admin-hint">Add the employer here, then its Roles and bullets on the next page.</p>
+    <%= render "fields", form: %>
+  </fieldset>
+  <%= form.submit "Add Experience", class: "admin-button" %>
+<% end %>

@@ -5,7 +5,7 @@ RSpec.describe "Editing the Profile in the Admin area", type: :system, js: true 
     page.driver.browser.logs.get(:browser).map(&:message).grep(/Content Security Policy/i)
   end
 
-  def link_rows = all(".admin-link")
+  def link_rows = all(".admin-row")
 
   before do
     create(:user)

@@ -53,14 +53,14 @@ RSpec.describe Profile do
 
   describe "Employed" do
     it "can be chosen while a current Role exists" do
-      allow(BaseCv).to receive(:current_role).and_return(BaseCv::Role.new(title: "Lead", start_on: Date.new(2026, 1), end_on: nil))
+      create(:role, end_on: nil)
       profile.availability = "employed"
 
       expect(profile).to be_valid
     end
 
     it "can't be chosen without a current Role" do
-      allow(BaseCv).to receive(:current_role).and_return(nil)
+      create(:role, end_on: Date.new(2026, 11))
       profile.availability = "employed"
 
       expect(profile).not_to be_valid
@@ -70,7 +70,6 @@ RSpec.describe Profile do
     it "doesn't block other edits once the current Role has ended" do
       profile.save!
       profile.update_column(:availability, "employed")
-      allow(BaseCv).to receive(:current_role).and_return(nil)
 
       expect(profile.update(headline_en: "Lead engineer")).to be(true)
     end

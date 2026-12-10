@@ -13,21 +13,21 @@ RSpec.describe BaseCv do
     end
   end
 
+  let!(:experience) do
+    travel_to Time.zone.parse("2025-01-01") do
+      create(:experience, company: "Analytical Engines", location_en: "Remote").tap do |experience|
+        create(:role, experience:, title: "Engineer", start_on: Date.new(2018, 1), end_on: Date.new(2020, 3))
+        create(:role, experience:, title: "Lead", start_on: Date.new(2020, 3), end_on: nil)
+        create(:bullet, experience:, text_en: "Built the engine.")
+      end
+    end
+  end
+  let(:current_role) { experience.roles.find_by!(title: "Lead") }
+
   let(:content) do
     {
       "created" => "2025-06-01",
       "updated" => "2025-12-01",
-      "experiences" => [
-        {
-          "company" => "Analytical Engines",
-          "location_en" => "Remote",
-          "roles" => [
-            { "title" => "Lead", "start" => "2020-03" },
-            { "title" => "Engineer", "start" => "2018-01", "end" => "2020-03" }
-          ],
-          "bullets_en" => [ "Built the engine." ]
-        }
-      ],
       "projects" => [
         { "name_en" => "Engine", "name_pl" => "Silnik", "description_en" => "Computes.", "stack" => "Ruby, Go",
           "url" => "https://example.com/engine" },
@@ -84,7 +84,7 @@ RSpec.describe BaseCv do
 
     it "says open to offers when the Owner is employed but the current Role has ended" do
       profile.update_column(:availability, "employed")
-      content["experiences"].first["roles"].first["end"] = "2026-11"
+      current_role.update!(end_on: "2026-11")
 
       expect(availability(:en)).to have_attributes(state: "open_to_offers", text: "Open to offers")
       expect(availability(:pl)).to have_attributes(state: "open_to_offers", text: "Rozważam nowe oferty")
@@ -109,6 +109,22 @@ RSpec.describe BaseCv do
 
       expect(described_class.new(content, profile: profile.reload).updated_on).to eq(Date.new(2026, 3, 5))
     end
+
+    it "moves when an Experience, a Role or a bullet changes" do
+      travel_to(Time.zone.parse("2026-04-07 12:00")) { experience.bullets.first.update!(text_pl: "Zbudowałem silnik.") }
+      expect(cv.updated_on).to eq(Date.new(2026, 4, 7))
+
+      travel_to(Time.zone.parse("2026-05-08 12:00")) { current_role.destroy! }
+      expect(described_class.new(content, profile:).updated_on).to eq(Date.new(2026, 5, 8))
+    end
+
+    it "moves forward, not back, when the Experience changed last is deleted" do
+      profile
+      travel_to(Time.zone.parse("2026-04-07 12:00")) { experience.update!(location_en: "Copenhagen") }
+      travel_to(Time.zone.parse("2026-04-09 12:00")) { experience.reload.destroy! }
+
+      expect(described_class.new(content, profile: profile.reload).updated_on).to eq(Date.new(2026, 4, 9))
+    end
   end
 
   it "keeps the recruitment consent Polish-only, without a fallback" do
@@ -128,11 +144,36 @@ RSpec.describe BaseCv do
   it "knows the current role and where it is held, and none once it has ended" do
     expect(cv.current_role.title).to eq("Lead")
     expect(cv.current_experience.company).to eq("Analytical Engines")
+    expect(cv.current_job).to eq("Lead @ Analytical Engines")
 
-    content["experiences"].first["roles"].first["end"] = "2024-01"
+    current_role.update!(end_on: "2024-01")
     ended = described_class.new(content, profile:)
     expect(ended.current_role).to be_nil
     expect(ended.current_experience).to be_nil
+    expect(ended.current_job).to be_nil
+  end
+
+  it "takes the newest current Role when several Experiences have one" do
+    side = create(:experience, company: "Side Gig")
+    create(:role, experience: side, title: "Founder", start_on: Date.new(2024, 1), end_on: nil)
+
+    expect(cv.current_job).to eq("Founder @ Side Gig")
+  end
+
+  it "finds the current Role even when a later one has ended" do
+    current_role.update!(start_on: "2017-01")
+
+    expect(cv.experiences.first.roles.map(&:title)).to eq(%w[Engineer Lead])
+    expect(cv.current_job).to eq("Lead @ Analytical Engines")
+  end
+
+  it "lists the Experiences newest first and leaves out those without Roles" do
+    create(:experience, company: "Draft")
+    older = create(:experience, company: "Babbage & Co", location_en: "London", location_pl: "Londyn")
+    create(:role, experience: older, start_on: Date.new(2015, 1), end_on: Date.new(2017, 12))
+
+    expect(cv.experiences.map(&:company)).to eq([ "Analytical Engines", "Babbage & Co" ])
+    I18n.with_locale(:pl) { expect(cv.experiences.last.location).to eq("Londyn") }
   end
 
   it "reads projects in the current locale, with an optional link and context" do
@@ -146,19 +187,17 @@ RSpec.describe BaseCv do
     end
   end
 
+  it "names the sections that have content, in CV order" do
+    expect(cv.sections).to eq(%w[summary experience projects])
+
+    Experience.destroy_all
+    expect(described_class.new(content, profile:).sections).to eq(%w[summary projects])
+  end
+
   it "returns empty lists for sections the content leaves out" do
     expect(cv.skill_groups).to eq([])
     expect(cv.education).to eq([])
     expect(cv.languages).to eq([])
-  end
-
-  it "finds the current Role from the file alone" do
-    Tempfile.create([ "cv", ".yml" ]) do |file|
-      file.write(content.to_yaml)
-      file.flush
-
-      expect(described_class.current_role(file.path).title).to eq("Lead")
-    end
   end
 
   describe "the real content in config/cv.yml" do

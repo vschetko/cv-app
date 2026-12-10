@@ -1,17 +1,19 @@
-# Content of the Base CV (see docs/design.md, "Content model"). The profile is
-# copied into the database by `bin/rails cv:import` when its table is empty,
-# and is edited in the Admin area from then on; the other sections are read
-# from here through BaseCv until their models exist.
+# Content of the Base CV (see docs/design.md, "Content model"). The profile
+# and the experiences are copied into the database by `bin/rails cv:import`
+# when their tables are empty, and are edited in the Admin area from then on;
+# the other sections are read from here through BaseCv until their models
+# exist. An experience's `bullets_en` and `bullets_pl` are paired by position,
+# so the two lists must be the same length.
 #
 # Translated fields come in pairs, `<field>_en` and `<field>_pl` (as in
 # ADR 0002); a missing or empty `_pl` value falls back to `_en`.
 # Dates are "YYYY-MM"; an experience role without `end` is current.
 
 # When the content was first published and last changed in this file. The
-# page shows the later of `updated` and the Profile's last change as "Updated
-# Dec 2026" in the footer and gives it to search engines (structured data and
-# sitemap). Change `updated` with every edit of this file; the imported
-# Profile keeps it as its change time.
+# page shows the later of `updated` and the last change in the database as
+# "Updated Dec 2026" in the footer and gives it to search engines (structured
+# data and sitemap). Change `updated` with every edit of this file; the
+# imported rows keep it as their change time.
 created: "2026-12-05"
 updated: "2026-12-08"
 

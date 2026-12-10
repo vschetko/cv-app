@@ -1,0 +1,12 @@
+<div class="admin-field">
+  <%= form.label :company %>
+  <%= form.text_field :company, required: true %>
+</div>
+<div class="admin-pair">
+  <% %w[en pl].each do |locale| %>
+    <div class="admin-field" lang="<%= locale %>">
+      <%= form.label :"location_#{locale}", "Location (#{locale.upcase})" %>
+      <%= form.text_field :"location_#{locale}", required: locale == "en" %>
+    </div>
+  <% end %>
+</div>

@@ -6,6 +6,26 @@ en:
           attributes:
             availability:
               employed_without_current_role: can be Employed only while a current Role exists
+        experience:
+          several_current_roles: "Only one Role can be current: give the others an end month"
+        role:
+          attributes:
+            start_on:
+              not_a_month: "isn't a month: enter it as YYYY-MM"
+            end_on:
+              before_start: can't be before the start month
+              not_a_month: "isn't a month: enter it as YYYY-MM"
+    attributes:
+      role:
+        start_on: Start month
+        end_on: End month
+      experience/roles:
+        title: Role title
+        start_on: Role start month
+        end_on: Role end month
+      experience/bullets:
+        text_en: Bullet text (EN)
+        position: Bullet position
   date:
     formats:
       month_year: "%b %Y"

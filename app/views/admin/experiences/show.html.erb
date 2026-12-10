@@ -1,0 +1,54 @@
+<% content_for :title, @experience.company_was %>
+<% content_for :wide, true %>
+
+<p><%= link_to "All Experiences", admin_experiences_path, class: "admin-link-out" %></p>
+<div class="admin-heading">
+  <h1><%= @experience.company_was %></h1>
+  <%= link_to "View the CV", root_path(anchor: "experience"), target: "_blank", rel: "noopener", class: "admin-link-out" %>
+</div>
+
+<%= render "errors", experience: @experience, message: "The Experience wasn't saved:" %>
+
+<%= form_with model: @experience, url: admin_experience_path(@experience), method: :patch, class: "admin-form" do |form| %>
+  <fieldset class="admin-fieldset">
+    <legend>Employer</legend>
+    <%= render "fields", form: %>
+  </fieldset>
+
+  <fieldset class="admin-fieldset" data-controller="nested-rows">
+    <legend>Roles</legend>
+    <p class="admin-hint">Newest first, by start month. Leave the end month blank while the Role is current; only one Role can be current.</p>
+    <% if @experience.roles.reject(&:marked_for_destruction?).none? %>
+      <p class="admin-hint"><strong class="admin-mark">No Roles: this Experience is hidden on the CV.</strong></p>
+    <% end %>
+    <div data-nested-rows-target="list">
+      <%= form.fields_for :roles, include_id: false do |role_form| %>
+        <%= render "role", form: role_form %>
+      <% end %>
+    </div>
+    <template data-nested-rows-target="template">
+      <%= form.fields_for :roles, Role.new, child_index: "NEW_ROW", include_id: false do |role_form| %>
+        <%= render "role", form: role_form %>
+      <% end %>
+    </template>
+    <button type="button" class="admin-button admin-button-quiet" data-action="nested-rows#add">Add Role</button>
+  </fieldset>
+
+  <fieldset class="admin-fieldset" data-controller="nested-rows">
+    <legend>Bullets</legend>
+    <p class="admin-hint">Shown in this order. Polish is optional: a blank field shows the English text.</p>
+    <div data-nested-rows-target="list">
+      <%= form.fields_for :bullets, @experience.bullets.sort_by { |bullet| bullet.position.to_i }, include_id: false do |bullet_form| %>
+        <%= render "bullet", form: bullet_form %>
+      <% end %>
+    </div>
+    <template data-nested-rows-target="template">
+      <%= form.fields_for :bullets, Bullet.new, child_index: "NEW_ROW", include_id: false do |bullet_form| %>
+        <%= render "bullet", form: bullet_form %>
+      <% end %>
+    </template>
+    <button type="button" class="admin-button admin-button-quiet" data-action="nested-rows#add">Add bullet</button>
+  </fieldset>
+
+  <%= form.submit "Save", class: "admin-button" %>
+<% end %>

@@ -30,6 +30,8 @@ RSpec.describe "CV PDF" do
   after(:context) do
     FileUtils.remove_entry(@directory)
     Profile.destroy_all
+    Experience.destroy_all
+    BaseCv::ImportedSection.delete_all
   end
 
   def file(locale) = File.join(@directory, "#{locale}.pdf")
@@ -72,6 +74,14 @@ RSpec.describe "CV PDF" do
         cv.skill_groups.each do |group|
           expect(pdf_text).to match(/^#{Regexp.escape(group.name)}: \S/)
         end
+      end
+
+      it "lists each Experience with its company and Role titles, newest first" do
+        companies = cv.experiences.map(&:company)
+
+        expect(companies).to eq(%w[AirHelp Flyforsinkelse.dk Codica])
+        expect(companies.map { pdf_text.index(_1) }).to eq(companies.map { pdf_text.index(_1) }.sort)
+        cv.experiences.flat_map(&:roles).each { |role| expect(pdf_text).to include(role.title) }
       end
 
       it "marks job bullets with a bullet character" do
