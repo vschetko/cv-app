@@ -359,5 +359,15 @@ RSpec.describe "Base CV page", type: :request do
       expect(person).not_to have_key("email")
       expect(person).not_to include("jobTitle", "worksFor") # no current job
     end
+
+    it "names the current job and employer from the current Role" do
+      experience = create(:experience, company: "Analytical Engines")
+      create(:role, experience:, title: "Lead", start_on: Date.new(2026, 11), end_on: nil)
+
+      get "/"
+
+      person = JSON.parse(page.find('script[type="application/ld+json"]', visible: :all).text(:all))["mainEntity"]
+      expect(person).to include("jobTitle" => "Lead", "worksFor" => { "@type" => "Organization", "name" => "Analytical Engines" })
+    end
   end
 end

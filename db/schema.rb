@@ -10,7 +10,25 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_10_123957) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_10_160002) do
+  create_table "bullets", force: :cascade do |t|
+    t.integer "experience_id", null: false
+    t.text "text_en", null: false
+    t.text "text_pl"
+    t.integer "position", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["experience_id"], name: "index_bullets_on_experience_id"
+  end
+
+  create_table "experiences", force: :cascade do |t|
+    t.string "company", null: false
+    t.string "location_en", null: false
+    t.string "location_pl"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+  end
+
   create_table "links", force: :cascade do |t|
     t.integer "profile_id", null: false
     t.string "label", null: false
@@ -45,6 +63,17 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_10_123957) do
     t.check_constraint "singleton = 1", name: "profiles_singleton"
   end
 
+  create_table "roles", force: :cascade do |t|
+    t.integer "experience_id", null: false
+    t.string "title", null: false
+    t.date "start_on", null: false
+    t.date "end_on"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["experience_id"], name: "index_roles_on_experience_id"
+    t.check_constraint "end_on IS NULL OR end_on >= start_on", name: "roles_end_after_start"
+  end
+
   create_table "sessions", force: :cascade do |t|
     t.integer "user_id", null: false
     t.string "ip_address"
@@ -62,6 +91,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_10_123957) do
     t.index ["email_address"], name: "index_users_on_email_address", unique: true
   end
 
+  add_foreign_key "bullets", "experiences"
   add_foreign_key "links", "profiles"
+  add_foreign_key "roles", "experiences"
   add_foreign_key "sessions", "users"
 end

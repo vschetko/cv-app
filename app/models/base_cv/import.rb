@@ -3,6 +3,8 @@ class BaseCv::Import
     %w[headline location work_setup summary meta_description].flat_map { |field| [ "#{field}_en", "#{field}_pl" ] }
   LINK_FIELDS = %w[label url display icon].freeze
 
+  Error = Class.new(StandardError)
+
   def self.call(path = BaseCv::CONTENT_PATH) = new(YAML.safe_load_file(path)).call
 
   def initialize(content)
@@ -14,6 +16,7 @@ class BaseCv::Import
     imported = []
     ApplicationRecord.transaction do
       imported << "Profile" if import_profile
+      imported << "Experience" if import_experiences
     end
     imported
   end
@@ -31,6 +34,34 @@ class BaseCv::Import
         end)
     end
     true
+  end
+
+  def import_experiences
+    return false if Experience.exists?
+
+    Experience.no_touching do
+      @content.fetch("experiences", []).each do |data|
+        Experience.create!(**data.slice("company", "location_en", "location_pl").symbolize_keys, **timestamps,
+          roles_attributes: data.fetch("roles").map do |role|
+            { title: role.fetch("title"), start_on: role.fetch("start").to_s, end_on: role["end"]&.to_s, **timestamps }
+          end,
+          bullets_attributes: bullet_pairs(data).each_with_index.map do |(text_en, text_pl), position|
+            { text_en:, text_pl:, position:, **timestamps }
+          end)
+      end
+    end
+    true
+  end
+
+  def bullet_pairs(data)
+    english = data.fetch("bullets_en", [])
+    polish = data.fetch("bullets_pl", [])
+    if polish.any? && polish.size != english.size
+      raise Error, "Experience at #{data.fetch("company")} has #{english.size} English and #{polish.size} Polish bullets; " \
+        "they are paired by position, so the counts must match"
+    end
+
+    english.zip(polish)
   end
 
   def timestamps = { created_at: @changed_at, updated_at: @changed_at }

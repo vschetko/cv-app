@@ -26,6 +26,6 @@ class Profile < ApplicationRecord
   def employed_needs_current_role
     return unless employed? && availability_changed?
 
-    errors.add(:availability, :employed_without_current_role) unless BaseCv.current_role
+    errors.add(:availability, :employed_without_current_role) unless Role.current.exists?
   end
 end

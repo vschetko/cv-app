@@ -18,19 +18,58 @@ RSpec.describe BaseCv::Import do
     expect(profile.links.map(&:position)).to eq((0...data["links"].size).to_a)
   end
 
+  it "copies the Experiences with their Roles and bullets, pairing English and Polish bullets by position" do
+    expect(described_class.call).to include("Experience")
+
+    data = yaml.fetch("experiences")
+    experiences = Experience.newest_first.includes(:roles, :bullets)
+    expect(experiences.map(&:company)).to eq(data.map { _1["company"] })
+    experiences.zip(data).each do |experience, source|
+      expect(experience).to have_attributes(location_en: source["location_en"], location_pl: source["location_pl"])
+      expect(experience.roles.map { [ _1.title, _1.start_on.strftime("%Y-%m"), _1.end_on&.strftime("%Y-%m") ] })
+        .to eq(source["roles"].map { [ _1["title"], _1["start"].to_s, _1["end"]&.to_s ] })
+      expect(experience.bullets.map { [ _1.text_en, _1.text_pl ] }).to eq(source["bullets_en"].zip(source["bullets_pl"]))
+      expect(experience.bullets.map(&:position)).to eq((0...source["bullets_en"].size).to_a)
+    end
+  end
+
   it "keeps the file's date as the imported rows' change time" do
     described_class.call
 
     changed_at = Time.zone.parse(yaml.fetch("updated"))
     expect(Profile.instance).to have_attributes(created_at: changed_at, updated_at: changed_at)
-    expect(Link.pluck(:updated_at).uniq).to eq([ changed_at ])
+    [ Link, Experience, Role, Bullet ].each do |model|
+      expect(model.pluck(:created_at, :updated_at).flatten.uniq).to eq([ changed_at ])
+    end
   end
 
   it "changes nothing when run again" do
     described_class.call
 
     expect { expect(described_class.call).to eq([]) }
-      .not_to(change { [ Profile.pluck(:id, :updated_at), Link.pluck(:id, :updated_at) ] })
+      .not_to(change { [ Profile, Link, Experience, Role, Bullet ].map { _1.pluck(:id, :updated_at) } })
+  end
+
+  it "never adds to Experiences the Owner already has" do
+    create(:experience, company: "Edited")
+
+    expect(described_class.call).to eq([ "Profile" ])
+    expect(Experience.pluck(:company)).to eq([ "Edited" ])
+  end
+
+  context "when an Experience has different numbers of English and Polish bullets" do
+    before do
+      yaml["experiences"].second["bullets_pl"].pop
+      allow(YAML).to receive(:safe_load_file).and_return(yaml)
+    end
+
+    it "stops with an error naming the company, and imports nothing" do
+      company = yaml["experiences"].second["company"]
+
+      expect { described_class.call }
+        .to raise_error(described_class::Error, /\AExperience at #{Regexp.escape(company)} has \d+ English and \d+ Polish bullets/)
+      expect([ Profile, Experience, Role, Bullet ].map(&:count)).to all(eq(0))
+    end
   end
 
   it "never overwrites a Profile the Owner has edited" do

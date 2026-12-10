@@ -84,8 +84,6 @@ RSpec.describe "Admin Profile page", type: :request do
     end
 
     it "refuses Employed without a current Role, and offers it disabled" do
-      allow(BaseCv).to receive(:current_role).and_return(nil)
-
       get "/admin/profile"
       expect(page).to have_field("Employed", disabled: true)
       expect(page).to have_text("needs a current Role")
@@ -97,20 +95,18 @@ RSpec.describe "Admin Profile page", type: :request do
     end
 
     it "accepts Employed while a current Role exists, and shows the job on the page" do
-      content = YAML.safe_load_file(BaseCv::CONTENT_PATH)
-      experience = content["experiences"].first
-      experience["roles"].first.delete("end")
-      file = Rails.root.join("tmp/cv-with-current-role.yml").tap { |path| File.write(path, content.to_yaml) }
-      stub_const("BaseCv::CONTENT_PATH", file)
+      role = Experience.newest_first.first.roles.first
+      role.update!(end_on: nil)
+
+      get "/admin/profile"
+      expect(page).to have_text("shows “#{role.title} @ #{role.experience.company}”")
 
       update(availability: "employed")
       expect(profile.reload).to be_employed
 
       get "/"
-      expect(page).to have_css(".cv-availability", text: "#{experience["roles"].first["title"]} @ #{experience["company"]}")
+      expect(page).to have_css(".cv-availability", exact_text: "#{role.title} @ #{role.experience.company}")
       expect(page).to have_no_css(".cv-availability-open")
-    ensure
-      FileUtils.rm_f(file) if file
     end
   end
 end
