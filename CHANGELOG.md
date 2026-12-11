@@ -10,6 +10,7 @@ versions are `0.MINOR.PATCH` (see [`docs/workflow.md`](docs/workflow.md#releases
 ### Added
 
 - The Owner gives each company a Variant with its own private link: its own summary, a "Why <company>" section, and its own email and phone number.
+- A Variant highlights or hides Experiences, Skills and Projects: highlighted Skills and Projects move to the top with a light amber mark, and hidden ones leave the page.
 
 ## [0.5.0] - 2026-12-10
 
