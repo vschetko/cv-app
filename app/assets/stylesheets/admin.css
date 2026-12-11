@@ -93,8 +93,9 @@
 
 .admin-nav {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 1.5rem;
+  gap: 0.75rem 1.25rem;
   max-width: 60rem;
   margin: 0 auto;
   padding: 1.5rem 1.5rem 0;
@@ -103,6 +104,7 @@
     color: var(--cv-muted);
     font-weight: 600;
     text-decoration: none;
+    white-space: nowrap;
 
     &:hover,
     &[aria-current="page"] {
@@ -118,6 +120,7 @@
 
 .admin-nav-sign-out {
   margin-left: auto;
+  white-space: nowrap;
 }
 
 .admin-heading {
@@ -322,4 +325,27 @@
   tbody th {
     font-weight: 600;
   }
+}
+
+.admin-block {
+  display: grid;
+  gap: 1rem;
+  margin: 2rem 0 0;
+  padding: 1.25rem;
+  border: 1px solid var(--cv-border);
+  border-radius: 0.5rem;
+
+  h2 {
+    margin: 0;
+    color: var(--cv-heading);
+    font-size: 1.1rem;
+  }
+}
+
+.admin-delete {
+  margin-top: 2rem;
+}
+
+.admin-variant-link {
+  flex: 1 1 100%;
 }

@@ -1,0 +1,53 @@
+<% content_for :title, @variant.company_was %>
+<% content_for :wide, true %>
+
+<p><%= link_to "All Variants", admin_variants_path, class: "admin-link-out" %></p>
+<div class="admin-heading">
+  <h1><%= @variant.company_was %></h1>
+</div>
+
+<%= render "errors", variant: @variant, message: "The Variant wasn't saved:" %>
+
+<%= form_with model: @variant, url: admin_variant_path(@variant), method: :patch, class: "admin-form" do |form| %>
+  <fieldset class="admin-fieldset">
+    <legend>Variant</legend>
+    <%= render "fields", form: %>
+  </fieldset>
+
+  <fieldset class="admin-fieldset">
+    <legend>Text</legend>
+    <p class="admin-hint">A blank summary shows the Base CV's. “Why <%= @variant.company_was %>” shows right after the summary, only when filled in. Polish is optional: a blank field shows the English text.</p>
+    <% { summary: 8, why: 4 }.each do |field, rows| %>
+      <div class="admin-pair">
+        <% %w[en pl].each do |locale| %>
+          <div class="admin-field" lang="<%= locale %>">
+            <%= form.label :"#{field}_#{locale}" %>
+            <%= form.text_area :"#{field}_#{locale}", rows:, maxlength: field == :summary ? 1_000 : 500 %>
+          </div>
+        <% end %>
+      </div>
+    <% end %>
+  </fieldset>
+
+  <fieldset class="admin-fieldset">
+    <legend>Contact</legend>
+    <p class="admin-hint">A blank email shows the Profile's. A phone number shows only on this Variant.</p>
+    <div class="admin-pair">
+      <div class="admin-field">
+        <%= form.label :email %>
+        <%= form.email_field :email %>
+      </div>
+      <div class="admin-field">
+        <%= form.label :phone %>
+        <%= form.telephone_field :phone %>
+      </div>
+    </div>
+  </fieldset>
+
+  <%= form.submit "Save", class: "admin-button" %>
+<% end %>
+
+<%= render "link", variant: @saved_variant || @variant %>
+
+<%= button_to "Delete", admin_variant_path(@variant), method: :delete, class: "admin-button admin-button-quiet", form_class: "admin-delete",
+      form: { data: { turbo_confirm: "Delete the Variant for #{@variant.company_was}? Its link will show the Base CV." } } %>

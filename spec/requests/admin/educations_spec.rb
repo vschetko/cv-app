@@ -41,7 +41,7 @@ RSpec.describe "Admin Education page", type: :request do
       expect(page).to have_field("End year", with: imported.end_year.to_s)
       expect(page).to have_css("template", visible: :all)
       expect(page).to have_link("Education", href: "/admin/education")
-      expect(page.all("nav a").map(&:text)).to eq([ "Admin area", "Profile", "Skills", "Experience", "Education", "Languages", "Projects", "Revisions" ])
+      expect(page.all("nav a").map(&:text)).to eq([ "Admin area", "Profile", "Skills", "Experience", "Education", "Languages", "Projects", "Revisions", "Variants" ])
     end
 
     it "edits, adds and removes entries in one save, and the page lists them newest first" do

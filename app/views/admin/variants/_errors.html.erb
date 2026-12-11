@@ -1,0 +1,10 @@
+<% if variant.errors.any? %>
+  <div class="admin-flash admin-flash-alert" role="alert">
+    <p><%= message %></p>
+    <ul>
+      <% variant.errors.full_messages.each do |full_message| %>
+        <li><%= full_message %></li>
+      <% end %>
+    </ul>
+  </div>
+<% end %>
