@@ -168,7 +168,7 @@ RSpec.describe "Admin Variant pages", type: :request do
       expect(page).to have_css("form[data-turbo-confirm='Delete the Variant for Acme Corp? Its link will show the Base CV.'] button", text: "Delete")
     end
 
-    it "makes no Revision, and re-renders the CV PDF after adding or saving a Variant, not after a new link" do
+    it "makes no Revision, and re-renders the CV PDF after adding or saving a Variant or making a new link" do
       expect {
         post "/admin/variants", params: { variant: { company: "Babbage & Co", default_locale: "en" } }
         update(summary_en: "Tailored.")
@@ -176,7 +176,7 @@ RSpec.describe "Admin Variant pages", type: :request do
       }.to not_change(Revision, :count).and have_enqueued_job(CvPdfJob).exactly(:twice)
 
       babbage = Variant.find_by!(company: "Babbage & Co")
-      expect { post "/admin/variants/#{babbage.id}/regenerate_link" }.not_to have_enqueued_job(CvPdfJob)
+      expect { post "/admin/variants/#{babbage.id}/regenerate_link" }.to have_enqueued_job(CvPdfJob)
     end
 
     describe "the CV PDF block" do
