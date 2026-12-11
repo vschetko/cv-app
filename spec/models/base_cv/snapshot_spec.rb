@@ -27,7 +27,7 @@ RSpec.describe BaseCv::Snapshot do
   end
 
   it "covers every table of the Base CV" do
-    other_tables = %w[users sessions revisions base_cv_imported_sections schema_migrations ar_internal_metadata]
+    other_tables = %w[users sessions revisions base_cv_imported_sections variants variant_choices variant_visits schema_migrations ar_internal_metadata]
     expect(described_class.models.map(&:table_name)).to match_array(ActiveRecord::Base.connection.tables - other_tables)
   end
 
