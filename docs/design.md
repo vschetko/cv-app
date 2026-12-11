@@ -71,7 +71,7 @@ The views read the Base CV through one plain Ruby object, `BaseCv`, which reads 
 - **Role**: belongs to an Experience; a title (not translated: job titles stay English on both CVs), a start month and an end month, none while current. Months are stored as the first day of the month and entered as "YYYY-MM" in a month field. Roles are listed newest first; the end can't be before the start (validation and a check constraint). At most one Role per Experience is current; if several Experiences have one, the one that started last is the current Role, which "Employed" Availability and the JSON-LD (`jobTitle`, `worksFor`) show.
 - **Bullet**: belongs to an Experience, ordered by hand (`position`); one record holds the English and the Polish text together, so a Polish bullet can't go missing or drift out of order. Polish is optional and falls back to English. `cv:import` pairs `bullets_en` and `bullets_pl` by position and stops, importing nothing, with an error naming the company when their counts differ.
 - **Education**: degree and school as `_en`/`_pl` columns (English required), and a start and end year, both required, the end not before the start. Listed newest first by end year, so there is no hand ordering. The Admin page edits the whole section in one form with one Save: `SectionForm` takes a section's rows and permitted fields, adds, changes and removes rows, and saves them all in one transaction or none.
-- **Skill group**: a name as `_en`/`_pl` columns (English required), ordered by hand (`position`), with at least one Skill. **Skill**: belongs to a skill group, ordered by hand (`position`); one chip, a name as `_en`/`_pl` columns (English required). Bracketed details stay part of the name ("Go (Gin, gRPC)"). A Skill can't move to another group: the Owner removes it and adds it there. `BaseCv` gives each group's Skills as a list of names, which the page, the PDF and the JSON-LD `knowsAbout` read. `cv:import` splits each group's `items_en` and `items_pl` at the commas outside brackets, pairs them by position and stops, importing nothing, with an error naming the group when their counts differ; a Polish name the same as the English one is imported as blank, so a later English edit shows in both languages. The Admin page `/admin/skills` edits every group and its Skills in one form, through `SectionForm` with the Skills as nested attributes, with a `nested-rows` controller for the groups and one inside each group for its Skills.
+- **Skill group**: a name as `_en`/`_pl` columns (English required), ordered by hand (`position`), with at least one Skill. **Skill**: belongs to a skill group, ordered by hand (`position`); one chip, a name as `_en`/`_pl` columns (English required). Bracketed details stay part of the name ("Go (Gin, gRPC)"). A Skill can't move to another group: the Owner removes it and adds it there. `BaseCv` gives each group's Skills as values with an id, a name and whether a Variant highlights them; the page, the PDF and the JSON-LD `knowsAbout` read their names. `cv:import` splits each group's `items_en` and `items_pl` at the commas outside brackets, pairs them by position and stops, importing nothing, with an error naming the group when their counts differ; a Polish name the same as the English one is imported as blank, so a later English edit shows in both languages. The Admin page `/admin/skills` edits every group and its Skills in one form, through `SectionForm` with the Skills as nested attributes, with a `nested-rows` controller for the groups and one inside each group for its Skills.
 - **Language**: a name as `_en`/`_pl` columns (English required), a level and a position (ordered by hand). The level is one of `a1 a2 b1 b2 c1 c2 native` (validation and a check constraint); the database and the seed hold the code, and the wording comes from the locale files (`cv.language_level.*`: "C1", "native" / "ojczysty"). `cv:import` stops, importing nothing, with an error naming the Language when a level in the seed is outside the list. The Admin page edits the whole section through `SectionForm`, with `order_by: :position` so a form returned with errors keeps the Owner's order.
 - **Project**: a name, an optional context (such as "Internal tool at AirHelp") and a description as `_en`/`_pl` columns (English name and description required), an optional http(s) URL (the same check as a Link's) and a position (ordered by hand). Shown on the CV page only: the CV PDF leaves Projects out. **Stack item**: belongs to a Project, ordered by hand (`position`); one plain name, not translated and not linked to Skills. A Project may have no stack. `cv:import` splits each Project's `stack` line at the commas outside brackets, as for Skills. The Admin page `/admin/projects` edits every Project and its stack in one form, as `/admin/skills` does.
 - **Admin pages**: one form and one Save per page. `/admin/experiences` lists the Experiences, adds one (company and location) and deletes one after a confirmation; each Experience has its own page for its company, location, Roles and bullets. Rows are added, removed and moved in the browser by the shared `nested-rows` Stimulus controller.
@@ -82,24 +82,41 @@ The views read the Base CV through one plain Ruby object, `BaseCv`, which reads 
 
 ## Per-company variants
 
-- A `Variant` has:
-  - a company name and a token
-  - a default locale
-  - a summary override, in EN and PL
-  - an optional "Why <company>" note, in EN and PL
-  - optional contact overrides (email or phone)
-- It links to the experiences, skills and projects it highlights or hides
-  - Everything not hidden is shown, including items added to the Base CV later
-  - Highlighted items move to the top of their section, in the Variant's own order, with a light visual mark; the rest keep the Base CV order
-- The Base CV remains the single source of truth; a Variant stores only what differs
-- URL: `?for=acme-k7f3q9`. The token is readable but unguessable: the company name followed by a value from `has_secure_token`. It can be regenerated from the admin area.
-- An unknown or invalid token quietly shows the Base CV, with no error
-- Variant pages are marked `noindex`
-- The admin area has "preview as this company", on screen and as its CV PDF
-- Visits are tracked per Variant: time, locale, and whether the CV PDF was downloaded
-  - No IP addresses or cookies are stored, so no consent banner is needed
-  - Visits by the signed-in Owner are not counted
-  - The numbers appear on each Variant's admin page
+Settled in the 0.6.0 planning (2026-12-11, issues #91–#95).
+
+- A **Variant** (`variants`) has:
+  - a company name, unique ignoring case: at most one Variant per company
+  - a token (`has_secure_token`)
+  - a default locale, `en` or `pl`
+  - a summary override, in EN and PL (at most 1,000 characters each); blank means the Base CV's summary
+  - an optional "Why <company>" note, in EN and PL (at most 500 characters each)
+  - optional contact overrides: an email, which replaces the Profile's, and a phone number, which is added
+  - Translated fields follow ADR 0002: a blank Polish field shows the English one
+- The Base CV remains the single source of truth; a Variant stores only what differs, and has no Revisions (ADR 0009)
+- **The link**: `?for=<company>-<token>`, such as `/?for=acme-corp-6HrsH8…`. The company part is only for reading: the lookup uses the token alone, so renaming the company keeps the link working. The Admin area gives the link in the Variant's default locale (`/` or `/pl`) and can regenerate the token, which ends the old link
+  - An unknown or invalid token quietly shows the Base CV, with no error
+  - Every link on a Variant page that leads to the CV keeps `for` (the language switches, the CV PDF download); the page's canonical address, Open Graph URL and JSON-LD don't carry it, and neither does the print-only "Website:" line
+  - The `for` parameter is filtered out of the logs like a password
+  - Variant pages are `noindex` (meta tag and `X-Robots-Tag`), sent with `Cache-Control: private, no-store`, without `rel=canonical` or hreflang alternates (those describe the public Base CV), with Turbo's link prefetch off, and set no cookie
+  - The outbound links leak no token: the default `Referrer-Policy: strict-origin-when-cross-origin` sends only the origin
+- **How a Variant changes the page** (`VariantCv`, a plain Ruby object that wraps `BaseCv`; the views read either through `@cv`):
+  - the summary override replaces the summary
+  - "Why <company>" is a section right after Summary, in the navigation and in the CV PDF, shown only when the note is present
+  - the email override replaces the Profile's email; the phone appears as a `tel:` link with an icon on screen and as "Phone:" text in the CV PDF
+  - "Updated" is the later of the Base CV's date and the Variant's last change
+  - Availability and the JSON-LD `jobTitle` and `worksFor` always come from the Base CV
+- **Highlight and Hide** (`variant_choices`) apply to Experiences, Skills and Projects; shown is the default and stores nothing
+  - Hidden items leave the page, the CV PDF and the JSON-LD `knowsAbout`. A skill group with no Skills left, and a section with nothing left, disappear with their navigation link
+  - Highlighted Skills and Projects move to the top of their skill group or section. Highlighted Experiences keep their date order, because a CV reads reverse chronologically (`docs/cv-format.md`, section 2). Several highlighted items keep the Base CV's order among themselves
+  - The mark is a light amber accent on screen; in the CV PDF, highlighted Skills are bold and nothing else is marked
+  - A choice points at its Base CV row by type and id, with no foreign key: a Revision restore re-creates rows with the same ids, so a choice survives a delete and restore. A choice whose row is gone is ignored
+  - The Admin area sets them on the Variant's page, in the same form: each Experience, Skill and Project as Shown, Highlight or Hide
+- **Each Variant has its own CV PDF**, rendered by the same job as the Base CV's (ADR 0010) into `storage/cv/variants/<id>/{en,pl}.pdf`, at `/cv.pdf?for=…` and `/pl/cv.pdf?for=…`. It is sent with the same file name as the Base CV's, `noindex` and `private, no-store`, so every download reaches the server and is counted. Every new Revision and every change to a Variant, a new token included, re-renders all of them. A Variant page that fails to render keeps its previous file and doesn't stop the others; deleting a Variant removes its files at once. On boot only the Base CV's PDF is rendered before the app starts, so the deploy time doesn't grow with the number of Variants; the full render is queued for two minutes later, after the old container has stopped
+- **Preview**: the Variant's Admin page opens its link and its CV PDF in a new tab; the signed-in Owner's visits aren't counted
+- **Visits** (`variant_visits`): one row per `GET` of a Variant page or its CV PDF that answered 200: the time, the locale, and whether it was the CV PDF
+  - No IP addresses, user agents or cookies are stored, so no consent banner is needed
+  - Not counted: the signed-in Owner, the PDF renderer's own requests, `HEAD` requests, prefetches and link-preview bots (matched by user agent, which is not stored)
+  - The Variants list shows each one's page views, CV PDF downloads and last Visit; the Variant's page also lists its latest Visits. They are kept until the Variant is deleted
 
 ## Public pages
 
@@ -113,7 +130,7 @@ The views read the Base CV through one plain Ruby object, `BaseCv`, which reads 
   - `CvPdfJob` renders both into `storage/cv/` on the app's volume. It starts the app on a local port and drives `chromium-headless-shell`, installed in the production image, with Ferrum, always with `--no-sandbox`; it only ever loads the app's own pages. The files are written to a temporary directory and renamed into place, so a download never gets a half-written file. During a deploy, a render that finishes after a newer release has rendered throws its files away
   - Every new Revision (a save that changes the CV, or a restore) calls `CvPdf.refresh_later`; the first Revision, recorded by the import on boot, doesn't, since the boot render covers it. One render runs at a time, and a waiting job skips if a successful render started after it was enqueued, so quick saves collapse into one or two renders
   - On boot, the entrypoint's `cv:pdf:refresh` renders synchronously unless the stored files come from the same release (`KAMAL_VERSION`) and no render failed since; a failure goes to Sentry and the app boots anyway. Kamal gives a new container 60 seconds (`deploy_timeout`) to pass its health check, for this render
-  - A failed render keeps the previous files, goes to Sentry after the last of 4 attempts, and shows on the Admin area's Profile page with the CV PDF's state ("Up to date", "Rendering…" or "Failed"). A render or a requested render that hasn't finished within 5 minutes (the process was killed, or the job was lost) counts as failed, and the next render removes its temporary directory
+  - A failed render keeps the previous files, goes to Sentry after the last of 4 attempts, and shows on the Admin area's Profile page with the CV PDF's state ("Up to date", "Rendering…" or "Failed"). A render or a requested render that hasn't finished within 15 minutes (the process was killed, or the job was lost) counts as failed, and the next render removes its temporary directory once no page has been written to it for 15 minutes
   - The files aren't backed up: a render can always recreate them. Until a language's PDF exists, the CV page shows no download button for it and its URL answers 404; locally, run `bin/rails cv:pdf` first
   - `/cv.pdf` and `/pl/cv.pdf`, sent with a `<First>-<Last>-CV[-PL].pdf` file name and `X-Robots-Tag: noindex`, so search results point to the page, and cached for 5 minutes. The CV page links them as `/cv.pdf?r=<digest>`, so a new render gets a URL no cache holds
   - A4, at most 2 pages, with the most important content on page 1; one column; name and contact details in the body, not in page headers or footers
@@ -176,7 +193,7 @@ The views read the Base CV through one plain Ruby object, `BaseCv`, which reads 
    - admin login with the Rails 8 generator, behind Cloudflare Access (#58)
    - Litestream to R2, before any content is entered in production (#59)
 6. **Release 0.5.0: the Base CV is edited in the Admin area.** One issue per section, in this order: Profile, Experience, Skills, Education, Languages, Projects. Each adds its models, its admin page and its part of the import from the YAML file; the last one moves the file to `db/seeds/cv.yml`, the seed for empty databases. Then Revisions, snapshots of the whole Base CV that the Owner can restore (ADR 0009), and the CV PDF re-rendered on the server when content changes (ADR 0010)
-7. Variants: model, token URL, how they change the Base CV, preview, their own CV PDF and visit stats
+7. **Release 0.6.0: Variants** (#92 the Variant and its link, then in parallel #93 Highlight and Hide, #94 each Variant's CV PDF, #95 Visits), and error pages in the site's own style (#61)
 8. Current Focus line with the countdown
 9. GitHub widget (recurring job and cache)
 10. Active Storage on R2 (the photo moves there with Profile) and uptime monitoring

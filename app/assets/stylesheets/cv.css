@@ -1386,6 +1386,57 @@ a.cv-language-option:active {
 
 }
 
+.cv-error {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  max-width: 36rem;
+  min-height: 100vh;
+  min-height: 100dvh;
+  margin: 0 auto;
+  padding: 2rem 1.5rem;
+  text-align: center;
+
+  h1 {
+    margin: 0;
+    color: var(--cv-heading);
+    font-size: 1.75rem;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    line-height: 1.25;
+    text-wrap: balance;
+  }
+
+  p {
+    margin: 0;
+  }
+
+  .cv-error-owner {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 1.5rem;
+    color: var(--cv-heading);
+    font-size: 1.1rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+
+  .cv-error-code {
+    color: var(--cv-available);
+    font-family: var(--cv-mono);
+    font-weight: 500;
+  }
+
+  .cv-error-back {
+    display: inline-block;
+    margin-top: 1rem;
+  }
+}
+
 /* The CV PDF: A4, plain black on white, one column, no photo or controls. */
 @page {
   size: A4;

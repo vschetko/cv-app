@@ -12,6 +12,10 @@ versions are `0.MINOR.PATCH` (see [`docs/workflow.md`](docs/workflow.md#releases
 - The Owner gives each company a Variant with its own private link: its own summary, a "Why <company>" section, and its own email and phone number.
 - Each Variant has its own CV PDF with its changes, behind the Download PDF link on its page; on deploy, the Variants' CV PDFs are rendered two minutes after the Base CV's.
 
+### Changed
+
+- Error pages match the site and speak the page's language.
+
 ## [0.5.0] - 2026-12-10
 
 ### Added
