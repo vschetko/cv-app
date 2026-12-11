@@ -23,7 +23,7 @@ RSpec.describe "CV PDF" do
       stub_const("CvPdf::DIRECTORY", @directory)
       @variant = Variant.create!(company: "Acme Corp", summary_en: "A summary written for Acme Corp.",
         summary_pl: "Podsumowanie napisane dla Acme Corp.", why_en: WHY["en"], why_pl: WHY["pl"],
-        email: "acme@example.com", phone: "+48 600 100 200")
+        email: "acme@example.com", phone: "+48 600 100 200", job_title: "Senior Ruby on Rails Engineer")
       allow_any_instance_of(CvPdf::Renderer).to receive(:render).and_wrap_original do |original, directory, pages|
         original.call(directory, pages) do |key, page|
           page.command("Emulation.setEmulatedMedia", media: "print")
@@ -187,6 +187,18 @@ RSpec.describe "CV PDF" do
         expect(headings.map { lines.index(it.upcase) }).to eq(headings.map { lines.index(it.upcase) }.sort)
         expect(pdf_text.squish).to include(@variant.summary, WHY.fetch(locale).squish)
         expect(pdf_text.squish).not_to include(BaseCv.load.summary.squish.first(40))
+      end
+
+      it "ends with the Variant's own consent line in Polish only" do
+        consent = VariantCv.new(BaseCv.load, @variant).recruitment_consent
+
+        if locale == "pl"
+          expect(consent).to include("przez Acme Corp", "na stanowisko Senior Ruby on Rails Engineer")
+          expect(pdf_text.squish).to end_with(consent.squish)
+        else
+          expect(consent).to be_nil
+          expect(pdf_text).not_to include("RODO")
+        end
       end
 
       it "names the Variant's email and phone in text" do

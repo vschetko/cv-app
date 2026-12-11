@@ -69,6 +69,18 @@ RSpec.describe Variant do
     end
   end
 
+  it "takes an optional job title of at most 150 characters, stripped" do
+    variant.job_title = " Senior Ruby on Rails Engineer "
+    expect(variant).to be_valid
+    expect(variant.job_title).to eq("Senior Ruby on Rails Engineer")
+
+    variant.job_title = " "
+    expect(variant.job_title).to be_nil
+
+    variant.job_title = "x" * 151
+    expect(variant).not_to be_valid
+  end
+
   it "reads the summary and the Why note in the current locale, falling back to English" do
     variant.assign_attributes(summary_en: "English summary", summary_pl: "", why_en: "Because.", why_pl: "Ponieważ.")
 

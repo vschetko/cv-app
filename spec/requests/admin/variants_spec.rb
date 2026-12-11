@@ -148,19 +148,21 @@ RSpec.describe "Admin Variant pages", type: :request do
 
     it "saves every field, and the Variant page shows them" do
       update(company: "Acme Industries", default_locale: "pl", summary_en: "Tailored.", summary_pl: "Dopasowane.",
-        why_en: "Trains.", why_pl: "Pociągi.", email: "Acme@Example.com", phone: " +48 600 100 200 ")
+        why_en: "Trains.", why_pl: "Pociągi.", email: "Acme@Example.com", phone: " +48 600 100 200 ",
+        job_title: " Senior Ruby on Rails Engineer ")
 
       expect(response).to redirect_to("/admin/variants/#{variant.id}")
       follow_redirect!
       expect(page).to have_css(".admin-flash-notice", text: "Saved")
       expect(variant.reload).to have_attributes(company: "Acme Industries", default_locale: "pl", summary_pl: "Dopasowane.",
-        why_en: "Trains.", email: "acme@example.com", phone: "+48 600 100 200")
+        why_en: "Trains.", email: "acme@example.com", phone: "+48 600 100 200", job_title: "Senior Ruby on Rails Engineer")
 
       get "/pl", params: { for: variant.link_param }
       body = Capybara.string(response.body)
       expect(body).to have_css(".cv-summary", text: "Dopasowane.")
       expect(body).to have_css("h2#why", text: "Dlaczego Acme Industries")
       expect(body).to have_css('a[href="tel:+48600100200"]')
+      expect(body).to have_css(".cv-consent", visible: :all, text: "przez Acme Industries w celu przeprowadzenia procesu rekrutacji na stanowisko Senior Ruby on Rails Engineer")
     end
 
     it "keeps the form with the errors and the saved link when something is wrong" do

@@ -26,6 +26,13 @@ pl:
     recruitment_consent: >-
       Wyrażam zgodę na przetwarzanie moich danych osobowych dla potrzeb procesu
       rekrutacji zgodnie z RODO.
+    variant_recruitment_consent:
+      with_job_title: >-
+        Wyrażam zgodę na przetwarzanie moich danych osobowych przez %{company} w celu
+        przeprowadzenia procesu rekrutacji na stanowisko %{job_title}, zgodnie z RODO.
+      without_job_title: >-
+        Wyrażam zgodę na przetwarzanie moich danych osobowych przez %{company} w celu
+        przeprowadzenia procesu rekrutacji, zgodnie z RODO.
     website: Strona
     theme:
       dark_now: "Motyw: ciemny. Przełącz na jasny motyw"

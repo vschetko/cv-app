@@ -21,6 +21,11 @@ class VariantCv
   def summary = @variant.summary.presence || @base_cv.summary
   def why = @variant.why.presence
 
+  def recruitment_consent
+    key = @variant.job_title ? "with_job_title" : "without_job_title"
+    I18n.t("cv.variant_recruitment_consent.#{key}", company: @variant.company, job_title: @variant.job_title, default: "").presence
+  end
+
   def updated_on = [ @base_cv.updated_on, @variant.updated_at.to_date ].max
 
   def skill_groups

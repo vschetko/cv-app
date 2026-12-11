@@ -77,6 +77,7 @@ class BaseCv
 
   def meta_description = @record.meta_description
   def summary = @record.summary
+  def recruitment_consent = I18n.t("cv.recruitment_consent", default: "").presence
 
   def created_on = CREATED_ON
 

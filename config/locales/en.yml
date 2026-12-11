@@ -64,6 +64,7 @@ en:
         position: Stack item position
       variant:
         default_locale: Default language
+        job_title: Job title applied for
         summary_en: Summary (EN)
         summary_pl: Summary (PL)
         why_en: Why (EN)

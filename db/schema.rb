@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_11_100002) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_11_120000) do
   create_table "base_cv_imported_sections", force: :cascade do |t|
     t.string "section", null: false
     t.datetime "created_at", null: false
@@ -201,6 +201,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_11_100002) do
     t.string "phone"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "job_title"
     t.index "lower(company)", name: "index_variants_on_lower_company", unique: true
     t.index ["token"], name: "index_variants_on_token", unique: true
     t.check_constraint "default_locale IN ('en', 'pl')", name: "variants_default_locale_in_list"

@@ -51,6 +51,21 @@ RSpec.describe VariantCv do
     expect(base_cv.profile.phone).to be_nil
   end
 
+  it "names the company and the job title in the Polish consent line, and has none in English" do
+    expect(cv.recruitment_consent).to be_nil
+
+    I18n.with_locale(:pl) do
+      expect(described_class.new(base_cv, variant).recruitment_consent).to eq(
+        "Wyrażam zgodę na przetwarzanie moich danych osobowych przez Acme Corp w celu przeprowadzenia procesu rekrutacji, zgodnie z RODO."
+      )
+      variant.update!(job_title: "Senior Ruby on Rails Engineer")
+      expect(described_class.new(base_cv, variant).recruitment_consent).to eq(
+        "Wyrażam zgodę na przetwarzanie moich danych osobowych przez Acme Corp w celu przeprowadzenia procesu rekrutacji " \
+        "na stanowisko Senior Ruby on Rails Engineer, zgodnie z RODO."
+      )
+    end
+  end
+
   it "dates the CV by the later of the Base CV's date and the Variant's last change" do
     travel_to(Time.zone.parse("2027-03-04 10:00")) { variant.touch }
     expect(cv.updated_on).to eq(Date.new(2027, 3, 4))

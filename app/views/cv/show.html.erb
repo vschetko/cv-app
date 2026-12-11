@@ -108,8 +108,8 @@
       <%= render "cv/sections/#{section}", cv: @cv %>
     <% end %>
 
-    <% if cv_recruitment_consent %>
-      <p class="cv-consent print-only"><%= cv_recruitment_consent %></p>
+    <% if @cv.recruitment_consent %>
+      <p class="cv-consent print-only"><%= @cv.recruitment_consent %></p>
     <% end %>
   </main>
 
