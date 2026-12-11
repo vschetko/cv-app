@@ -7,6 +7,10 @@ versions are `0.MINOR.PATCH` (see [`docs/workflow.md`](docs/workflow.md#releases
 
 ## [Unreleased]
 
+### Changed
+
+- Error pages match the site and speak the page's language.
+
 ## [0.5.0] - 2026-12-10
 
 ### Added

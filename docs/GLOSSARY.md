@@ -69,6 +69,10 @@ _Avoid_: Skill, tag, chip
 A separately deployed application the owner runs, listed on the services board with its live health. It is not part of the CV; a Service appears on the CV only if the owner also writes it up as a Project.
 _Avoid_: Project, app
 
+**shipIT**:
+A small browser game the owner builds, linked from the site's "not found" page. It is a Service, not part of the CV.
+_Avoid_: easter egg, 404 game
+
 **Highlight**:
 A Variant's choice to bring an experience, skill or project forward: it moves to the top of its section, in the Variant's chosen order, and carries a light visual mark.
 _Avoid_: Feature, pin, star
