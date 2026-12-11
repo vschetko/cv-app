@@ -45,6 +45,64 @@ RSpec.describe CvPdf do
     end
   end
 
+  describe "Variants" do
+    let!(:acme) { create(:variant, company: "Acme Corp") }
+    let!(:babbage) { create(:variant, company: "Babbage & Co") }
+
+    def metadata = JSON.parse(described_class::DIRECTORY.join("render.json").read)
+
+    it "renders every Variant's page in both languages into its own directory, with a digest for each file" do
+      renderer = instance_double(CvPdf::Renderer)
+      stub_cv_pdf_renderer(renderer)
+
+      described_class.render(renderer:)
+
+      expect(renderer).to have_received(:render).with(anything, {
+        "en" => "/", "pl" => "/pl",
+        "variants/#{acme.id}/en" => "/?for=#{acme.link_param}", "variants/#{acme.id}/pl" => "/pl?for=#{acme.link_param}",
+        "variants/#{babbage.id}/en" => "/?for=#{babbage.link_param}", "variants/#{babbage.id}/pl" => "/pl?for=#{babbage.link_param}"
+      })
+      expect(described_class.path(:pl, acme)).to eq(described_class::DIRECTORY.join("variants/#{acme.id}/pl.pdf"))
+      expect(described_class.path(:pl, acme).read).to eq("%PDF-variants/#{acme.id}/pl")
+      expect(described_class.digest(:pl, acme)).to eq(Digest::SHA256.hexdigest("%PDF-variants/#{acme.id}/pl").first(16))
+      expect(described_class.digest(:en)).to eq(Digest::SHA256.hexdigest("%PDF-en").first(16))
+      expect(metadata["digests"].keys).to contain_exactly("en", "pl", *[ acme, babbage ].flat_map { [ "variants/#{it.id}/en", "variants/#{it.id}/pl" ] })
+    end
+
+    it "has no digest for a Variant whose PDF isn't rendered yet" do
+      render_cv_pdfs(base_only: true)
+
+      expect(described_class.digest(:en, acme)).to be_nil
+      expect(described_class.path(:en, acme)).not_to exist
+    end
+
+    it "renders only the Base CV on boot, keeping the Variants' files and digests and the time the last full render started" do
+      started = 10.minutes.ago.change(usec: 0)
+      travel_to(started) { render_cv_pdfs("%OLD") }
+
+      render_cv_pdfs("%NEW", base_only: true)
+
+      expect(described_class.path(:en).read).to eq("%NEW-en")
+      expect(described_class.path(:en, acme).read).to eq("%OLD-variants/#{acme.id}/en")
+      expect(described_class.digest(:en)).to eq(Digest::SHA256.hexdigest("%NEW-en").first(16))
+      expect(described_class.digest(:en, acme)).to eq(Digest::SHA256.hexdigest("%OLD-variants/#{acme.id}/en").first(16))
+      expect(metadata["rendered_from"]).to eq(started.iso8601(6))
+      expect(described_class.rendered_at).to be > started
+    end
+
+    it "removes the files and digests of deleted Variants in a full render" do
+      render_cv_pdfs
+      babbage.destroy!
+      render_cv_pdfs(base_only: true)
+      expect(described_class::DIRECTORY.join("variants/#{babbage.id}")).to exist
+
+      render_cv_pdfs
+
+      expect(described_class::DIRECTORY.join("variants").children.map { it.basename.to_s }).to eq([ acme.id.to_s ])
+      expect(metadata["digests"].keys).to contain_exactly("en", "pl", "variants/#{acme.id}/en", "variants/#{acme.id}/pl")
+    end
+  end
+
   describe ".state" do
     it "is rendering while a render runs, and failed once it has run for over 5 minutes without finishing" do
       travel_to(10.minutes.ago) { render_cv_pdfs }

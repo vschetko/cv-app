@@ -26,20 +26,21 @@ class CvPdf
       @timeout = timeout
     end
 
-    def render(directory)
+    def render(directory, pages = CvPdf::PAGES)
       FileUtils.mkdir_p(directory)
       serve do |base_url|
         browse do |page|
-          CvPdf::PAGES.map do |locale, path|
+          pages.map do |key, path|
             page.go_to(base_url + path)
-            raise "#{path} answered #{page.network.status}" unless page.network.status == 200
+            raise "#{key} answered #{page.network.status}" unless page.network.status == 200
 
             page.command("Emulation.setEmulatedMedia", media: "print")
             page.execute(LOAD_FONTS)
-            wait_until_ready(page)
-            File.join(directory, "#{locale}.pdf").tap do |file|
+            wait_until_ready(page, key)
+            File.join(directory, "#{key}.pdf").tap do |file|
+              FileUtils.mkdir_p(File.dirname(file))
               page.pdf(path: file, **PDF_OPTIONS)
-              yield locale, page if block_given?
+              yield key, page if block_given?
             end
           end
         end
@@ -67,10 +68,10 @@ class CvPdf
       browser&.quit
     end
 
-    def wait_until_ready(page)
+    def wait_until_ready(page, key)
       deadline = Process.clock_gettime(Process::CLOCK_MONOTONIC) + @timeout
       until page.evaluate(READY)
-        raise "#{page.current_url} wasn't ready to print within #{@timeout}s" if Process.clock_gettime(Process::CLOCK_MONOTONIC) > deadline
+        raise "#{key} wasn't ready to print within #{@timeout}s" if Process.clock_gettime(Process::CLOCK_MONOTONIC) > deadline
 
         sleep 0.1
       end

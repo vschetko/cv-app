@@ -84,11 +84,15 @@ RSpec.describe "Variant page", type: :request do
     expect(page).to have_css(".cv-language a[href='/?for=#{variant.link_param}']")
   end
 
-  it "keeps the link in the Download PDF link" do
-    render_cv_pdfs
-
+  it "links the Variant's own CV PDF, with its link, once it is rendered" do
+    render_cv_pdfs(base_only: true)
     visit_variant
-    expect(page).to have_css("a.cv-download[href='/cv.pdf?for=#{variant.link_param}&r=#{CvPdf.digest(:en)}']")
+    expect(page).to have_no_css("a.cv-download")
+
+    render_cv_pdfs
+    visit_variant
+    expect(CvPdf.digest(:en, variant)).not_to eq(CvPdf.digest(:en))
+    expect(page).to have_css("a.cv-download[href='/cv.pdf?for=#{variant.link_param}&r=#{CvPdf.digest(:en, variant)}']")
   end
 
   it "finds the Variant through a link with an old company name" do

@@ -4,7 +4,7 @@ class CvPdfsController < ApplicationController
   allow_unauthenticated_access
 
   def show
-    path = CvPdf.path(I18n.locale)
+    path = CvPdf.path(I18n.locale, @variant)
     return head :not_found unless path.file?
 
     response.headers["X-Robots-Tag"] = "noindex"

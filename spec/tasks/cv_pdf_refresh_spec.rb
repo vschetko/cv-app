@@ -1,6 +1,8 @@
 require "rails_helper"
 require "rake"
 
+RSpec::Matchers.define_negated_matcher :not_have_enqueued_job, :have_enqueued_job
+
 RSpec.describe "cv:pdf:refresh" do
   before(:context) { Rails.application.load_tasks if Rake::Task.tasks.none? { _1.name == "cv:pdf:refresh" } }
 
@@ -12,9 +14,7 @@ RSpec.describe "cv:pdf:refresh" do
     allow(ENV).to receive(:[]).and_call_original
     allow(ENV).to receive(:[]).with("KAMAL_VERSION").and_return("v0.5.0")
     allow(CvPdf::Renderer).to receive(:new).with(timeout: 10).and_return(renderer)
-    allow(renderer).to receive(:render) do |directory|
-      CvPdf::PAGES.each_key { |locale| File.write(File.join(directory, "#{locale}.pdf"), "%PDF-#{locale}") }
-    end
+    stub_cv_pdf_renderer(renderer)
   end
 
   after { task.reenable }
@@ -24,6 +24,31 @@ RSpec.describe "cv:pdf:refresh" do
 
     expect(renderer).to have_received(:render).once
     expect(CvPdf.current?).to be(true)
+  end
+
+  it "renders the Base CV alone, without a delayed render when there are no Variants" do
+    expect { task.invoke }.to output.to_stdout.and not_have_enqueued_job(CvPdfJob)
+
+    expect(renderer).to have_received(:render).with(anything, CvPdf::PAGES)
+  end
+
+  it "renders the Base CV alone and queues every Variant's render for 2 minutes later, past the deploy" do
+    variant = create(:variant)
+
+    expect { task.invoke }.to output(/Rendered the CV PDFs/).to_stdout
+      .and have_enqueued_job(CvPdfJob).at(a_value_within(5.seconds).of(2.minutes.from_now))
+
+    expect(renderer).to have_received(:render).with(anything, CvPdf::PAGES)
+    expect(CvPdf.digest(:en, variant)).to be_nil
+    expect(CvPdf.current?).to be(true)
+  end
+
+  it "queues every Variant's render even when the Base CV's render fails" do
+    create(:variant)
+    allow(renderer).to receive(:render).and_raise(Ferrum::TimeoutError)
+    allow(Sentry).to receive(:capture_exception)
+
+    expect { task.invoke }.to output.to_stderr.and have_enqueued_job(CvPdfJob)
   end
 
   it "doesn't render again after a restart of the same release" do
