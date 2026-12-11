@@ -10,6 +10,7 @@ versions are `0.MINOR.PATCH` (see [`docs/workflow.md`](docs/workflow.md#releases
 ### Added
 
 - The Owner gives each company a Variant with its own private link: its own summary, a "Why <company>" section, and its own email and phone number.
+- The Owner sees how often each Variant's page and CV PDF were opened, and when, without visitors' IP addresses or cookies.
 
 ## [0.5.0] - 2026-12-10
 
