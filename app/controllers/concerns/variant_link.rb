@@ -1,7 +1,7 @@
 module VariantLink
   extend ActiveSupport::Concern
 
-  PREVIEW_AGENTS = /bot|crawl|spider|preview|facebookexternalhit|slack|whatsapp|telegram|discord|skype|embedly/i
+  PREVIEW_AGENTS = /bot\b|headless|crawl|spider|preview|facebookexternalhit|slack|whatsapp|telegram|discord|skype|embedly/i
 
   included do
     before_action :set_variant

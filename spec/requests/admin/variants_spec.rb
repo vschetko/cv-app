@@ -77,6 +77,7 @@ RSpec.describe "Admin Variant pages", type: :request do
 
         block = page.find("section[aria-labelledby=variant-visits]")
         expect(block).to have_css("h2", text: "Visits")
+        expect(block).to have_text("A company's mail scanner may add a Visit right after the link is sent.")
         expect(block).to have_text("21 page views · 1 CV PDF download · last Visit 14:50")
         rows = block.all("tbody tr").map { |row| row.all("td").map(&:text) }
         expect(rows.size).to eq(20)

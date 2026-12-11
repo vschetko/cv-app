@@ -67,12 +67,19 @@ RSpec.describe "Visits to a Variant", type: :request do
   it "records nothing for link-preview bots and a blank user agent" do
     [ "Slackbot-LinkExpanding 1.0 (+https://api.slack.com/robots)", "facebookexternalhit/1.1", "WhatsApp/2.23",
       "TelegramBot (like TwitterBot)", "Mozilla/5.0 (compatible; Discordbot/2.0)", "Googlebot/2.1", "LinkedInBot/1.0",
-      "SkypeUriPreview Preview/0.5", "Embedly/0.2", "", nil ].each do |agent|
+      "SkypeUriPreview Preview/0.5", "Embedly/0.2",
+      "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/140.0 Safari/537.36", "", nil ].each do |agent|
       get "/", params: { for: variant.link_param }, headers: { "User-Agent" => agent }
       expect(response).to have_http_status(:ok)
     end
 
     expect(VariantVisit.count).to eq(0)
+  end
+
+  it "counts a phone whose model name contains \"bot\"" do
+    open_variant(headers: { "User-Agent" => "Mozilla/5.0 (Linux; Android 13; CUBOT_X30) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0 Mobile Safari/537.36" })
+
+    expect(variant.visits.count).to eq(1)
   end
 
   it "records nothing for an unknown link or the Base CV" do

@@ -3,7 +3,7 @@
   <%= render "visit_counts", variant: %>
   <% visits = variant.visits.latest %>
   <% if visits.any? %>
-    <p class="admin-hint">The latest 20, newest first. Visits while signed in, link previews and bots aren't counted.</p>
+    <p class="admin-hint">The latest 20, newest first. Visits while signed in, link previews and bots aren't counted. A company's mail scanner may add a Visit right after the link is sent.</p>
     <table class="admin-table">
       <thead>
         <tr>
