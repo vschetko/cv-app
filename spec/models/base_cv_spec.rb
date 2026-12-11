@@ -220,14 +220,15 @@ RSpec.describe BaseCv do
   end
 
   it "reads the Projects from their records, in the Owner's order and the current locale, with an optional link, context and stack" do
-    create(:project, name_en: "Notes", context_en: "Internal", description_en: "Annotates.", position: 2)
+    notes = create(:project, name_en: "Notes", context_en: "Internal", description_en: "Annotates.", position: 2)
     engine = create(:project, name_en: "Engine", name_pl: "Silnik", url: "https://example.com/engine", position: 1)
     create(:stack_item, project: engine, name: "Go", position: 2)
     create(:stack_item, project: engine, name: "Ruby", position: 1)
 
     expect(cv.projects).to eq([
-      described_class::Project.new(name: "Engine", context: nil, description: "Computes tables.", stack: %w[Ruby Go], url: "https://example.com/engine"),
-      described_class::Project.new(name: "Notes", context: "Internal", description: "Annotates.", stack: [], url: nil)
+      described_class::Project.new(id: engine.id, name: "Engine", context: nil, description: "Computes tables.", stack: %w[Ruby Go],
+        url: "https://example.com/engine", highlighted: false),
+      described_class::Project.new(id: notes.id, name: "Notes", context: "Internal", description: "Annotates.", stack: [], url: nil)
     ])
     I18n.with_locale(:pl) do
       expect(cv.projects.map(&:name)).to eq(%w[Silnik Notes])
@@ -256,16 +257,17 @@ RSpec.describe BaseCv do
 
   it "reads the skill groups and their Skills as lists in the Owner's order, in the current locale" do
     data = create(:skill_group, name_en: "Data", name_pl: "Dane", position: 2)
-    create(:skill, skill_group: data, name_en: "dbt", position: 1)
-    create(:skill_group, name_en: "Architecture", position: 1,
+    dbt = create(:skill, skill_group: data, name_en: "dbt", position: 1)
+    architecture = create(:skill_group, name_en: "Architecture", position: 1,
       skills: [ build(:skill, skill_group: nil, name_en: "microservices", name_pl: "mikroserwisy", position: 0) ])
+    skill = ->(record, name) { described_class::Skill.new(id: record.id, name:, highlighted: false) }
 
     expect(cv.skill_groups).to eq([
-      described_class::SkillGroup.new(name: "Architecture", skills: [ "microservices" ]),
-      described_class::SkillGroup.new(name: "Data", skills: [ "PostgreSQL", "dbt" ])
+      described_class::SkillGroup.new(name: "Architecture", skills: [ skill.(architecture.skills.first, "microservices") ]),
+      described_class::SkillGroup.new(name: "Data", skills: [ skill.(data.skills.first, "PostgreSQL"), skill.(dbt, "dbt") ])
     ])
     I18n.with_locale(:pl) do
-      expect(cv.skill_groups.map { [ _1.name, _1.skills ] }).to eq([ [ "Architecture", [ "mikroserwisy" ] ], [ "Dane", [ "PostgreSQL", "dbt" ] ] ])
+      expect(cv.skill_groups.map { [ _1.name, _1.skills.map(&:name) ] }).to eq([ [ "Architecture", [ "mikroserwisy" ] ], [ "Dane", [ "PostgreSQL", "dbt" ] ] ])
     end
   end
 
