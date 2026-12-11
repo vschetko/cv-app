@@ -32,6 +32,19 @@ module CvApp
       "Permissions-Policy" => "camera=(), microphone=(), geolocation=(), payment=(), usb=()"
     )
 
+    # Errors from 500 up get the static public/500.html; the app renders the
+    # others (ErrorsController), with the Content Security Policy header and
+    # without the failed request's parameters.
+    static_errors = ActionDispatch::PublicExceptions.new(Rails.public_path)
+    app_errors = ActionDispatch::ContentSecurityPolicy::Middleware.new(->(env) { routes.call(env) })
+    config.exceptions_app = lambda do |env|
+      if env["PATH_INFO"].delete_prefix("/").to_i >= 500
+        static_errors.call(env)
+      else
+        app_errors.call(env.except("CONTENT_TYPE", "CONTENT_LENGTH").merge("QUERY_STRING" => "", "rack.input" => StringIO.new))
+      end
+    end
+
     # Configuration for the application, engines, and railties goes here.
     #
     # These settings can be overridden in specific environments using the files
