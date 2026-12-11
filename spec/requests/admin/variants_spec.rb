@@ -178,5 +178,30 @@ RSpec.describe "Admin Variant pages", type: :request do
       babbage = Variant.find_by!(company: "Babbage & Co")
       expect { post "/admin/variants/#{babbage.id}/regenerate_link" }.not_to have_enqueued_job(CvPdfJob)
     end
+
+    describe "the CV PDF block" do
+      def block
+        get "/admin/variants/#{variant.id}"
+        page.find("section[aria-labelledby=variant-link] + section[aria-labelledby=variant-cv-pdf]")
+      end
+
+      it "says when the Variant's PDFs aren't rendered yet" do
+        render_cv_pdfs(base_only: true)
+
+        expect(block).to have_text("Last render: Up to date")
+        expect(block).to have_text("English CV PDF: not rendered yet")
+        expect(block).to have_text("Polish CV PDF: not rendered yet")
+        expect(block).to have_no_link
+      end
+
+      it "links the Variant's PDFs in both languages, opening in a new tab" do
+        render_cv_pdfs
+
+        pdfs = block
+        expect(pdfs).to have_link("English CV PDF", href: "/cv.pdf?for=#{variant.link_param}&r=#{CvPdf.digest(:en, variant)}")
+        expect(pdfs).to have_link("Polish CV PDF", href: "/pl/cv.pdf?for=#{variant.link_param}&r=#{CvPdf.digest(:pl, variant)}")
+        expect(pdfs.find_link("English CV PDF")[:target]).to eq("_blank")
+      end
+    end
   end
 end
