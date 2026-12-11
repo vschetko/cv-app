@@ -7,9 +7,11 @@ versions are `0.MINOR.PATCH` (see [`docs/workflow.md`](docs/workflow.md#releases
 
 ## [Unreleased]
 
-### Changed
+## [0.6.1] - 2026-12-11
 
-- A Variant's Polish CV ends with a consent line that names the company and the job title applied for, which the Owner adds to the Variant.
+### Fixed
+
+- A Variant's Polish CV now names the company and the job title applied for in its consent line; the Owner adds the job title to the Variant.
 
 ## [0.6.0] - 2026-12-11
 
