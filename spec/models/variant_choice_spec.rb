@@ -37,4 +37,12 @@ RSpec.describe VariantChoice do
       expect { variant.choices.create!(item_type: "Skill", item_id: 1, choice: "hide") }.to change { variant.reload.updated_at }
     end
   end
+
+  it "re-renders the CV PDFs when it is added, changed or removed" do
+    choice = nil
+
+    expect { choice = variant.choices.create!(item_type: "Skill", item_id: 1, choice: "hide") }.to have_enqueued_job(CvPdfJob).at_least(:once)
+    expect { choice.update!(choice: "highlight") }.to have_enqueued_job(CvPdfJob).at_least(:once)
+    expect { choice.destroy! }.to have_enqueued_job(CvPdfJob).at_least(:once)
+  end
 end

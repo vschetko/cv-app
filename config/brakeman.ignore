@@ -1,0 +1,28 @@
+{
+  "ignored_warnings": [
+    {
+      "warning_type": "File Access",
+      "warning_code": 16,
+      "fingerprint": "d22f6455a9a742bcc9c7761faeb60156614e835d6669e9f1085e6506d89f12f9",
+      "check_name": "SendFile",
+      "message": "Model attribute used in file name",
+      "file": "app/controllers/cv_pdfs_controller.rb",
+      "line": 12,
+      "link": "https://brakemanscanner.org/docs/warning_types/file_access/",
+      "code": "send_file(CvPdf.path(I18n.locale, Variant.find_by_link_param(params[:for])), :type => \"application/pdf\", :disposition => \"attachment\", :filename => CvPdf.filename(BaseCv.load.profile.name, I18n.locale))",
+      "render_path": null,
+      "location": {
+        "type": "method",
+        "class": "CvPdfsController",
+        "method": "show"
+      },
+      "user_input": "Variant.find_by_link_param(params[:for])",
+      "confidence": "Weak",
+      "cwe_id": [
+        22
+      ],
+      "note": "The file name comes from the Variant's integer id, found by its token; the path stays under storage/cv/variants."
+    }
+  ],
+  "brakeman_version": "8.1.1"
+}

@@ -1,8 +1,8 @@
 #!/bin/bash -e
 
 # If running the rails server then create or migrate existing database, import
-# the Base CV into any of its tables that are empty, and render the CV PDF
-# unless this release has rendered it already
+# the Base CV into any of its tables that are empty, and render the Base CV's
+# PDF unless this release has rendered it already (the Variants' follow in a job)
 if [ "${@: -2:1}" == "./bin/rails" ] && [ "${@: -1:1}" == "server" ]; then
   ./bin/rails db:prepare cv:import cv:pdf:refresh
 fi

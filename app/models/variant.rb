@@ -26,6 +26,8 @@ class Variant < ApplicationRecord
   validates :phone, format: { with: PHONE_FORMAT, allow_nil: true }
 
   after_save :save_item_choices
+  after_commit :refresh_cv_pdf, on: %i[create update], if: -> { saved_changes.any? }
+  after_destroy_commit { CvPdf.remove_deleted_variants }
 
   def self.find_by_link_param(value)
     token = value.split("-").last if value.is_a?(String)
@@ -54,4 +56,6 @@ class Variant < ApplicationRecord
       end
     end
   end
+
+  def refresh_cv_pdf = CvPdf.refresh_later
 end

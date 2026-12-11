@@ -13,6 +13,7 @@ class CvPdf
         document.fonts.status === "loaded" &&
         document.querySelector("[data-email-target=address]")?.textContent.includes("@")
     JS
+    VARIANT_PAGE = %(document.querySelector('meta[name="robots"][content~="noindex"]') !== null)
     PDF_OPTIONS = {
       prefer_css_page_size: true,
       print_background: false,
@@ -26,22 +27,28 @@ class CvPdf
       @timeout = timeout
     end
 
-    def render(directory)
+    def render(directory, pages = CvPdf::PAGES)
       FileUtils.mkdir_p(directory)
       serve do |base_url|
         browse do |page|
-          CvPdf::PAGES.map do |locale, path|
+          errors = pages.filter_map do |key, path|
+            FileUtils.touch(directory)
             page.go_to(base_url + path)
-            raise "#{path} answered #{page.network.status}" unless page.network.status == 200
+            raise "#{key} answered #{page.network.status}" unless page.network.status == 200
+            raise "#{key} isn't a Variant page" if key.start_with?("variants/") && !page.evaluate(VARIANT_PAGE)
 
             page.command("Emulation.setEmulatedMedia", media: "print")
             page.execute(LOAD_FONTS)
-            wait_until_ready(page)
-            File.join(directory, "#{locale}.pdf").tap do |file|
-              page.pdf(path: file, **PDF_OPTIONS)
-              yield locale, page if block_given?
-            end
+            wait_until_ready(page, key)
+            file = File.join(directory, "#{key}.pdf")
+            FileUtils.mkdir_p(File.dirname(file))
+            page.pdf(path: file, **PDF_OPTIONS)
+            yield key, page if block_given?
+            nil
+          rescue StandardError => error
+            error
           end
+          raise errors.first if errors.any?
         end
       end
     end
@@ -67,10 +74,10 @@ class CvPdf
       browser&.quit
     end
 
-    def wait_until_ready(page)
+    def wait_until_ready(page, key)
       deadline = Process.clock_gettime(Process::CLOCK_MONOTONIC) + @timeout
       until page.evaluate(READY)
-        raise "#{page.current_url} wasn't ready to print within #{@timeout}s" if Process.clock_gettime(Process::CLOCK_MONOTONIC) > deadline
+        raise "#{key} wasn't ready to print within #{@timeout}s" if Process.clock_gettime(Process::CLOCK_MONOTONIC) > deadline
 
         sleep 0.1
       end

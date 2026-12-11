@@ -45,7 +45,7 @@
           <span class="cv-contact-text"><%= t("cv.website") %>: <%= root_url.delete_prefix("https://").delete_prefix("http://").delete_suffix("/") %></span>
         <% end %>
       </li>
-      <% if (pdf_digest = CvPdf.digest(I18n.locale)) %>
+      <% if (pdf_digest = CvPdf.digest(I18n.locale, @variant)) %>
         <li class="screen-only">
           <%= link_to cv_pdf_path(r: pdf_digest, for: @variant&.link_param), class: "cv-download", download: CvPdf.filename(profile.name, I18n.locale), type: "application/pdf" do %>
             <%= render "cv/icons/filetype_pdf" %>
