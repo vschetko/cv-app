@@ -179,6 +179,20 @@ RSpec.describe "Error pages", type: :request do
     expect(response.body).to eq(Rails.public_path.join("500.html").read)
   end
 
+  it "gives the static 500.html the site's security headers and a policy for its inline styles" do
+    allow(BaseCv).to receive(:load).and_raise("boom")
+
+    get "/"
+
+    expect(response.headers["X-Frame-Options"]).to eq("DENY")
+    expect(response.headers["X-Content-Type-Options"]).to eq("nosniff")
+    expect(response.headers["Permissions-Policy"]).to eq(Rails.application.config.action_dispatch.default_headers["Permissions-Policy"])
+    expect(response.headers["Content-Security-Policy"]).to eq(
+      "default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+    )
+    expect(response.media_type).to eq("text/html")
+  end
+
   it "has a static 500.html in English and Polish that needs no script" do
     page = Capybara.string(Rails.public_path.join("500.html").read)
 
