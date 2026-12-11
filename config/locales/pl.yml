@@ -7,6 +7,7 @@ pl:
     title: "%{name} – %{headline}"
     photo_alt: "Zdjęcie: %{name}"
     email_title: E-mail
+    phone: Telefon
     download_pdf: Pobierz PDF
     present: obecnie
     availability:
@@ -42,6 +43,7 @@ pl:
       navigation: Sekcje
       contact: Kontakt
       summary: Podsumowanie
+      why: "Dlaczego %{company}"
       skills: Umiejętności
       experience: Doświadczenie
       projects: Projekty

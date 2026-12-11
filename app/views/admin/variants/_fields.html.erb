@@ -1,0 +1,10 @@
+<div class="admin-pair">
+  <div class="admin-field">
+    <%= form.label :company %>
+    <%= form.text_field :company, required: true %>
+  </div>
+  <div class="admin-field">
+    <%= form.label :default_locale %>
+    <%= form.select :default_locale, AdminHelper::LANGUAGES.invert %>
+  </div>
+</div>

@@ -62,6 +62,12 @@ en:
       project/stack_items:
         name: Stack item
         position: Stack item position
+      variant:
+        default_locale: Default language
+        summary_en: Summary (EN)
+        summary_pl: Summary (PL)
+        why_en: Why (EN)
+        why_pl: Why (PL)
   date:
     formats:
       month_year: "%b %Y"
@@ -69,6 +75,7 @@ en:
     title: "%{name} – %{headline}"
     photo_alt: "Photo of %{name}"
     email_title: Email
+    phone: Phone
     download_pdf: Download PDF
     present: Present
     availability:
@@ -101,6 +108,7 @@ en:
       navigation: Sections
       contact: Contact
       summary: Summary
+      why: "Why %{company}"
       skills: Skills
       experience: Experience
       projects: Projects

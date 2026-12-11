@@ -27,6 +27,9 @@ Rails.application.routes.draw do
     resources :revisions, only: %i[ index show ] do
       post :restore, on: :member
     end
+    resources :variants, only: %i[ index show create update destroy ] do
+      post :regenerate_link, on: :member
+    end
   end
 
   get ":code", to: "errors#show", constraints: { code: /400|404|406|422/ }, format: false

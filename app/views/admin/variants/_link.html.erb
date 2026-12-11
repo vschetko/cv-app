@@ -1,0 +1,12 @@
+<section class="admin-block" aria-labelledby="variant-link">
+  <div class="admin-heading">
+    <h2 id="variant-link">Link</h2>
+    <%= link_to "Open the Variant", admin_variant_link(variant), target: "_blank", rel: "noopener", class: "admin-link-out" %>
+  </div>
+  <p class="admin-hint">Opens in <%= AdminHelper::LANGUAGES.fetch(variant.default_locale) %>. Anyone with the link sees this Variant; search engines are told not to index it.</p>
+  <div class="admin-field">
+    <input type="text" value="<%= admin_variant_link(variant) %>" readonly aria-labelledby="variant-link">
+  </div>
+  <%= button_to "Regenerate link", regenerate_link_admin_variant_path(variant), class: "admin-button admin-button-quiet",
+        form: { data: { turbo_confirm: "Make a new link for #{variant.company}? The old link will show the Base CV." } } %>
+</section>

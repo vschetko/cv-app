@@ -1,0 +1,35 @@
+<% content_for :title, "Variants" %>
+<% content_for :wide, true %>
+
+<div class="admin-heading">
+  <h1>Variants</h1>
+</div>
+
+<% if @variants.any? %>
+  <ul class="admin-list">
+    <% @variants.each do |variant| %>
+      <li class="admin-list-item">
+        <div>
+          <%= link_to variant.company, admin_variant_path(variant), class: "admin-list-title" %>
+          <span class="admin-hint">Opens in <%= AdminHelper::LANGUAGES.fetch(variant.default_locale) %></span>
+        </div>
+        <div class="admin-field admin-variant-link">
+          <input type="text" value="<%= admin_variant_link(variant) %>" readonly aria-label="Link for <%= variant.company %>">
+        </div>
+      </li>
+    <% end %>
+  </ul>
+<% else %>
+  <p class="admin-hint">No Variants yet.</p>
+<% end %>
+
+<%= render "errors", variant: @variant, message: "The Variant wasn't added:" %>
+
+<%= form_with model: @variant, url: admin_variants_path, class: "admin-form" do |form| %>
+  <fieldset class="admin-fieldset">
+    <legend>New Variant</legend>
+    <p class="admin-hint">Add the company here, then tailor its CV on the next page.</p>
+    <%= render "fields", form: %>
+  </fieldset>
+  <%= form.submit "Add Variant", class: "admin-button" %>
+<% end %>

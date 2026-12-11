@@ -505,7 +505,8 @@ a {
 
 .cv-contact-link:focus-visible,
 .cv-contact-link:active {
-  .cv-icon-envelope {
+  .cv-icon-envelope,
+  .cv-icon-telephone {
     color: var(--cv-accent);
   }
 
@@ -526,7 +527,8 @@ a {
 
 @media (hover: hover) {
   .cv-contact-link:hover {
-    .cv-icon-envelope {
+    .cv-icon-envelope,
+    .cv-icon-telephone {
       color: var(--cv-accent);
     }
 

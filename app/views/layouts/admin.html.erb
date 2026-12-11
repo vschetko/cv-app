@@ -26,6 +26,7 @@
         <%= link_to "Languages", admin_languages_path, aria: { current: ("page" if current_page?(admin_languages_path)) } %>
         <%= link_to "Projects", admin_projects_path, aria: { current: ("page" if current_page?(admin_projects_path)) } %>
         <%= link_to "Revisions", admin_revisions_path, aria: { current: ("page" if request.path.start_with?(admin_revisions_path)) } %>
+        <%= link_to "Variants", admin_variants_path, aria: { current: ("page" if request.path.start_with?(admin_variants_path)) } %>
         <%= button_to "Sign out", admin_session_path, method: :delete, class: "admin-button admin-button-quiet", form_class: "admin-nav-sign-out" %>
       </nav>
     <% end %>

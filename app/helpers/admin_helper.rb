@@ -1,4 +1,6 @@
 module AdminHelper
+  LANGUAGES = { "en" => "English", "pl" => "Polish" }.freeze
+
   def cv_pdf_status
     case CvPdf.state
     when :rendering then "Rendering…"
@@ -9,6 +11,8 @@ module AdminHelper
     else "Not rendered yet"
     end
   end
+
+  def admin_variant_link(variant) = root_url(locale: cv_locale_segment(variant.default_locale), for: variant.link_param)
 
   def admin_time(time) = time.strftime(time.today? ? "%H:%M" : "%-d %b %H:%M")
 end

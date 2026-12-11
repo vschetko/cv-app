@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_10_190000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_11_100002) do
   create_table "base_cv_imported_sections", force: :cascade do |t|
     t.string "section", null: false
     t.datetime "created_at", null: false
@@ -169,6 +169,43 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_10_190000) do
     t.index ["email_address"], name: "index_users_on_email_address", unique: true
   end
 
+  create_table "variant_choices", force: :cascade do |t|
+    t.integer "variant_id", null: false
+    t.string "item_type", null: false
+    t.integer "item_id", null: false
+    t.string "choice", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["variant_id", "item_type", "item_id"], name: "index_variant_choices_on_variant_id_and_item_type_and_item_id", unique: true
+    t.check_constraint "choice IN ('highlight', 'hide')", name: "variant_choices_choice_in_list"
+    t.check_constraint "item_type IN ('Experience', 'Skill', 'Project')", name: "variant_choices_item_type_in_list"
+  end
+
+  create_table "variant_visits", force: :cascade do |t|
+    t.integer "variant_id", null: false
+    t.string "locale", null: false
+    t.boolean "pdf", default: false, null: false
+    t.datetime "created_at", null: false
+    t.index ["variant_id", "created_at"], name: "index_variant_visits_on_variant_id_and_created_at"
+  end
+
+  create_table "variants", force: :cascade do |t|
+    t.string "company", null: false
+    t.string "token", null: false
+    t.string "default_locale", default: "en", null: false
+    t.text "summary_en"
+    t.text "summary_pl"
+    t.text "why_en"
+    t.text "why_pl"
+    t.string "email"
+    t.string "phone"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index "lower(company)", name: "index_variants_on_lower_company", unique: true
+    t.index ["token"], name: "index_variants_on_token", unique: true
+    t.check_constraint "default_locale IN ('en', 'pl')", name: "variants_default_locale_in_list"
+  end
+
   add_foreign_key "bullets", "experiences"
   add_foreign_key "links", "profiles"
   add_foreign_key "revisions", "revisions", column: "restored_from_id"
@@ -176,4 +213,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_10_190000) do
   add_foreign_key "sessions", "users"
   add_foreign_key "skills", "skill_groups"
   add_foreign_key "stack_items", "projects"
+  add_foreign_key "variant_choices", "variants", on_delete: :cascade
+  add_foreign_key "variant_visits", "variants", on_delete: :cascade
 end

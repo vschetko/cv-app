@@ -48,7 +48,7 @@ RSpec.describe "Admin Projects page", type: :request do
       expect(page).to have_field("Stack item", with: "Hotwire")
       expect(page).to have_field("Stack item", count: 21)
       expect(page).to have_css("template", visible: :all, count: 5)
-      expect(page.all("nav a").map(&:text)).to eq([ "Admin area", "Profile", "Skills", "Experience", "Education", "Languages", "Projects", "Revisions" ])
+      expect(page.all("nav a").map(&:text)).to eq([ "Admin area", "Profile", "Skills", "Experience", "Education", "Languages", "Projects", "Revisions", "Variants" ])
       expect(page).to have_css("nav a[aria-current=page]", text: "Projects")
     end
 

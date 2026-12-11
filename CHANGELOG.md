@@ -7,6 +7,10 @@ versions are `0.MINOR.PATCH` (see [`docs/workflow.md`](docs/workflow.md#releases
 
 ## [Unreleased]
 
+### Added
+
+- The Owner gives each company a Variant with its own private link: its own summary, a "Why <company>" section, and its own email and phone number.
+
 ### Changed
 
 - Error pages match the site and speak the page's language.
