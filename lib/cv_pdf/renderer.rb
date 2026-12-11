@@ -32,6 +32,7 @@ class CvPdf
       serve do |base_url|
         browse do |page|
           errors = pages.filter_map do |key, path|
+            FileUtils.touch(directory)
             page.go_to(base_url + path)
             raise "#{key} answered #{page.network.status}" unless page.network.status == 200
             raise "#{key} isn't a Variant page" if key.start_with?("variants/") && !page.evaluate(VARIANT_PAGE)
@@ -43,7 +44,6 @@ class CvPdf
             FileUtils.mkdir_p(File.dirname(file))
             page.pdf(path: file, **PDF_OPTIONS)
             yield key, page if block_given?
-            FileUtils.touch(directory)
             nil
           rescue StandardError => error
             error

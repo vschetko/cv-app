@@ -47,6 +47,14 @@ RSpec.describe CvPdf::Renderer do
       expect(mtime).to be > 1.minute.ago
     end
 
+    it "keeps its directory's time fresh while pages fail" do
+      statuses["http://app/"] = 500
+
+      _, mtime = render("en" => "/") { |run| expect { run.call }.to raise_error("en answered 500") }
+
+      expect(mtime).to be > 1.minute.ago
+    end
+
     it "prints every page it can, then raises the first page's error" do
       statuses["http://app/?for=acme"] = 500
 
