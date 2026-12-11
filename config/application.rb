@@ -32,6 +32,20 @@ module CvApp
       "Permissions-Policy" => "camera=(), microphone=(), geolocation=(), payment=(), usb=()"
     )
 
+    static_errors = ActionDispatch::PublicExceptions.new(Rails.public_path)
+    static_errors_policy = "default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; " \
+      "base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+    app_errors = ActionDispatch::ContentSecurityPolicy::Middleware.new(->(env) { routes.call(env) })
+    config.exceptions_app = lambda do |env|
+      if env["PATH_INFO"].delete_prefix("/").to_i >= 500
+        status, headers, body = static_errors.call(env)
+        default_headers = ActionDispatch::Response.default_headers.to_h.transform_keys(&:downcase)
+        [ status, default_headers.merge(headers, "content-security-policy" => static_errors_policy), body ]
+      else
+        app_errors.call(env.except("CONTENT_TYPE", "CONTENT_LENGTH").merge("QUERY_STRING" => "", "rack.input" => StringIO.new))
+      end
+    end
+
     # Configuration for the application, engines, and railties goes here.
     #
     # These settings can be overridden in specific environments using the files

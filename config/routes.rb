@@ -28,4 +28,6 @@ Rails.application.routes.draw do
       post :restore, on: :member
     end
   end
+
+  get ":code", to: "errors#show", constraints: { code: /400|404|406|422/ }, format: false
 end
