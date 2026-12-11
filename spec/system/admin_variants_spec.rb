@@ -39,6 +39,28 @@ RSpec.describe "Variants in the Admin area", type: :system, js: true do
     expect(csp_violations).to be_empty
   end
 
+  it "highlights and hides parts of the CV, and the Variant shows them" do
+    variant = create(:variant, company: "Acme Corp")
+    visit "/admin/variants/#{variant.id}"
+
+    within("[role=radiogroup]", text: "Redis") { choose "Highlight", allow_label_click: true }
+    within("[role=radiogroup]", text: "MySQL") { choose "Hide", allow_label_click: true }
+    within("[role=radiogroup]", text: "Codica") { choose "Highlight", allow_label_click: true }
+    within("[role=radiogroup]", text: "shipIT") { choose "Hide", allow_label_click: true }
+    click_button "Save"
+    expect(page).to have_css(".admin-flash-notice", text: "Saved")
+    expect(find("[role=radiogroup]", text: "Redis")).to have_checked_field("Highlight", visible: :all)
+
+    visit link_field.value
+    data = find(".cv-skills dt", exact_text: "Data").find(:xpath, "..")
+    expect(data.all(".cv-chip").map(&:text).first(2)).to eq(%w[Redis PostgreSQL])
+    expect(data).to have_css(".cv-chip.cv-highlight", exact_text: "Redis")
+    expect(data).to have_no_text("MySQL")
+    expect(page).to have_css(".cv-card.cv-highlight h3", text: "Codica")
+    expect(page).to have_no_text("shipIT")
+    expect(csp_violations).to be_empty
+  end
+
   it "makes a new link and deletes the Variant after asking" do
     variant = create(:variant, company: "Acme Corp")
     old_link = variant.link_param

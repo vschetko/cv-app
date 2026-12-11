@@ -1,0 +1,21 @@
+<% cv = BaseCv.load %>
+<fieldset class="admin-fieldset">
+  <legend>Highlight and hide</legend>
+  <p class="admin-hint">Highlighted Skills and Projects move to the top of their group or section; highlighted Experiences keep their place. Hidden items leave the page and the CV PDF.</p>
+  <div class="admin-choice-section">
+    <h3>Experience</h3>
+    <%= render "choice_items", variant:, item_type: "Experience",
+          items: cv.experiences.map { |experience| [ experience.id, "#{experience.company} · #{experience.roles.first.title}" ] } %>
+  </div>
+  <div class="admin-choice-section">
+    <h3>Skills</h3>
+    <% cv.skill_groups.each do |group| %>
+      <h4><%= group.name %></h4>
+      <%= render "choice_items", variant:, item_type: "Skill", items: group.skills.map { |skill| [ skill.id, skill.name ] } %>
+    <% end %>
+  </div>
+  <div class="admin-choice-section">
+    <h3>Projects</h3>
+    <%= render "choice_items", variant:, item_type: "Project", items: cv.projects.map { |project| [ project.id, project.name ] } %>
+  </div>
+</fieldset>
