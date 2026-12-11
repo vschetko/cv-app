@@ -114,3 +114,10 @@ en:
       projects: Projects
       education: Education
       languages: Languages
+  errors:
+    show:
+      not_found_title: Page not found
+      not_found: Sorry, looks like I don't have what you're looking for.
+      unhandled_title: Request not handled
+      unhandled: Sorry, that request couldn't be handled.
+      back: Back to the CV
