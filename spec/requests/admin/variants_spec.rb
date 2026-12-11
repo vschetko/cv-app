@@ -1,5 +1,7 @@
 require "rails_helper"
 
+RSpec::Matchers.define_negated_matcher :not_change, :change
+
 RSpec.describe "Admin Variant pages", type: :request do
   let!(:owner) { create(:user) }
   let!(:variant) { create(:variant, company: "Acme Corp") }
@@ -166,13 +168,40 @@ RSpec.describe "Admin Variant pages", type: :request do
       expect(page).to have_css("form[data-turbo-confirm='Delete the Variant for Acme Corp? Its link will show the Base CV.'] button", text: "Delete")
     end
 
-    it "makes no Revision and doesn't re-render the CV PDF" do
+    it "makes no Revision, and re-renders the CV PDF after adding or saving a Variant or making a new link" do
       expect {
         post "/admin/variants", params: { variant: { company: "Babbage & Co", default_locale: "en" } }
         update(summary_en: "Tailored.")
         delete "/admin/variants/#{variant.id}"
-      }.not_to change(Revision, :count)
-      expect(CvPdfJob).not_to have_been_enqueued
+      }.to not_change(Revision, :count).and have_enqueued_job(CvPdfJob).exactly(:twice)
+
+      babbage = Variant.find_by!(company: "Babbage & Co")
+      expect { post "/admin/variants/#{babbage.id}/regenerate_link" }.to have_enqueued_job(CvPdfJob)
+    end
+
+    describe "the CV PDF block" do
+      def block
+        get "/admin/variants/#{variant.id}"
+        page.find("section[aria-labelledby=variant-link] + section[aria-labelledby=variant-cv-pdf]")
+      end
+
+      it "says when the Variant's PDFs aren't rendered yet" do
+        render_cv_pdfs(base_only: true)
+
+        expect(block).to have_text("Last render: Up to date")
+        expect(block).to have_text("English CV PDF: not rendered yet")
+        expect(block).to have_text("Polish CV PDF: not rendered yet")
+        expect(block).to have_no_link
+      end
+
+      it "links the Variant's PDFs in both languages, opening in a new tab" do
+        render_cv_pdfs
+
+        pdfs = block
+        expect(pdfs).to have_link("English CV PDF", href: "/cv.pdf?for=#{variant.link_param}&r=#{CvPdf.digest(:en, variant)}")
+        expect(pdfs).to have_link("Polish CV PDF", href: "/pl/cv.pdf?for=#{variant.link_param}&r=#{CvPdf.digest(:pl, variant)}")
+        expect(pdfs.find_link("English CV PDF")[:target]).to eq("_blank")
+      end
     end
   end
 end

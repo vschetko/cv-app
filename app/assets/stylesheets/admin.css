@@ -349,3 +349,12 @@
 .admin-variant-link {
   flex: 1 1 100%;
 }
+
+.admin-variant-cv-pdfs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}

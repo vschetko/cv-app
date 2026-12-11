@@ -22,6 +22,7 @@ namespace :staging do
       puts user.errors.full_messages
     end
     BaseCv::Import.call
+    CvPdf.remove_deleted_variants
     CvPdf.refresh_later
     puts "Staging holds only the Base CV from db/seeds/cv.yml; #{user.email_address} can sign in at https://#{host}/admin."
   end

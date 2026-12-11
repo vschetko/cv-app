@@ -1,11 +1,11 @@
 class CvPdf
   DIRECTORY = Rails.root.join("storage/cv")
   PAGES = { "en" => "/", "pl" => "/pl" }.freeze
-  MAX_RENDER_TIME = 5.minutes
+  MAX_RENDER_TIME = 15.minutes
 
-  def self.path(locale)
+  def self.path(locale, variant = nil)
     name = PAGES.keys.find { it == locale.to_s } || raise(ArgumentError, "no CV PDF for #{locale}")
-    DIRECTORY.join("#{name}.pdf")
+    DIRECTORY.join("#{key(name, variant)}.pdf")
   end
 
   def self.filename(name, locale)
@@ -13,19 +13,32 @@ class CvPdf
     "#{name.parameterize(preserve_case: true)}-CV#{suffix}.pdf"
   end
 
-  def self.render(renderer: Renderer.new)
+  def self.render(renderer: Renderer.new, base_only: false)
     FileUtils.mkdir_p(DIRECTORY)
     remove_abandoned_renders
     started = Time.current
     record(started_at: started)
+    pages = pages(base_only ? [] : Variant.order(:id))
     Dir.mktmpdir("render-", DIRECTORY) do |directory|
-      renderer.render(directory)
+      begin
+        renderer.render(directory, pages)
+      rescue StandardError => error
+        nil
+      end
       return if superseded_since?(started)
 
-      files = PAGES.keys.to_h { |locale| [ locale, File.join(directory, "#{locale}.pdf") ] }
-      digests = files.transform_values { |file| Digest::SHA256.file(file).hexdigest.first(16) }
-      files.each { |locale, file| File.rename(file, path(locale)) }
-      record(release:, rendered_from: started, rendered_at: Time.current, digests:)
+      files = pages.keys.index_with { File.join(directory, "#{it}.pdf") }.select { |_, file| File.file?(file) }
+      digests = metadata.fetch("digests", {}).merge(files.transform_values { Digest::SHA256.file(it).hexdigest.first(16) })
+      files.each { |key, file| File.rename(file, DIRECTORY.join("#{key}.pdf").tap { it.dirname.mkpath }) }
+      if error
+        record(digests:)
+      elsif base_only
+        record(release:, rendered_at: Time.current, digests:)
+      else
+        record(release:, rendered_from: started, rendered_at: Time.current, digests:)
+      end
+      remove_deleted_variants unless base_only
+      raise error if error
     end
   rescue StandardError
     record(failed_at: Time.current)
@@ -38,6 +51,13 @@ class CvPdf
     CvPdfJob.perform_later
   end
 
+  def self.remove_deleted_variants
+    ids = Variant.ids.map(&:to_s)
+    DIRECTORY.glob("variants/*").each { |directory| FileUtils.rm_rf(directory) unless directory.basename.to_s.in?(ids) }
+    digests = metadata["digests"] or return
+    record(digests: digests.reject { |key, _| key.start_with?("variants/") && !key.split("/")[1].in?(ids) })
+  end
+
   def self.rendered_since?(time)
     rendered_from.present? && time.present? && rendered_from > time
   end
@@ -46,8 +66,8 @@ class CvPdf
     state == :up_to_date && metadata["release"] == release && PAGES.keys.all? { path(it).file? }
   end
 
-  def self.digest(locale)
-    metadata.dig("digests", locale.to_s) if path(locale).file?
+  def self.digest(locale, variant = nil)
+    metadata.dig("digests", key(locale, variant)) if path(locale, variant).file?
   end
 
   def self.state
@@ -89,6 +109,14 @@ class CvPdf
     DIRECTORY.glob("render-*").each { |directory| FileUtils.rm_rf(directory) if directory.mtime < MAX_RENDER_TIME.ago }
   end
 
+  def self.key(locale, variant) = variant ? "variants/#{variant.id}/#{locale}" : locale.to_s
+
+  def self.pages(variants)
+    [ nil, *variants ].flat_map do |variant|
+      PAGES.map { |locale, page| [ key(locale, variant), variant ? "#{page}?for=#{variant.link_param}" : page ] }
+    end.to_h
+  end
+
   def self.rendered_from = time("rendered_from")
 
   def self.release = ENV["KAMAL_VERSION"]
@@ -108,6 +136,6 @@ class CvPdf
     end
   end
 
-  private_class_method :rendering?, :unfinished_since, :superseded_since?, :remove_abandoned_renders, :rendered_from,
-    :release, :metadata, :time, :record
+  private_class_method :rendering?, :unfinished_since, :superseded_since?, :remove_abandoned_renders, :key, :pages,
+    :rendered_from, :release, :metadata, :time, :record
 end

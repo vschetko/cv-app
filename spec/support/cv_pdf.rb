@@ -1,10 +1,17 @@
 module CvPdfHelpers
-  def render_cv_pdfs(content = "%PDF")
-    renderer = instance_double(CvPdf::Renderer)
-    allow(renderer).to receive(:render) do |directory|
-      CvPdf::PAGES.each_key { |locale| File.write(File.join(directory, "#{locale}.pdf"), "#{content}-#{locale}") }
+  def stub_cv_pdf_renderer(renderer, content = "%PDF")
+    allow(renderer).to receive(:render) do |directory, pages|
+      pages.each_key do |key|
+        FileUtils.mkdir_p(File.dirname(File.join(directory, key)))
+        File.write(File.join(directory, "#{key}.pdf"), "#{content}-#{key}")
+      end
     end
-    CvPdf.render(renderer:)
+  end
+
+  def render_cv_pdfs(content = "%PDF", base_only: false)
+    renderer = instance_double(CvPdf::Renderer)
+    stub_cv_pdf_renderer(renderer, content)
+    CvPdf.render(renderer:, base_only:)
   end
 end
 

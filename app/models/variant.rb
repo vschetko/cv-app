@@ -23,10 +23,17 @@ class Variant < ApplicationRecord
   validates :email, format: { with: URI::MailTo::EMAIL_REGEXP, allow_nil: true }
   validates :phone, format: { with: PHONE_FORMAT, allow_nil: true }
 
+  after_commit :refresh_cv_pdf, on: %i[create update], if: -> { saved_changes.any? }
+  after_destroy_commit { CvPdf.remove_deleted_variants }
+
   def self.find_by_link_param(value)
     token = value.split("-").last if value.is_a?(String)
     find_by(token:) if token.present?
   end
 
   def link_param = "#{company.parameterize}-#{token}"
+
+  private
+
+  def refresh_cv_pdf = CvPdf.refresh_later
 end

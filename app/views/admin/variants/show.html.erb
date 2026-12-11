@@ -48,6 +48,7 @@
 <% end %>
 
 <%= render "link", variant: @saved_variant || @variant %>
+<%= render "cv_pdf", variant: @saved_variant || @variant %>
 
 <%= button_to "Delete", admin_variant_path(@variant), method: :delete, class: "admin-button admin-button-quiet", form_class: "admin-delete",
       form: { data: { turbo_confirm: "Delete the Variant for #{@variant.company_was}? Its link will show the Base CV." } } %>
