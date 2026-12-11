@@ -1,0 +1,14 @@
+<ul class="admin-choices">
+  <% items.each do |id, label| %>
+    <% name, chosen = "variant[choices][#{item_type}][#{id}]", variant.choice_for(item_type, id) %>
+    <li role="radiogroup" aria-labelledby="choice-<%= item_type %>-<%= id %>">
+      <span id="choice-<%= item_type %>-<%= id %>"><%= label %></span>
+      <span class="admin-segments">
+        <% { "shown" => "Shown", "highlight" => "Highlight", "hide" => "Hide" }.each do |value, text| %>
+          <%= radio_button_tag name, value, chosen == value, id: "choice-#{item_type}-#{id}-#{value}" %>
+          <%= label_tag "choice-#{item_type}-#{id}-#{value}", text %>
+        <% end %>
+      </span>
+    </li>
+  <% end %>
+</ul>

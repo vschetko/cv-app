@@ -5,8 +5,8 @@ RSpec.describe "Visits to a Variant", type: :request do
   let(:browser) { "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0 Safari/537.36" }
 
   before do
-    CvPdf.path("en").write("%PDF-en")
-    CvPdf.path("pl").write("%PDF-pl")
+    CvPdf.path("pl", variant).dirname.mkpath
+    [ nil, variant ].product(%w[en pl]).each { |owner, locale| CvPdf.path(locale, owner).write("%PDF-#{locale}") }
   end
 
   def open_variant(path = "/", headers: {}, **params)
@@ -92,7 +92,7 @@ RSpec.describe "Visits to a Variant", type: :request do
   end
 
   it "records nothing when the CV PDF isn't there" do
-    CvPdf.path("en").delete
+    CvPdf.path("en", variant).delete
 
     open_variant("/cv.pdf")
 

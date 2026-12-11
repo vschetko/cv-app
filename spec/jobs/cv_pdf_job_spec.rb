@@ -9,9 +9,12 @@ RSpec.describe CvPdfJob do
 
   before do
     allow(CvPdf::Renderer).to receive(:new).and_return(renderer)
-    allow(renderer).to receive(:render) do |directory|
+    allow(renderer).to receive(:render) do |directory, pages|
       renders << directory
-      CvPdf::PAGES.each_key { |locale| File.write(File.join(directory, "#{locale}.pdf"), "%PDF-#{locale}-#{renders.size}") }
+      pages.each_key do |key|
+        FileUtils.mkdir_p(File.dirname(File.join(directory, key)))
+        File.write(File.join(directory, "#{key}.pdf"), "%PDF-#{key}-#{renders.size}")
+      end
     end
   end
 
@@ -21,7 +24,7 @@ RSpec.describe CvPdfJob do
     allow(ENV).to receive(:[]).and_call_original
     allow(ENV).to receive(:[]).with("KAMAL_VERSION").and_return("v0.5.0")
 
-    rendered_at = freeze_time { described_class.perform_now && Time.current }
+    rendered_at = freeze_time { described_class.perform_now.then { Time.current } }
 
     expect(CvPdf.path(:en).read).to eq("%PDF-en-1")
     expect(CvPdf.path(:pl).read).to eq("%PDF-pl-1")
@@ -55,6 +58,24 @@ RSpec.describe CvPdfJob do
 
     expect(renders.size).to eq(1)
     expect(CvPdf.state).to eq(:up_to_date)
+  end
+
+  it "renders the Base CV and every Variant" do
+    variant = create(:variant)
+
+    described_class.perform_now
+
+    expect(CvPdf.path(:en, variant).read).to eq("%PDF-variants/#{variant.id}/en-1")
+    expect(CvPdf.path(:pl, variant).read).to eq("%PDF-variants/#{variant.id}/pl-1")
+  end
+
+  it "renders for a save whose job waited while the Base CV alone was rendered on boot" do
+    CvPdf.refresh_later
+    render_cv_pdfs(base_only: true)
+
+    perform_enqueued_jobs
+
+    expect(renders.size).to eq(1)
   end
 
   it "runs one render at a time, keeping later ones waiting" do

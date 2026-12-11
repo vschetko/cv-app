@@ -26,15 +26,23 @@ class BaseCv
     def open_to_work? = state == "open_to_work"
   end
   Link = Data.define(:label, :url, :display, :icon)
+
+  module Highlightable
+    def initialize(highlighted: false, **) = super
+  end
+
   SkillGroup = Data.define(:name, :skills)
-  Experience = Data.define(:company, :location, :roles, :bullets) do
+  Skill = Data.define(:id, :name, :highlighted) { include Highlightable }
+  Experience = Data.define(:id, :company, :location, :roles, :bullets, :highlighted) do
+    include Highlightable
+
     def current_role = roles.find(&:current?)
   end
   Education = Data.define(:degree, :school, :start_year, :end_year)
   Language = Data.define(:name, :level)
   # A piece of work shown on the CV; `url` and `context` (e.g. "Internal tool
   # at AirHelp") are optional.
-  Project = Data.define(:name, :context, :description, :stack, :url)
+  Project = Data.define(:id, :name, :context, :description, :stack, :url, :highlighted) { include Highlightable }
 
   # A job title held over a period; `end_on` is nil while it is current.
   Role = Data.define(:title, :start_on, :end_on) do
@@ -84,7 +92,7 @@ class BaseCv
 
   def skill_groups
     (@skill_groups ||= {})[I18n.locale] ||= ::SkillGroup.ordered.includes(:skills).map do |group|
-      SkillGroup.new(name: group.name, skills: group.skills.map(&:name))
+      SkillGroup.new(name: group.name, skills: group.skills.map { |skill| Skill.new(id: skill.id, name: skill.name) })
     end
   end
 
@@ -93,6 +101,7 @@ class BaseCv
       next if record.roles.empty?
 
       Experience.new(
+        id: record.id,
         company: record.company,
         location: record.location,
         roles: record.roles.map { |role| Role.new(title: role.title, start_on: role.start_on, end_on: role.end_on) },
@@ -103,7 +112,7 @@ class BaseCv
 
   def projects
     (@projects ||= {})[I18n.locale] ||= ::Project.ordered.includes(:stack_items).map do |project|
-      Project.new(name: project.name, context: project.context, description: project.description,
+      Project.new(id: project.id, name: project.name, context: project.context, description: project.description,
         stack: project.stack_items.map(&:name), url: project.url)
     end
   end

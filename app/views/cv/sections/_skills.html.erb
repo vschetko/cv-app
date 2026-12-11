@@ -11,7 +11,7 @@
           <dd>
             <ul class="cv-chips">
               <% group.skills.each do |skill| %>
-                <%= cv_chip(skill) %>
+                <%= cv_chip(skill.name, highlighted: skill.highlighted) %>
               <% end %>
             </ul>
           </dd>

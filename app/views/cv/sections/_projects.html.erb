@@ -2,7 +2,7 @@
 <%= cv_section("projects", class: "screen-only") do %>
   <div class="cv-section-body" data-controller="chips">
     <% cv.projects.each do |project| %>
-      <article class="cv-card cv-project">
+      <article class="<%= class_names("cv-card cv-project", "cv-highlight": project.highlighted) %>">
         <h3>
           <%# The repository, as GitHub's mark on the right of the title; it opens in a new tab. %>
           <% if project.url %>

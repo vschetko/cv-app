@@ -23,7 +23,8 @@ class Admin::VariantsController < Admin::BaseController
   end
 
   def update
-    if @variant.update(params.expect(variant: FIELDS))
+    attributes = params.expect(variant: [ *FIELDS, choices: {} ])
+    if @variant.update(attributes.except(:choices).merge(item_choices: attributes[:choices].to_h))
       redirect_to admin_variant_path(@variant), notice: "Saved"
     else
       @saved_variant = Variant.find(@variant.id)

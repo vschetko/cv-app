@@ -44,10 +44,13 @@
     </div>
   </fieldset>
 
+  <%= render "choices", variant: @variant %>
+
   <%= form.submit "Save", class: "admin-button" %>
 <% end %>
 
 <%= render "link", variant: @saved_variant || @variant %>
+<%= render "cv_pdf", variant: @saved_variant || @variant %>
 
 <%= render "visits", variant: @variant %>
 

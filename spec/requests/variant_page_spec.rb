@@ -60,6 +60,57 @@ RSpec.describe "Variant page", type: :request do
     expect(person).to include("jobTitle" => "Lead", "worksFor" => { "@type" => "Organization", "name" => "Analytical Engines" })
   end
 
+  describe "Highlight and Hide" do
+    def choose(item, choice) = variant.choices.create!(item_type: item.class.name, item_id: item.id, choice:)
+    def skill(name) = Skill.find_by!(name_en: name)
+    def chips(group) = page.find(".cv-skills dt", exact_text: group).find(:xpath, "..").all(".cv-chip").map(&:text)
+    def knows_about = JSON.parse(page.find('script[type="application/ld+json"]', visible: :all).text(:all)).dig("mainEntity", "knowsAbout")
+
+    it "moves highlighted Skills and Projects to the top and marks them, keeps Experiences in date order, and leaves hidden items out" do
+      choose(skill("Redis"), "highlight")
+      choose(skill("dbt"), "highlight")
+      choose(skill("MySQL"), "hide")
+      choose(Experience.find_by!(company: "Codica"), "highlight")
+      choose(Experience.find_by!(company: "Flyforsinkelse.dk"), "hide")
+      choose(Project.find_by!(name_en: "Ticket preparation agent"), "highlight")
+      choose(Project.find_by!(name_en: "shipIT"), "hide")
+
+      visit_variant
+
+      expect(chips("Data").first(4)).to eq(%w[Redis dbt PostgreSQL DynamoDB])
+      expect(chips("Data")).not_to include("MySQL")
+      expect(page.all(".cv-chip.cv-highlight").map(&:text)).to eq(%w[Redis dbt])
+      expect(page.all(".cv-card h3").map { it.text.split(" ·").first.strip }.first(2)).to eq(%w[AirHelp Codica])
+      expect(page.all(".cv-card.cv-highlight h3").map { it.text.split(" ·").first.strip }).to eq([ "Codica", "Ticket preparation agent" ])
+      expect(page.all(".cv-project h3").map { it.text.split(" ·").first.strip }).to eq([ "Ticket preparation agent", "shchetkov.dev", "Multi-agent development setup" ])
+      expect(response.body).not_to include("Flyforsinkelse.dk", "shipIT")
+      expect(knows_about).to include("Redis", "dbt")
+      expect(knows_about).not_to include("MySQL")
+    end
+
+    it "drops a skill group, and a section, with nothing shown, with their navigation links" do
+      SkillGroup.find_by!(name_en: "Data").skills.each { choose(it, "hide") }
+      Project.find_each { choose(it, "hide") }
+
+      visit_variant
+
+      expect(page).to have_no_css(".cv-skills dt", text: "Data")
+      expect(page).to have_no_css("#projects")
+      expect(page).to have_no_css('.cv-nav a[href="#projects"]')
+      expect(knows_about).not_to include("PostgreSQL")
+    end
+
+    it "marks nothing on the Base CV" do
+      choose(skill("Redis"), "highlight")
+      choose(skill("MySQL"), "hide")
+
+      get "/"
+
+      expect(page).to have_no_css(".cv-highlight")
+      expect(chips("Data").first(2)).to eq(%w[PostgreSQL MySQL])
+    end
+  end
+
   it "dates the page by the Variant's last change when it is later than the Base CV's" do
     travel_to(Time.zone.parse("2027-03-04 10:00")) { variant.touch }
 
@@ -84,11 +135,15 @@ RSpec.describe "Variant page", type: :request do
     expect(page).to have_css(".cv-language a[href='/?for=#{variant.link_param}']")
   end
 
-  it "keeps the link in the Download PDF link" do
-    render_cv_pdfs
-
+  it "links the Variant's own CV PDF, with its link, once it is rendered" do
+    render_cv_pdfs(base_only: true)
     visit_variant
-    expect(page).to have_css("a.cv-download[href='/cv.pdf?for=#{variant.link_param}&r=#{CvPdf.digest(:en)}']")
+    expect(page).to have_no_css("a.cv-download")
+
+    render_cv_pdfs
+    visit_variant
+    expect(CvPdf.digest(:en, variant)).not_to eq(CvPdf.digest(:en))
+    expect(page).to have_css("a.cv-download[href='/cv.pdf?for=#{variant.link_param}&r=#{CvPdf.digest(:en, variant)}']")
   end
 
   it "finds the Variant through a link with an old company name" do

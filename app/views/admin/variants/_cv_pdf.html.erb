@@ -1,0 +1,17 @@
+<section class="admin-block" aria-labelledby="variant-cv-pdf">
+  <h2 id="variant-cv-pdf">CV PDF</h2>
+  <p class="admin-cv-pdf-<%= CvPdf.state.to_s.dasherize %>">Last render: <%= cv_pdf_status %></p>
+  <p class="admin-hint">One render makes the CV PDFs of the Base CV and of every Variant, after each change to either.</p>
+  <ul class="admin-variant-cv-pdfs">
+    <% AdminHelper::LANGUAGES.each do |locale, language| %>
+      <li>
+        <% if (digest = CvPdf.digest(locale, variant)) %>
+          <%= link_to "#{language} CV PDF", cv_pdf_path(locale: cv_locale_segment(locale), for: variant.link_param, r: digest),
+                target: "_blank", rel: "noopener", class: "admin-link-out" %>
+        <% else %>
+          <%= language %> CV PDF: not rendered yet
+        <% end %>
+      </li>
+    <% end %>
+  </ul>
+</section>
