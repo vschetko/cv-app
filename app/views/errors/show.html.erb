@@ -1,0 +1,11 @@
+<% content_for :title, "#{t(@not_found ? ".not_found_title" : ".unhandled_title")} – shchetkov.dev" %>
+
+<main class="cv-error">
+  <p class="cv-error-owner">
+    <%= image_tag "/icon.svg", alt: "", width: 56, height: 56, class: "cv-error-mark" %>
+    <% if @owner_name %><span><%= @owner_name %></span><% end %>
+  </p>
+  <p class="cv-error-code"><%= response.status %></p>
+  <h1><%= t(@not_found ? ".not_found" : ".unhandled") %></h1>
+  <p><%= link_to t(".back"), cv_link_path(I18n.locale), class: "cv-error-back" %></p>
+</main>

@@ -69,13 +69,21 @@ _Avoid_: Skill, tag, chip
 A separately deployed application the owner runs, listed on the services board with its live health. It is not part of the CV; a Service appears on the CV only if the owner also writes it up as a Project.
 _Avoid_: Project, app
 
+**shipIT**:
+A small browser game the owner builds, linked from the site's "not found" page. It is a Service, not part of the CV.
+_Avoid_: easter egg, 404 game
+
 **Highlight**:
-A Variant's choice to bring an experience, skill or project forward: it moves to the top of its section, in the Variant's chosen order, and carries a light visual mark.
+A Variant's choice to bring an experience, skill or project forward: it carries a light visual mark, and a skill or project moves to the top of its group or section. A highlighted experience keeps its place in date order. Several highlighted items keep the Base CV's order among themselves.
 _Avoid_: Feature, pin, star
 
 **Hide**:
 A Variant's choice to leave an experience, skill or project out. Anything a Variant does not hide is shown, including items added to the Base CV after the Variant was made.
 _Avoid_: Exclude, filter out
+
+**Visit**:
+One opening of a Variant's page or its CV PDF by someone other than the Owner, counted so the Owner sees whether a company looked. It records only the time, the locale and whether it was the CV PDF: never who visited.
+_Avoid_: View, hit, click
 
 **Current Focus**:
 What the owner is building right now and when they expect to ship it.
