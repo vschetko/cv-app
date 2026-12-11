@@ -4,6 +4,8 @@ require "rake"
 RSpec::Matchers.define_negated_matcher :not_have_enqueued_job, :have_enqueued_job
 
 RSpec.describe "cv:pdf:refresh" do
+  include ActiveJob::TestHelper
+
   before(:context) { Rails.application.load_tasks if Rake::Task.tasks.none? { _1.name == "cv:pdf:refresh" } }
 
   subject(:task) { Rake::Task["cv:pdf:refresh"] }
@@ -34,6 +36,12 @@ RSpec.describe "cv:pdf:refresh" do
 
   it "renders the Base CV alone and queues every Variant's render for 2 minutes later, past the deploy" do
     variant = create(:variant)
+    clear_enqueued_jobs
+    queued_while_rendering = nil
+    allow(renderer).to receive(:render) do |directory, pages|
+      queued_while_rendering = enqueued_jobs.size
+      pages.each_key { |key| File.write(File.join(directory, "#{key}.pdf"), "%PDF-#{key}") }
+    end
 
     expect { task.invoke }.to output(/Rendered the CV PDFs/).to_stdout
       .and have_enqueued_job(CvPdfJob).at(a_value_within(5.seconds).of(2.minutes.from_now))
@@ -41,6 +49,7 @@ RSpec.describe "cv:pdf:refresh" do
     expect(renderer).to have_received(:render).with(anything, CvPdf::PAGES)
     expect(CvPdf.digest(:en, variant)).to be_nil
     expect(CvPdf.current?).to be(true)
+    expect(queued_while_rendering).to eq(0)
   end
 
   it "queues every Variant's render even when the Base CV's render fails" do

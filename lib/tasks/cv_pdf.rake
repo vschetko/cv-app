@@ -11,9 +11,12 @@ namespace :cv do
       if CvPdf.current?
         puts "The CV PDFs are current"
       else
-        CvPdfJob.set(wait: 2.minutes).perform_later if Variant.exists?
-        CvPdf.render(renderer: CvPdf::Renderer.new(timeout: 10), base_only: true)
-        puts "Rendered the CV PDFs"
+        begin
+          CvPdf.render(renderer: CvPdf::Renderer.new(timeout: 10), base_only: true)
+          puts "Rendered the CV PDFs"
+        ensure
+          CvPdfJob.set(wait: 2.minutes).perform_later if Variant.exists?
+        end
       end
     rescue StandardError => error
       Sentry.capture_exception(error)
