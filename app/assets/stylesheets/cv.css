@@ -1384,7 +1384,6 @@ a.cv-language-option:active {
 
 }
 
-/* Error pages: the mark, the status, the message and a link back to the CV. */
 .cv-error {
   display: flex;
   flex-direction: column;

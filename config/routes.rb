@@ -29,6 +29,5 @@ Rails.application.routes.draw do
     end
   end
 
-  # The 4xx error pages; config.exceptions_app sends errors here (config/application.rb).
   get ":code", to: "errors#show", constraints: { code: /400|404|406|422/ }, format: false
 end

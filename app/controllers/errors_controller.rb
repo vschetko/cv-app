@@ -1,5 +1,3 @@
-# The 4xx error pages (config.exceptions_app in config/application.rb): in
-# Polish when the address that failed is under "/pl", in English otherwise.
 class ErrorsController < ApplicationController
   allow_unauthenticated_access
 

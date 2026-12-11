@@ -32,10 +32,6 @@ module CvApp
       "Permissions-Policy" => "camera=(), microphone=(), geolocation=(), payment=(), usb=()"
     )
 
-    # Errors from 500 up get the static public/500.html, with the app's default
-    # headers and a policy for its inline styles; the app renders the others
-    # (ErrorsController), with the Content Security Policy header and without
-    # the failed request's parameters.
     static_errors = ActionDispatch::PublicExceptions.new(Rails.public_path)
     static_errors_policy = "default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; " \
       "base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
