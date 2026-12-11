@@ -349,3 +349,7 @@
 .admin-variant-link {
   flex: 1 1 100%;
 }
+
+.admin-block .admin-table {
+  margin: 0;
+}

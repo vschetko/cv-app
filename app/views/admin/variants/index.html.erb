@@ -12,6 +12,7 @@
         <div>
           <%= link_to variant.company, admin_variant_path(variant), class: "admin-list-title" %>
           <span class="admin-hint">Opens in <%= AdminHelper::LANGUAGES.fetch(variant.default_locale) %></span>
+          <%= render "visit_counts", variant: %>
         </div>
         <div class="admin-field admin-variant-link">
           <input type="text" value="<%= admin_variant_link(variant) %>" readonly aria-label="Link for <%= variant.company %>">

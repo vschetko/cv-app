@@ -44,10 +44,10 @@ class Admin::VariantsController < Admin::BaseController
   private
 
   def set_variant
-    @variant = Variant.find(params[:id])
+    @variant = Variant.with_visit_counts.find(params[:id])
   end
 
   def set_variants
-    @variants = Variant.newest_first
+    @variants = Variant.with_visit_counts.newest_first
   end
 end

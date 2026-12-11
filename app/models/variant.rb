@@ -3,6 +3,12 @@ class Variant < ApplicationRecord
 
   LOCALES = %w[en pl].freeze
   PHONE_FORMAT = /\A\+?[\d\s().-]{6,20}\z/
+  VISIT_COUNTS = <<~SQL.squish.freeze
+    variants.*,
+    (SELECT COUNT(*) FROM variant_visits WHERE variant_id = variants.id AND NOT pdf) AS page_views,
+    (SELECT COUNT(*) FROM variant_visits WHERE variant_id = variants.id AND pdf) AS pdf_downloads,
+    (SELECT MAX(created_at) FROM variant_visits WHERE variant_id = variants.id) AS last_visit_at
+  SQL
 
   translates :summary, :why
 
@@ -11,6 +17,9 @@ class Variant < ApplicationRecord
   has_many :visits, class_name: "VariantVisit", dependent: :delete_all
 
   scope :newest_first, -> { order(created_at: :desc, id: :desc) }
+  scope :with_visit_counts, -> { select(VISIT_COUNTS) }
+
+  attribute :last_visit_at, :datetime
 
   normalizes :company, with: ->(company) { company.strip }
   normalizes :email, with: ->(email) { email.strip.downcase.presence }
