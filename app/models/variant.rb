@@ -10,6 +10,8 @@ class Variant < ApplicationRecord
   has_many :choices, class_name: "VariantChoice", dependent: :delete_all
   has_many :visits, class_name: "VariantVisit", dependent: :delete_all
 
+  attr_writer :item_choices
+
   scope :newest_first, -> { order(created_at: :desc, id: :desc) }
 
   normalizes :company, with: ->(company) { company.strip }
@@ -23,6 +25,7 @@ class Variant < ApplicationRecord
   validates :email, format: { with: URI::MailTo::EMAIL_REGEXP, allow_nil: true }
   validates :phone, format: { with: PHONE_FORMAT, allow_nil: true }
 
+  after_save :save_item_choices
   after_commit :refresh_cv_pdf, on: %i[create update], if: -> { saved_changes.any? }
   after_destroy_commit { CvPdf.remove_deleted_variants }
 
@@ -33,7 +36,26 @@ class Variant < ApplicationRecord
 
   def link_param = "#{company.parameterize}-#{token}"
 
+  def choice_for(item_type, item_id)
+    @item_choices&.dig(item_type, item_id.to_s) ||
+      choices.find { |choice| choice.item_type == item_type && choice.item_id == item_id }&.choice || "shown"
+  end
+
   private
+
+  def save_item_choices
+    @item_choices&.slice(*VariantChoice::ITEM_TYPES)&.each do |item_type, items|
+      rows = choices.where(item_type:).index_by(&:item_id)
+      item_type.constantize.where(id: items.keys).ids.each do |item_id|
+        choice = items[item_id.to_s]
+        if choice == "shown"
+          rows[item_id]&.destroy!
+        elsif VariantChoice.choices.key?(choice)
+          (rows[item_id] || VariantChoice.new(variant: self, item_type:, item_id:)).update!(choice:)
+        end
+      end
+    end
+  end
 
   def refresh_cv_pdf = CvPdf.refresh_later
 end

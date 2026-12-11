@@ -48,6 +48,26 @@ RSpec.describe "Print version (the CV PDF)", type: :system, js: true do
     end
   end
 
+  it "prints a Variant's highlighted Skills in bold, with no other mark" do
+    variant = create(:variant)
+    variant.choices.create!(item_type: "Skill", item_id: Skill.find_by!(name_en: "Redis").id, choice: "highlight")
+    variant.choices.create!(item_type: "Experience", item_id: Experience.find_by!(company: "Codica").id, choice: "highlight")
+    visit "/?for=#{variant.link_param}"
+    mark = <<~JS
+      (() => {
+        const chip = document.querySelector(".cv-chip.cv-highlight"), card = document.querySelector(".cv-card.cv-highlight")
+        const style = getComputedStyle(chip), other = getComputedStyle(document.querySelector(".cv-chip:not(.cv-highlight)"))
+        return [chip.textContent, style.fontWeight, style.display, style.borderColor === other.borderColor, getComputedStyle(card, "::after").content]
+      })()
+    JS
+    expect(page.evaluate_script(mark)).to eq([ "Redis", "400", "block", false, '""' ])
+
+    emulate_media("print")
+    sleep 0.3 # let the colour transition from the screen styles finish
+
+    expect(page.evaluate_script(mark)).to eq([ "Redis", "700", "contents", false, "none" ])
+  end
+
   it "keeps a job's location on the company line, unlike on phones" do
     cdp("Emulation.setDeviceMetricsOverride", width: 390, height: 844, deviceScaleFactor: 2, mobile: true)
     visit "/"

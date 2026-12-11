@@ -3,6 +3,8 @@ require "rails_helper"
 RSpec::Matchers.define_negated_matcher :not_change, :change
 
 RSpec.describe "Admin Variant pages", type: :request do
+  include ActiveSupport::Testing::TimeHelpers
+
   let!(:owner) { create(:user) }
   let!(:variant) { create(:variant, company: "Acme Corp") }
 
@@ -166,6 +168,86 @@ RSpec.describe "Admin Variant pages", type: :request do
 
       expect(page).to have_css("form[data-turbo-confirm='Make a new link for Acme Corp? The old link will show the Base CV.'] button", text: "Regenerate link")
       expect(page).to have_css("form[data-turbo-confirm='Delete the Variant for Acme Corp? Its link will show the Base CV.'] button", text: "Delete")
+    end
+
+    describe "Highlight and hide" do
+      let(:go) { Skill.find_by!(name_en: "Go (Gin, gRPC)") }
+      let(:redis) { Skill.find_by!(name_en: "Redis") }
+      let(:codica) { Experience.find_by!(company: "Codica") }
+      let(:shipit) { Project.find_by!(name_en: "shipIT") }
+
+      def choices = variant.choices.reload.to_h { [ [ it.item_type, it.item_id ], it.choice ] }
+      def radios(type, item) = page.find("[role=radiogroup][aria-labelledby='choice-#{type}-#{item.id}']")
+
+      it "lists every Experience, Skill and Project with Shown, Highlight and Hide, before Save" do
+        variant.choices.create!(item_type: "Skill", item_id: go.id, choice: "highlight")
+        variant.choices.create!(item_type: "Project", item_id: shipit.id, choice: "hide")
+
+        get "/admin/variants/#{variant.id}"
+
+        fieldset = page.find("form.admin-form fieldset", text: "Highlight and hide")
+        expect(page).to have_css("form.admin-form fieldset:has(legend) + fieldset + fieldset + fieldset + input[type=submit][value=Save]")
+        expect(fieldset.all("h3").map(&:text)).to eq(%w[Experience Skills Projects])
+        expect(fieldset.all("h4").map(&:text)).to eq(SkillGroup.ordered.map(&:name_en))
+        expect(fieldset.all("[role=radiogroup]").size).to eq(Experience.count + Skill.count + Project.count)
+        expect(radios("Experience", codica)).to have_text("Codica · Junior Ruby on Rails Developer")
+        expect(radios("Skill", go)).to have_checked_field("Highlight", with: "highlight")
+        expect(radios("Skill", go).all("label").map(&:text)).to eq(%w[Shown Highlight Hide])
+        expect(radios("Project", shipit)).to have_checked_field("Hide")
+        expect(radios("Skill", redis)).to have_checked_field("Shown")
+        expect(radios("Skill", redis)).to have_field("Shown", name: "variant[choices][Skill][#{redis.id}]")
+      end
+
+      it "saves only the items submitted: Shown removes the choice, and rows of deleted items stay" do
+        variant.choices.create!(item_type: "Skill", item_id: go.id, choice: "highlight")
+        variant.choices.create!(item_type: "Skill", item_id: redis.id, choice: "hide")
+        variant.choices.create!(item_type: "Project", item_id: shipit.id, choice: "hide")
+        variant.choices.create!(item_type: "Skill", item_id: 999_999, choice: "hide")
+
+        update(choices: {
+          "Skill" => { go.id => "shown", redis.id => "highlight", 999_999 => "shown", 999_998 => "hide" },
+          "Experience" => { codica.id => "hide" },
+          "Education" => { Education.first.id => "hide" }
+        })
+
+        expect(response).to redirect_to("/admin/variants/#{variant.id}")
+        expect(choices).to eq(
+          [ "Skill", redis.id ] => "highlight", [ "Project", shipit.id ] => "hide",
+          [ "Skill", 999_999 ] => "hide", [ "Experience", codica.id ] => "hide"
+        )
+      end
+
+      it "re-renders the CV PDFs when only the choices change" do
+        expect { update(choices: { "Skill" => { go.id => "hide" } }) }.to have_enqueued_job(CvPdfJob).at_least(:once)
+        expect { update(choices: { "Skill" => { go.id => "shown" } }) }.to have_enqueued_job(CvPdfJob).at_least(:once)
+      end
+
+      it "ignores a choice it doesn't know" do
+        update(choices: { "Skill" => { go.id => "bold" } })
+
+        expect(response).to redirect_to("/admin/variants/#{variant.id}")
+        expect(choices).to be_empty
+      end
+
+      it "saves the choices with the Variant, or neither, keeping the Owner's choices in the form" do
+        update(company: "", choices: { "Skill" => { go.id => "hide" } })
+
+        expect(response).to have_http_status(:unprocessable_content)
+        expect(choices).to be_empty
+        expect(radios("Skill", go)).to have_checked_field("Hide")
+      end
+
+      it "moves the Variant page's Updated date when only a choice changes" do
+        travel_to(Time.zone.parse("2027-03-04 10:00")) { update(choices: { "Skill" => { go.id => "hide" } }) }
+        expect(variant.reload.updated_at.to_date).to eq(Date.new(2027, 3, 4))
+
+        travel_to(Time.zone.parse("2027-04-05 10:00")) { update(choices: { "Skill" => { go.id => "hide" } }) }
+        expect(variant.reload.updated_at.to_date).to eq(Date.new(2027, 3, 4))
+
+        travel_to(Time.zone.parse("2027-05-06 10:00")) { update(choices: { "Skill" => { go.id => "shown" } }) }
+        get "/", params: { for: variant.link_param }
+        expect(page).to have_css('footer time[datetime="2027-05-06"]')
+      end
     end
 
     it "makes no Revision, and re-renders the CV PDF after adding or saving a Variant or making a new link" do

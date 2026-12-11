@@ -72,8 +72,8 @@ module CvHelper
     keydown.home->chips#first:prevent keydown.end->chips#last:prevent
   ].join(" ").freeze
 
-  def cv_chip(content)
-    tag.li(tag.span(content, class: "cv-chip", data: { chips_target: "chip", action: CV_CHIP_ACTIONS }))
+  def cv_chip(content, highlighted: false)
+    tag.li(tag.span(content, class: class_names("cv-chip", "cv-highlight": highlighted), data: { chips_target: "chip", action: CV_CHIP_ACTIONS }))
   end
 
   def cv_recruitment_consent = t("cv.recruitment_consent", default: "").presence
@@ -98,7 +98,7 @@ module CvHelper
       worksFor: cv.current_experience && { "@type": "Organization", name: cv.current_experience.company },
       homeLocation: { "@type": "Place", name: profile.location },
       alumniOf: cv.education.map { |entry| { "@type": "CollegeOrUniversity", name: entry.school } }.presence,
-      knowsAbout: cv.skill_groups.flat_map(&:skills).presence,
+      knowsAbout: cv.skill_groups.flat_map(&:skills).map(&:name).presence,
       knowsLanguage: cv.languages.map(&:name).presence,
       sameAs: profile.links.map(&:url)
     }.compact
