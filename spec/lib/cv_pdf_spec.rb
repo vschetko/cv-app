@@ -33,10 +33,10 @@ RSpec.describe CvPdf do
       expect(described_class::DIRECTORY.glob("render-*")).to be_empty
     end
 
-    it "removes the directories of renders abandoned over 5 minutes ago, but not of one still running" do
+    it "removes the directories of renders abandoned over 15 minutes ago, but not of one still running" do
       abandoned = described_class::DIRECTORY.join("render-abandoned").tap(&:mkpath)
       running = described_class::DIRECTORY.join("render-running").tap(&:mkpath)
-      FileUtils.touch(abandoned, mtime: 6.minutes.ago.to_time)
+      FileUtils.touch(abandoned, mtime: 16.minutes.ago.to_time)
 
       render_cv_pdfs
 
@@ -129,22 +129,25 @@ RSpec.describe CvPdf do
   end
 
   describe ".state" do
-    it "is rendering while a render runs, and failed once it has run for over 5 minutes without finishing" do
-      travel_to(10.minutes.ago) { render_cv_pdfs }
-      killed_render_at(4.minutes.ago)
+    it "is rendering while a render runs, and failed once it has run for over 15 minutes without finishing" do
+      travel_to(30.minutes.ago) { render_cv_pdfs }
+      killed_render_at(14.minutes.ago)
       expect(described_class.state).to eq(:rendering)
 
-      killed_render_at(6.minutes.ago)
+      killed_render_at(16.minutes.ago)
       expect(described_class.state).to eq(:failed)
-      expect(described_class.failed_at).to eq(6.minutes.ago.change(usec: 0))
+      expect(described_class.failed_at).to eq(16.minutes.ago.change(usec: 0))
     end
 
-    it "is failed when a requested render hasn't started within 5 minutes" do
+    it "is failed when a requested render hasn't started within 15 minutes" do
       travel_to(1.minute.ago) { render_cv_pdfs }
       FileUtils.touch(described_class::DIRECTORY.join("requested"))
       expect(described_class.state).to eq(:rendering)
 
-      travel 10.minutes
+      travel 14.minutes
+      expect(described_class.state).to eq(:rendering)
+
+      travel 2.minutes
       expect(described_class.state).to eq(:failed)
     end
   end
@@ -152,10 +155,10 @@ RSpec.describe CvPdf do
   describe ".current?" do
     it "is false when a render failed after the last one that worked" do
       with_release("v1")
-      travel_to(10.minutes.ago) { render_cv_pdfs }
+      travel_to(30.minutes.ago) { render_cv_pdfs }
       expect(described_class).to be_current
 
-      killed_render_at(6.minutes.ago)
+      killed_render_at(16.minutes.ago)
       expect(described_class).not_to be_current
     end
   end

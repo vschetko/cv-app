@@ -13,6 +13,7 @@ class CvPdf
         document.fonts.status === "loaded" &&
         document.querySelector("[data-email-target=address]")?.textContent.includes("@")
     JS
+    VARIANT_PAGE = %(document.querySelector('meta[name="robots"][content~="noindex"]') !== null)
     PDF_OPTIONS = {
       prefer_css_page_size: true,
       print_background: false,
@@ -33,6 +34,7 @@ class CvPdf
           errors = pages.filter_map do |key, path|
             page.go_to(base_url + path)
             raise "#{key} answered #{page.network.status}" unless page.network.status == 200
+            raise "#{key} isn't a Variant page" if key.start_with?("variants/") && !page.evaluate(VARIANT_PAGE)
 
             page.command("Emulation.setEmulatedMedia", media: "print")
             page.execute(LOAD_FONTS)
@@ -41,6 +43,7 @@ class CvPdf
             FileUtils.mkdir_p(File.dirname(file))
             page.pdf(path: file, **PDF_OPTIONS)
             yield key, page if block_given?
+            FileUtils.touch(directory)
             nil
           rescue StandardError => error
             error

@@ -1,7 +1,7 @@
 class CvPdf
   DIRECTORY = Rails.root.join("storage/cv")
   PAGES = { "en" => "/", "pl" => "/pl" }.freeze
-  MAX_RENDER_TIME = 5.minutes
+  MAX_RENDER_TIME = 15.minutes
 
   def self.path(locale, variant = nil)
     name = PAGES.keys.find { it == locale.to_s } || raise(ArgumentError, "no CV PDF for #{locale}")
