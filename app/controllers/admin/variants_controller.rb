@@ -1,6 +1,6 @@
 class Admin::VariantsController < Admin::BaseController
   NEW_FIELDS = %i[company default_locale].freeze
-  FIELDS = [ *NEW_FIELDS, :summary_en, :summary_pl, :why_en, :why_pl, :email, :phone ].freeze
+  FIELDS = [ *NEW_FIELDS, :job_title, :summary_en, :summary_pl, :why_en, :why_pl, :email, :phone ].freeze
 
   before_action :set_variant, only: %i[show update destroy regenerate_link]
 

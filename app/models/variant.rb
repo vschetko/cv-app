@@ -26,9 +26,11 @@ class Variant < ApplicationRecord
   normalizes :company, with: ->(company) { company.strip }
   normalizes :email, with: ->(email) { email.strip.downcase.presence }
   normalizes :phone, with: ->(phone) { phone.strip.presence }
+  normalizes :job_title, with: ->(job_title) { job_title.strip.presence }
 
   validates :company, presence: true, uniqueness: { case_sensitive: false }
   validates :default_locale, inclusion: { in: LOCALES }
+  validates :job_title, length: { maximum: 150 }
   validates :summary_en, :summary_pl, length: { maximum: 1_000 }
   validates :why_en, :why_pl, length: { maximum: 500 }
   validates :email, format: { with: URI::MailTo::EMAIL_REGEXP, allow_nil: true }

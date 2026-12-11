@@ -12,6 +12,11 @@
   <fieldset class="admin-fieldset">
     <legend>Variant</legend>
     <%= render "fields", form: %>
+    <div class="admin-field">
+      <%= form.label :job_title %>
+      <%= form.text_field :job_title, maxlength: 150 %>
+    </div>
+    <p class="admin-hint">The Polish CV's consent line names the company and this job title.</p>
   </fieldset>
 
   <fieldset class="admin-fieldset">

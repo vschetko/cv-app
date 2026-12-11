@@ -38,6 +38,11 @@ RSpec.describe BaseCv do
     end
   end
 
+  it "has the generic consent line in Polish only" do
+    expect(cv.recruitment_consent).to be_nil
+    I18n.with_locale(:pl) { expect(cv.recruitment_consent).to start_with("Wyrażam zgodę").and end_with("dla potrzeb procesu rekrutacji zgodnie z RODO.") }
+  end
+
   it "splits the email address into its user and domain" do
     expect(cv.profile).to have_attributes(email_user: "ada", email_domain: "example.com")
   end
