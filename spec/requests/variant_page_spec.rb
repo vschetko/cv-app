@@ -37,6 +37,21 @@ RSpec.describe "Variant page", type: :request do
     expect(page).to have_css(".cv-contact-text", exact_text: "Telefon: +48 (71) 600-100")
   end
 
+  it "names the company and the job title in the Polish consent line, for print" do
+    variant.update!(job_title: "Senior Ruby on Rails Engineer")
+
+    visit_variant("/pl")
+    expect(page).to have_css(".cv-consent.print-only", visible: :all,
+      text: "przez Acme Corp w celu przeprowadzenia procesu rekrutacji na stanowisko Senior Ruby on Rails Engineer, zgodnie z RODO.")
+
+    visit_variant
+    expect(page).to have_no_css(".cv-consent", visible: :all)
+
+    get "/pl"
+    expect(page).to have_css(".cv-consent", visible: :all, text: "dla potrzeb procesu rekrutacji zgodnie z RODO.")
+    expect(page).to have_no_css(".cv-consent", visible: :all, text: "Acme Corp")
+  end
+
   it "shows the Base CV's summary, no Why section and the Profile's email where the Variant has none" do
     variant.update!(summary_en: "", summary_pl: "", why_en: "", why_pl: "", email: "", phone: "")
 
