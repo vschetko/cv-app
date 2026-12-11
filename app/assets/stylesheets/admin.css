@@ -450,3 +450,7 @@
   padding: 0;
   list-style: none;
 }
+
+.admin-block .admin-table {
+  margin: 0;
+}

@@ -1,0 +1,7 @@
+<p class="admin-hint">
+  <% if variant.last_visit_at %>
+    <%= pluralize(variant.page_views, "page view") %> · <%= pluralize(variant.pdf_downloads, "CV PDF download") %> · last Visit <%= admin_time(variant.last_visit_at) %>
+  <% else %>
+    No Visits yet
+  <% end %>
+</p>

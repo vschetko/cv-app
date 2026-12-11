@@ -1,0 +1,26 @@
+<section class="admin-block" aria-labelledby="variant-visits">
+  <h2 id="variant-visits">Visits</h2>
+  <%= render "visit_counts", variant: %>
+  <% visits = variant.visits.latest %>
+  <% if visits.any? %>
+    <p class="admin-hint">The latest 20, newest first. Visits while signed in, link previews and bots aren't counted. A company's mail scanner may add a Visit right after the link is sent.</p>
+    <table class="admin-table">
+      <thead>
+        <tr>
+          <th scope="col">Time</th>
+          <th scope="col">Language</th>
+          <th scope="col">Opened</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% visits.each do |visit| %>
+          <tr>
+            <td><%= admin_time(visit.created_at) %></td>
+            <td><%= visit.locale.upcase %></td>
+            <td><%= visit.pdf ? "CV PDF" : "Page" %></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  <% end %>
+</section>

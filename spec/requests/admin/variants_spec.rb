@@ -50,6 +50,53 @@ RSpec.describe "Admin Variant pages", type: :request do
       expect(page.all(".admin-nav a").map(&:text).last(2)).to eq(%w[Revisions Variants])
     end
 
+    it "shows each Variant's page views, CV PDF downloads and last Visit on the list" do
+      travel_to Time.zone.local(2026, 12, 11, 15, 0) do
+        visited = create(:variant, company: "Babbage & Co")
+        visited.visits.create!(locale: "en", created_at: 2.days.ago)
+        visited.visits.create!(locale: "pl", created_at: 1.day.ago)
+        visited.visits.create!(locale: "pl", pdf: true, created_at: 2.hours.ago)
+        variant.visits.create!(locale: "en", pdf: true, created_at: 3.days.ago)
+        create(:variant, company: "Clockwork Ltd")
+
+        queries = []
+        counter = ->(*, payload) { queries << payload[:sql] if payload[:sql].include?("variant_visits") }
+        ActiveSupport::Notifications.subscribed(counter, "sql.active_record") { get "/admin/variants" }
+
+        expect(page.find(".admin-list-item", text: "Babbage & Co")).to have_text("2 page views · 1 CV PDF download · last Visit 13:00")
+        expect(page.find(".admin-list-item", text: "Acme Corp")).to have_text("0 page views · 1 CV PDF download · last Visit 8 Dec 15:00")
+        expect(page.find(".admin-list-item", text: "Clockwork Ltd")).to have_text("No Visits yet")
+        expect(queries.size).to eq(1)
+      end
+    end
+
+    it "shows the Variant's counts and its 20 latest Visits before Delete" do
+      travel_to Time.zone.local(2026, 12, 11, 15, 0) do
+        21.times { |i| variant.visits.create!(locale: "en", created_at: (30 - i).days.ago) }
+        variant.visits.create!(locale: "pl", pdf: true, created_at: 10.minutes.ago)
+
+        get "/admin/variants/#{variant.id}"
+
+        block = page.find("section[aria-labelledby=variant-visits]")
+        expect(block).to have_css("h2", text: "Visits")
+        expect(block).to have_text("A company's mail scanner may add a Visit right after the link is sent.")
+        expect(block).to have_text("21 page views · 1 CV PDF download · last Visit 14:50")
+        rows = block.all("tbody tr").map { |row| row.all("td").map(&:text) }
+        expect(rows.size).to eq(20)
+        expect(rows.first(2)).to eq([ [ "14:50", "PL", "CV PDF" ], [ "1 Dec 15:00", "EN", "Page" ] ])
+        expect(rows.last).to eq([ "13 Nov 15:00", "EN", "Page" ])
+        expect(page).to have_css("section[aria-labelledby=variant-link] ~ section[aria-labelledby=variant-visits] + form.admin-delete")
+      end
+    end
+
+    it "shows no Visits yet on a new Variant's page" do
+      get "/admin/variants/#{variant.id}"
+
+      block = page.find("section[aria-labelledby=variant-visits]")
+      expect(block).to have_text("No Visits yet")
+      expect(block).to have_no_css("table")
+    end
+
     it "adds a Variant and opens its page" do
       post "/admin/variants", params: { variant: { company: "Babbage & Co", default_locale: "pl" } }
 
