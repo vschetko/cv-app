@@ -112,6 +112,25 @@ RSpec.describe Variant do
     end
   end
 
+  describe "the CV PDF" do
+    include ActiveJob::TestHelper
+
+    it "is re-rendered when a Variant is added or its content changes" do
+      expect { variant.save! }.to have_enqueued_job(CvPdfJob)
+      expect { variant.update!(why_en: "Because.") }.to have_enqueued_job(CvPdfJob)
+      expect { variant.update!(company: "Acme Industries") }.to have_enqueued_job(CvPdfJob)
+      expect { variant.choices.create!(item_type: "Skill", item_id: 1, choice: "highlight") }.to have_enqueued_job(CvPdfJob)
+    end
+
+    it "isn't re-rendered for a new link, a save that changes nothing, or a deletion" do
+      variant.save!
+
+      expect { variant.regenerate_token }.not_to have_enqueued_job(CvPdfJob)
+      expect { variant.update!(why_en: nil) }.not_to have_enqueued_job(CvPdfJob)
+      expect { variant.destroy! }.not_to have_enqueued_job(CvPdfJob)
+    end
+  end
+
   it "removes its choices and visits with it" do
     variant.save!
     variant.choices.create!(item_type: "Skill", item_id: 1, choice: "hide")
