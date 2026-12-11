@@ -49,3 +49,10 @@ pl:
       projects: Projekty
       education: Wykształcenie
       languages: Języki
+  errors:
+    show:
+      not_found_title: Nie znaleziono strony
+      not_found: Przepraszam, wygląda na to, że nie mam tego, czego szukasz.
+      unhandled_title: Nie udało się obsłużyć żądania
+      unhandled: Przepraszam, nie udało się obsłużyć tego żądania.
+      back: Wróć do CV
