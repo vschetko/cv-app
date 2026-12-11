@@ -30,19 +30,22 @@ class CvPdf
       FileUtils.mkdir_p(directory)
       serve do |base_url|
         browse do |page|
-          pages.map do |key, path|
+          errors = pages.filter_map do |key, path|
             page.go_to(base_url + path)
             raise "#{key} answered #{page.network.status}" unless page.network.status == 200
 
             page.command("Emulation.setEmulatedMedia", media: "print")
             page.execute(LOAD_FONTS)
             wait_until_ready(page, key)
-            File.join(directory, "#{key}.pdf").tap do |file|
-              FileUtils.mkdir_p(File.dirname(file))
-              page.pdf(path: file, **PDF_OPTIONS)
-              yield key, page if block_given?
-            end
+            file = File.join(directory, "#{key}.pdf")
+            FileUtils.mkdir_p(File.dirname(file))
+            page.pdf(path: file, **PDF_OPTIONS)
+            yield key, page if block_given?
+            nil
+          rescue StandardError => error
+            error
           end
+          raise errors.first if errors.any?
         end
       end
     end

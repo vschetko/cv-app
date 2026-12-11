@@ -90,9 +90,34 @@ RSpec.describe CvPdf do
       expect(described_class.rendered_at).to be > started
     end
 
-    it "removes the files and digests of deleted Variants in a full render" do
+    it "still moves the Base CV's files and every Variant's that rendered into place when a Variant's page fails" do
+      travel_to(10.minutes.ago) { render_cv_pdfs("%OLD") }
+      error = RuntimeError.new("variants/#{acme.id}/en answered 500")
+      renderer = instance_double(CvPdf::Renderer)
+      allow(renderer).to receive(:render) do |directory, pages|
+        pages.except("variants/#{acme.id}/en").each_key do |key|
+          FileUtils.mkdir_p(File.dirname(File.join(directory, key)))
+          File.write(File.join(directory, "#{key}.pdf"), "%NEW-#{key}")
+        end
+        raise error
+      end
+
+      expect { described_class.render(renderer:) }.to raise_error(error)
+
+      expect(described_class.path(:en).read).to eq("%NEW-en")
+      expect(described_class.digest(:en)).to eq(Digest::SHA256.hexdigest("%NEW-en").first(16))
+      expect(described_class.path(:pl, babbage).read).to eq("%NEW-variants/#{babbage.id}/pl")
+      expect(described_class.path(:pl, acme).read).to eq("%NEW-variants/#{acme.id}/pl")
+      expect(described_class.path(:en, acme).read).to eq("%OLD-variants/#{acme.id}/en")
+      expect(described_class.digest(:en, acme)).to eq(Digest::SHA256.hexdigest("%OLD-variants/#{acme.id}/en").first(16))
+      expect(described_class.state).to eq(:failed)
+      expect(described_class.rendered_since?(5.minutes.ago)).to be(false)
+      expect(described_class::DIRECTORY.glob("render-*")).to be_empty
+    end
+
+    it "removes the files and digests of Variants deleted without callbacks in a full render" do
       render_cv_pdfs
-      babbage.destroy!
+      babbage.delete
       render_cv_pdfs(base_only: true)
       expect(described_class::DIRECTORY.join("variants/#{babbage.id}")).to exist
 

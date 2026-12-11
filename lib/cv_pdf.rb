@@ -20,17 +20,25 @@ class CvPdf
     record(started_at: started)
     pages = pages(base_only ? [] : Variant.order(:id))
     Dir.mktmpdir("render-", DIRECTORY) do |directory|
-      renderer.render(directory, pages)
+      begin
+        renderer.render(directory, pages)
+      rescue StandardError => error
+        nil
+      end
       return if superseded_since?(started)
 
-      files = pages.keys.index_with { File.join(directory, "#{it}.pdf") }
+      files = pages.keys.index_with { File.join(directory, "#{it}.pdf") }.select { |_, file| File.file?(file) }
       digests = metadata.fetch("digests", {}).merge(files.transform_values { Digest::SHA256.file(it).hexdigest.first(16) })
       files.each { |key, file| File.rename(file, DIRECTORY.join("#{key}.pdf").tap { it.dirname.mkpath }) }
-      if base_only
+      if error
+        record(digests:)
+      elsif base_only
         record(release:, rendered_at: Time.current, digests:)
       else
-        record(release:, rendered_from: started, rendered_at: Time.current, digests: remove_deleted_variants(digests))
+        record(release:, rendered_from: started, rendered_at: Time.current, digests:)
       end
+      remove_deleted_variants unless base_only
+      raise error if error
     end
   rescue StandardError
     record(failed_at: Time.current)
@@ -41,6 +49,13 @@ class CvPdf
     FileUtils.mkdir_p(DIRECTORY)
     FileUtils.touch(DIRECTORY.join("requested"))
     CvPdfJob.perform_later
+  end
+
+  def self.remove_deleted_variants
+    ids = Variant.ids.map(&:to_s)
+    DIRECTORY.glob("variants/*").each { |directory| FileUtils.rm_rf(directory) unless directory.basename.to_s.in?(ids) }
+    digests = metadata["digests"] or return
+    record(digests: digests.reject { |key, _| key.start_with?("variants/") && !key.split("/")[1].in?(ids) })
   end
 
   def self.rendered_since?(time)
@@ -102,12 +117,6 @@ class CvPdf
     end.to_h
   end
 
-  def self.remove_deleted_variants(digests)
-    ids = Variant.ids.map(&:to_s)
-    DIRECTORY.glob("variants/*").each { |directory| FileUtils.rm_rf(directory) unless directory.basename.to_s.in?(ids) }
-    digests.reject { |key, _| key.start_with?("variants/") && !key.split("/")[1].in?(ids) }
-  end
-
   def self.rendered_from = time("rendered_from")
 
   def self.release = ENV["KAMAL_VERSION"]
@@ -128,5 +137,5 @@ class CvPdf
   end
 
   private_class_method :rendering?, :unfinished_since, :superseded_since?, :remove_abandoned_renders, :key, :pages,
-    :remove_deleted_variants, :rendered_from, :release, :metadata, :time, :record
+    :rendered_from, :release, :metadata, :time, :record
 end

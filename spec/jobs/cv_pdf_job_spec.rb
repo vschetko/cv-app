@@ -24,7 +24,7 @@ RSpec.describe CvPdfJob do
     allow(ENV).to receive(:[]).and_call_original
     allow(ENV).to receive(:[]).with("KAMAL_VERSION").and_return("v0.5.0")
 
-    rendered_at = freeze_time { described_class.perform_now && Time.current }
+    rendered_at = freeze_time { described_class.perform_now.then { Time.current } }
 
     expect(CvPdf.path(:en).read).to eq("%PDF-en-1")
     expect(CvPdf.path(:pl).read).to eq("%PDF-pl-1")
