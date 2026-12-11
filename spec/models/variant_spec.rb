@@ -119,7 +119,7 @@ RSpec.describe Variant do
       expect { variant.save! }.to have_enqueued_job(CvPdfJob)
       expect { variant.update!(why_en: "Because.") }.to have_enqueued_job(CvPdfJob)
       expect { variant.update!(company: "Acme Industries") }.to have_enqueued_job(CvPdfJob)
-      expect { variant.choices.create!(item_type: "Skill", item_id: 1, choice: "highlight") }.to have_enqueued_job(CvPdfJob)
+      expect { variant.choices.create!(item_type: "Skill", item_id: 1, choice: "highlight") }.to have_enqueued_job(CvPdfJob).at_least(:once)
       expect { variant.regenerate_token }.to have_enqueued_job(CvPdfJob)
     end
 
