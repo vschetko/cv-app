@@ -1,7 +1,7 @@
 <%= cv_section("experience") do %>
   <div class="cv-section-body">
     <% cv.experiences.each do |experience| %>
-      <article class="cv-card">
+      <article class="<%= class_names("cv-card", "cv-highlight": experience.highlighted) %>">
         <h3><%= experience.company %> <%= cv_aside(experience.location) %></h3>
         <%# The bullets follow the latest title, before the earlier ones: ATS
             parsers credit the text after a title to that title. %>

@@ -983,6 +983,10 @@ a.cv-language-option:active {
   margin: 0;
   -webkit-tap-highlight-color: transparent;
 
+  &.cv-highlight {
+    border-color: var(--cv-accent-border);
+  }
+
   @media (hover: hover) {
     &:hover {
       transform: scale(1.06);
@@ -1152,6 +1156,17 @@ a.cv-language-option:active {
 }
 
 @media screen {
+  .cv-card.cv-highlight::after {
+    position: absolute;
+    top: 0.15rem;
+    bottom: 0.15rem;
+    left: -0.75rem;
+    width: 2px;
+    border-radius: 1px;
+    background: var(--cv-accent-border);
+    content: "";
+  }
+
   @media (hover: hover) {
     .cv-card:hover .cv-bullets li::marker {
       color: var(--cv-available);
@@ -1603,6 +1618,10 @@ a.cv-language-option:active {
     strong {
       color: inherit;
     }
+  }
+
+  .cv-chips .cv-chip.cv-highlight {
+    font-weight: 700;
   }
 
   .cv-chips-plain li {
