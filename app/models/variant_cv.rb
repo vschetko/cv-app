@@ -1,5 +1,3 @@
-# The CV a Variant shows: the Base CV with the Variant's changes, answering
-# what BaseCv answers.
 class VariantCv
   SECTIONS = BaseCv::SECTIONS.to_a.insert(BaseCv::SECTIONS.keys.index("summary") + 1, [ "why", :why ]).to_h.freeze
 

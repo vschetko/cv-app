@@ -35,8 +35,6 @@ module CvHelper
     tag.time(l(date, format: :month_year), datetime: date.strftime("%Y-%m"))
   end
 
-  # A section's title, as its heading and link in the navigation show it:
-  # "Why Acme" names the Variant's company.
   def cv_section_title(section, cv)
     section == "why" ? t("cv.sections.why", company: cv.company) : t("cv.sections.#{section}")
   end
