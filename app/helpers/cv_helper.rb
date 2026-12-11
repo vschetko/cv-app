@@ -6,9 +6,9 @@ module CvHelper
 
   # The CV's address in a language: English at "/", the others under their
   # code ("/pl"). cv_link_path gives the same as a path, for links within
-  # the site.
+  # the site; a Variant's link keeps its `for`.
   def cv_url(locale) = root_url(locale: cv_locale_segment(locale))
-  def cv_link_path(locale) = root_path(locale: cv_locale_segment(locale))
+  def cv_link_path(locale, variant = nil) = root_path(locale: cv_locale_segment(locale), for: variant&.link_param)
 
   # The CV's address in each language, keyed by language code.
   def cv_urls
@@ -35,13 +35,19 @@ module CvHelper
     tag.time(l(date, format: :month_year), datetime: date.strftime("%Y-%m"))
   end
 
-  def cv_section(section, **attributes, &)
-    tag.section(aria: { labelledby: section }, **attributes) { cv_section_heading(section) + capture(&) }
+  # A section's title, as its heading and link in the navigation show it:
+  # "Why Acme" names the Variant's company.
+  def cv_section_title(section, cv)
+    section == "why" ? t("cv.sections.why", company: cv.company) : t("cv.sections.#{section}")
+  end
+
+  def cv_section(section, title: t("cv.sections.#{section}"), **attributes, &)
+    tag.section(aria: { labelledby: section }, **attributes) { cv_section_heading(section, title) + capture(&) }
   end
 
   # A section title, with the path "../" before it.
-  def cv_section_heading(section)
-    tag.h2(id: section) { cv_path_hint("../") + t("cv.sections.#{section}") }
+  def cv_section_heading(section, title = t("cv.sections.#{section}"))
+    tag.h2(id: section) { cv_path_hint("../") + title }
   end
 
   # A path such as "../", shown while its section is highlighted and typed

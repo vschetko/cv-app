@@ -50,7 +50,7 @@ class CvPdf
 
     def serve
       host = ENV.fetch("APP_HOST", "shchetkov.dev")
-      app = ->(env) { @app.call(env.merge("HTTP_HOST" => host, "HTTP_X_FORWARDED_PROTO" => "https")) }
+      app = ->(env) { @app.call(env.merge("HTTP_HOST" => host, "HTTP_X_FORWARDED_PROTO" => "https", "cv_pdf.renderer" => true)) }
       server = Puma::Server.new(app, nil, min_threads: 1, max_threads: 4, log_writer: Puma::LogWriter.null)
       server.add_tcp_listener("127.0.0.1", 0)
       server.run

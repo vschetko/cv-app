@@ -16,10 +16,11 @@ class BaseCv
     "education" => :education, "languages" => :languages, "projects" => :projects
   }.freeze
 
-  Profile = Data.define(:first_name, :last_name, :headline, :location, :work_setup, :availability, :email, :links) do
+  Profile = Data.define(:first_name, :last_name, :headline, :location, :work_setup, :availability, :email, :phone, :links) do
     def name = "#{first_name} #{last_name}"
     def email_user = email.split("@", 2).first
     def email_domain = email.split("@", 2).last
+    def phone_uri = "tel:#{phone.delete("^0-9+")}"
   end
   Availability = Data.define(:state, :text) do
     def open_to_work? = state == "open_to_work"
@@ -57,6 +58,7 @@ class BaseCv
       work_setup: @record.work_setup,
       availability: availability,
       email: @record.email,
+      phone: nil,
       links: @record.links.map { |link| Link.new(label: link.label, url: link.url, display: link.display, icon: link.icon) }
     )
   end

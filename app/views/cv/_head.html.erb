@@ -1,11 +1,16 @@
 <%# Search engines and link previews: see docs/cv-format.md, section 3. %>
 <% profile = cv.profile %>
 <meta name="description" content="<%= cv.meta_description %>">
+<% if variant %>
+<meta name="robots" content="noindex">
+<meta name="turbo-prefetch" content="false">
+<% else %>
 <link rel="canonical" href="<%= root_url %>">
 <% cv_urls.each do |locale, url| %>
 <link rel="alternate" hreflang="<%= locale %>" href="<%= url %>">
 <% end %>
 <link rel="alternate" hreflang="x-default" href="<%= cv_url(I18n.default_locale) %>">
+<% end %>
 
 <meta property="og:type" content="profile">
 <meta property="og:title" content="<%= content_for(:title) %>">

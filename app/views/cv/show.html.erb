@@ -1,6 +1,6 @@
 <% profile = @cv.profile %>
 <% content_for :title, t("cv.title", name: profile.name, headline: profile.headline) %>
-<% content_for :head, render("cv/head", cv: @cv) %>
+<% content_for :head, render("cv/head", cv: @cv, variant: @variant) %>
 
 <div class="cv">
   <header class="cv-sidebar">
@@ -23,6 +23,14 @@
           <span class="cv-contact-text"><span class="print-only"><%= t("cv.email_title") %>: </span><span data-email-target="address"><%= user %> (at) <%= domain %></span></span>
         </a>
       </li>
+      <% if profile.phone %>
+        <li>
+          <%= link_to profile.phone_uri, class: "cv-contact-link", title: t("cv.phone") do %>
+            <%= render "cv/icons/telephone" %>
+            <span class="cv-contact-text"><%= t("cv.phone") %>: <%= profile.phone %></span>
+          <% end %>
+        </li>
+      <% end %>
       <% profile.links.each do |link| %>
         <li>
           <%= link_to link.url, class: class_names("cv-contact-link", "cv-contact-link-plain": link.icon.nil?), rel: "me", title: link.label do %>
@@ -39,7 +47,7 @@
       </li>
       <% if (pdf_digest = CvPdf.digest(I18n.locale)) %>
         <li class="screen-only">
-          <%= link_to cv_pdf_path(r: pdf_digest), class: "cv-download", download: CvPdf.filename(profile.name, I18n.locale), type: "application/pdf" do %>
+          <%= link_to cv_pdf_path(r: pdf_digest, for: @variant&.link_param), class: "cv-download", download: CvPdf.filename(profile.name, I18n.locale), type: "application/pdf" do %>
             <%= render "cv/icons/filetype_pdf" %>
             <span><%= t("cv.download_pdf") %></span>
           <% end %>
@@ -58,7 +66,7 @@
     <nav class="cv-nav" aria-label="<%= t("cv.sections.navigation") %>" data-controller="section-nav" data-turbo="false">
       <ul>
         <% @cv.sections.each do |section| %>
-          <li><a href="#<%= section %>" data-section-nav-target="link" data-action="section-nav#select"><%= t("cv.sections.#{section}") %></a></li>
+          <li><a href="#<%= section %>" data-section-nav-target="link" data-action="section-nav#select"><%= cv_section_title(section, @cv) %></a></li>
         <% end %>
       </ul>
     </nav>
@@ -74,7 +82,7 @@
           <% if locale == I18n.locale %>
             <span class="cv-language-option" lang="<%= locale %>" aria-current="true"><%= code %></span>
           <% else %>
-            <%= link_to code, cv_link_path(locale),
+            <%= link_to code, cv_link_path(locale, @variant),
                   class: "cv-language-option", hreflang: locale, lang: locale, title: t("cv.other_language.label"),
                   data: { controller: "language-switch", action: "section-nav:read@window->language-switch#follow",
                           language_switch_section_nav_outlet: ".cv-nav" } %>
@@ -112,7 +120,7 @@
         and so is the separator before it. %>
     <p class="cv-footer-pickers">
       <% other = (I18n.available_locales - [ I18n.locale ]).first %>
-      <%= link_to t("cv.footer.other_version"), cv_link_path(other),
+      <%= link_to t("cv.footer.other_version"), cv_link_path(other, @variant),
             class: "cv-footer-link", hreflang: other, lang: other,
             data: { controller: "language-switch", action: "section-nav:read@window->language-switch#follow",
                     language_switch_section_nav_outlet: ".cv-nav" } %>

@@ -10,6 +10,13 @@ RSpec.describe CvHelper, type: :helper do
       expect(helper.cv_urls).to eq("en" => "http://test.host/", "pl" => "http://test.host/pl")
     end
 
+    it "keeps a Variant's link in the path" do
+      variant = create(:variant, company: "Acme Corp")
+
+      expect(helper.cv_link_path(:en, variant)).to eq("/?for=acme-corp-#{variant.token}")
+      expect(helper.cv_link_path(:pl, variant)).to eq("/pl?for=acme-corp-#{variant.token}")
+    end
+
     it "names each language the Open Graph way" do
       expect([ helper.cv_og_locale(:en), helper.cv_og_locale("pl") ]).to eq(%w[en_US pl_PL])
     end
@@ -24,11 +31,27 @@ RSpec.describe CvHelper, type: :helper do
     end
   end
 
+  describe "#cv_section_title" do
+    it "names a section, and the Why section with the Variant's company" do
+      cv = VariantCv.new(BaseCv.new(profile: build(:profile)), build(:variant, company: "Acme Corp"))
+
+      expect(helper.cv_section_title("skills", cv)).to eq("Skills")
+      expect(helper.cv_section_title("why", cv)).to eq("Why Acme Corp")
+      I18n.with_locale(:pl) { expect(helper.cv_section_title("why", cv)).to eq("Dlaczego Acme Corp") }
+    end
+  end
+
   describe "#cv_section" do
     it "renders a section labelled by its heading, around the given content" do
       html = Capybara.string(helper.cv_section("projects", class: "screen-only") { tag.p("Body") })
 
       expect(html).to have_css('section.screen-only[aria-labelledby="projects"] > h2#projects + p', text: "Body")
+    end
+
+    it "takes another title" do
+      html = Capybara.string(helper.cv_section("why", title: "Why Acme") { tag.p("Body") })
+
+      expect(html).to have_css("section[aria-labelledby=why] > h2#why", exact_text: "Why Acme")
     end
   end
 
