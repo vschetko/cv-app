@@ -35,7 +35,7 @@ curl -fsS https://shchetkov.dev/ | python3 -I ${CLAUDE_SKILL_DIR}/base_cv.py
 curl -fsS https://shchetkov.dev/pl | python3 -I ${CLAUDE_SKILL_DIR}/base_cv.py
 ```
 
-Each prints the page's names, then a blank line, then the page's visible text, which holds the facts.
+Each prints the page's names, then a blank line, then the page's visible text, which holds the facts: the sidebar (headline, location, work setup, Availability) and the main column.
 
 The names come from the English page only:
 

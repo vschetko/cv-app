@@ -13,13 +13,20 @@ class BaseCvPage(HTMLParser):
         self.h3_done = False
         self.link_depth = 0
         self.main_depth = 0
+        self.in_sidebar = False
+        self.in_contact = False
         self.text = []
         self.names = {"experience": [], "projects": []}
 
     def handle_starttag(self, tag, attrs):
         attrs = dict(attrs)
+        classes = (attrs.get("class") or "").split()
         if tag == "main":
             self.main_depth += 1
+        elif tag == "header" and "cv-sidebar" in classes:
+            self.in_sidebar = True
+        elif tag == "ul" and "cv-contact" in classes:
+            self.in_contact = True
         elif tag == "section":
             self.section = attrs.get("aria-labelledby")
         elif tag == "script" and attrs.get("type") == "application/ld+json":
@@ -28,12 +35,16 @@ class BaseCvPage(HTMLParser):
             self.h3, self.h3_done = "", False
         elif self.h3 is not None and tag == "a":
             self.link_depth += 1
-        elif self.h3 is not None and tag == "span" and "cv-muted" in (attrs.get("class") or "").split():
+        elif self.h3 is not None and tag == "span" and "cv-muted" in classes:
             self.h3_done = True
 
     def handle_endtag(self, tag):
         if tag == "main":
             self.main_depth -= 1
+        elif tag == "header":
+            self.in_sidebar = False
+        elif tag == "ul":
+            self.in_contact = False
         elif tag == "section":
             self.section = None
         elif tag == "script":
@@ -45,7 +56,7 @@ class BaseCvPage(HTMLParser):
             self.h3 = None
 
     def handle_data(self, data):
-        if self.main_depth and data.strip():
+        if (self.main_depth or (self.in_sidebar and not self.in_contact)) and data.strip():
             self.text.append(" ".join(data.split()))
         if self.in_ld_json:
             self.ld_json += data
