@@ -126,7 +126,7 @@ RSpec.describe "Admin Variant pages", type: :request do
       expect(form).to have_css("legend", text: "From a draft")
       expect(form).to have_text("Paste the draft that /draft-variant writes in Claude Code.")
       expect(form).to have_field("Draft", type: "textarea", with: "")
-      expect(form.find_field("Draft")[:maxlength]).to eq("20000")
+      expect(form.find_field("Draft")[:maxlength]).to be_nil
       expect(form).to have_button("Add from draft")
     end
 

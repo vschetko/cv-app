@@ -43,7 +43,7 @@
     <p class="admin-hint">Paste the draft that /draft-variant writes in Claude Code.</p>
     <div class="admin-field">
       <%= form.label :text, "Draft" %>
-      <%= form.text_area :text, rows: 12, maxlength: VariantDraft::MAX_LENGTH, required: true %>
+      <%= form.text_area :text, rows: 12, required: true %>
     </div>
   </fieldset>
   <%= form.submit "Add from draft", class: "admin-button" %>
