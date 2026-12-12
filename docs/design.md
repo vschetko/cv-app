@@ -148,6 +148,7 @@ Settled in the 0.6.0 planning (2026-12-11, issues #91–#95).
     - two names in one type that match the same item, such as `"PHP"` and `"php "`
     - a choice value other than `highlight` or `hide`
   - Nothing in a Draft is dropped silently
+- **Drafting** (ADR 0011): the Owner runs `/draft-variant` with a job posting in Claude Code. The skill (`.claude/skills/draft-variant/SKILL.md`) reads the posting and the live Base CV, lists which requirements the CV covers, partly covers or misses, and writes a Draft (its format is in this section), which it prints and copies to the clipboard. It only selects what the Base CV has and never invents facts. Neither the posting nor the analysis is stored. The Owner pastes the Draft at `/admin/variants` and reviews the new Variant before sending its link
 
 ## Public pages
 
