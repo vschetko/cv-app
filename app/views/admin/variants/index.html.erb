@@ -24,7 +24,7 @@
   <p class="admin-hint">No Variants yet.</p>
 <% end %>
 
-<%= render "errors", variant: @variant, message: "The Variant wasn't added:" %>
+<%= render "errors", record: @variant, message: "The Variant wasn't added:" %>
 
 <%= form_with model: @variant, url: admin_variants_path, class: "admin-form" do |form| %>
   <fieldset class="admin-fieldset">
@@ -33,4 +33,18 @@
     <%= render "fields", form: %>
   </fieldset>
   <%= form.submit "Add Variant", class: "admin-button" %>
+<% end %>
+
+<%= render "errors", record: @draft, message: "The draft wasn't added:" %>
+
+<%= form_with model: @draft, url: draft_admin_variants_path, class: "admin-form" do |form| %>
+  <fieldset class="admin-fieldset">
+    <legend>From a draft</legend>
+    <p class="admin-hint">Paste the draft that /draft-variant writes in Claude Code.</p>
+    <div class="admin-field">
+      <%= form.label :text, "Draft" %>
+      <%= form.text_area :text, rows: 12, required: true %>
+    </div>
+  </fieldset>
+  <%= form.submit "Add from draft", class: "admin-button" %>
 <% end %>

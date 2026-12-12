@@ -41,6 +41,11 @@
   gap: 1.25rem;
 }
 
+.admin-form + .admin-form,
+.admin-form + .admin-flash {
+  margin-top: 2rem;
+}
+
 .admin-field {
   display: grid;
   gap: 0.375rem;

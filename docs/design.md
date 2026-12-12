@@ -118,6 +118,36 @@ Settled in the 0.6.0 planning (2026-12-11, issues #91–#95).
   - No IP addresses, user agents or cookies are stored, so no consent banner is needed
   - Not counted: the signed-in Owner, the PDF renderer's own requests, `HEAD` requests, prefetches and link-preview bots (matched by user agent, which is not stored)
   - The Variants list shows each one's page views, CV PDF downloads and last Visit; the Variant's page also lists its latest Visits. They are kept until the Variant is deleted
+- **From a Draft** (0.7.0, #107): the Admin area adds a Variant from a Draft pasted into "From a draft" on the Variants list (`VariantDraft`). An import always creates a new Variant; an existing Variant is edited by hand. The link works at once, as for a hand-made Variant
+  - **The Draft format**: one JSON object. Every key is optional except `company`:
+    ```json
+    {
+      "company": "Acme Corp",
+      "job_title": "Senior Ruby on Rails Engineer",
+      "default_locale": "en",
+      "summary_en": "…", "summary_pl": "…",
+      "why_en": "…", "why_pl": "…",
+      "choices": {
+        "Experience": { "AirHelp": "highlight" },
+        "Skill": { "Ruby on Rails": "highlight", "PHP": "hide" },
+        "Project": { "shipIT": "hide" }
+      }
+    }
+    ```
+  - `default_locale` is `en` or `pl`, and `en` when left out. The contact overrides (email, phone) aren't part of a Draft
+  - Items are named, not numbered: an Experience by its `company`, a Skill by its `name_en`, a Project by its `name_en`. Names are matched after collapsing spaces (as the page shows them) and ignoring case. A name shared by several rows (the same Skill in two groups, two stints at one company) applies the choice to every row with that name
+  - Choice values are `highlight` or `hide`; items the Draft doesn't name stay shown
+  - The limits are the Variant's own validations: summary 1,000 characters, Why note 500, job title 150, and a company that already has a Variant, compared ignoring case, is refused with "Company has already been taken". The pasted text may be at most 20,000 characters
+  - **Errors**: the Draft is checked in order, its types first, then its names, then the Variant, and nothing is saved unless all pass. Each of these is an error that names the offending key, name or value:
+    - text that isn't valid JSON, with a fixed message ("The draft isn't valid JSON"), never the parser's own. A key repeated inside one object counts as invalid JSON: the `json` gem (3.x) refuses it
+    - a value that isn't a JSON object
+    - a value of the wrong type: a string key (`company`, `job_title`, `default_locale`, the summaries and Why notes) that isn't a string, `null` included; `choices` or a type under it that isn't an object; a choice that isn't a string
+    - an unknown top-level key
+    - an item type other than `Experience`, `Skill` or `Project` (`VariantChoice::ITEM_TYPES`; JSON keys are never turned into class names)
+    - an unknown item name
+    - two names in one type that match the same item, such as `"PHP"` and `"php "`
+    - a choice value other than `highlight` or `hide`
+  - Nothing in a Draft is dropped silently
 
 ## Public pages
 

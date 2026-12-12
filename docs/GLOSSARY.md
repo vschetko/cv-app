@@ -32,6 +32,10 @@ _Avoid_: Page extra, CV section
 A tailored version of the CV for one company, reached through that company's private link. There is at most one per company; applying to the same company again means editing it.
 _Avoid_: Application, per-company link, version
 
+**Draft**:
+A Variant written as JSON outside the app, by the /draft-variant skill in Claude Code, for the Owner to add and review.
+_Avoid_: Suggestion, proposal
+
 **Experience**:
 One employer on the CV: the company, where the work was done, the Roles held there and the achievements written as bullets. Experiences are listed newest first.
 _Avoid_: Job, position, employment
