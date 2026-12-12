@@ -25,6 +25,7 @@ RSpec.describe "Admin Variant pages", type: :request do
     expect(response).to redirect_to("/admin/session/new")
 
     post "/admin/variants", params: { variant: { company: "Mallory Ltd" } }
+    post "/admin/variants/draft", params: { variant_draft: { text: { company: "Mallory Ltd" }.to_json } }
     update(company: "Mallory Ltd")
     post "/admin/variants/#{variant.id}/regenerate_link"
     delete "/admin/variants/#{variant.id}"
@@ -115,6 +116,60 @@ RSpec.describe "Admin Variant pages", type: :request do
       expect(response).to have_http_status(:unprocessable_content)
       expect(page).to have_css("[role=alert]", text: "Company has already been taken")
       expect(page).to have_field("Company", with: "ACME CORP")
+      expect(Variant.count).to eq(1)
+    end
+
+    it "shows the From a draft form after the New Variant form" do
+      get "/admin/variants"
+
+      form = page.find("form.admin-form + form.admin-form[action='/admin/variants/draft']")
+      expect(form).to have_css("legend", text: "From a draft")
+      expect(form).to have_text("Paste the draft that /draft-variant writes in Claude Code.")
+      expect(form).to have_field("Draft", type: "textarea", with: "")
+      expect(form.find_field("Draft")[:maxlength]).to eq("20000")
+      expect(form).to have_button("Add from draft")
+    end
+
+    it "adds a Variant from a draft and opens its page with the draft's choices" do
+      text = {
+        company: "Babbage & Co", job_title: "Senior Ruby on Rails Engineer", default_locale: "pl", summary_en: "Tailored.",
+        choices: { Skill: { "go (gin, grpc)" => "highlight" }, Project: { "shipIT" => "hide" } }
+      }.to_json
+
+      post "/admin/variants/draft", params: { variant_draft: { text: } }
+
+      added = Variant.find_by!(company: "Babbage & Co")
+      expect(added).to have_attributes(default_locale: "pl", job_title: "Senior Ruby on Rails Engineer", summary_en: "Tailored.")
+      expect(response).to redirect_to("/admin/variants/#{added.id}")
+      follow_redirect!
+      expect(page).to have_css(".admin-flash-notice", text: "Drafted Babbage & Co. Review it before you send its link.")
+      go = Skill.find_by!(name_en: "Go (Gin, gRPC)")
+      shipit = Project.find_by!(name_en: "shipIT")
+      expect(page.find("[role=radiogroup][aria-labelledby='choice-Skill-#{go.id}']")).to have_checked_field("Highlight")
+      expect(page.find("[role=radiogroup][aria-labelledby='choice-Project-#{shipit.id}']")).to have_checked_field("Hide")
+      expect(page).to have_field("Job title applied for", with: "Senior Ruby on Rails Engineer")
+    end
+
+    it "keeps the pasted draft with its errors, and the New Variant form empty, when the draft is wrong" do
+      text = { company: "Babbage & Co", choices: { Skill: { "COBOL" => "hide" } } }.to_json
+
+      post "/admin/variants/draft", params: { variant_draft: { text: } }
+
+      expect(response).to have_http_status(:unprocessable_content)
+      alert = page.find("form.admin-form + [role=alert]:has(+ form[action='/admin/variants/draft'])")
+      expect(alert).to have_text("The draft wasn't added:")
+      expect(alert).to have_css("li", text: 'Skill "COBOL" isn\'t on the Base CV')
+      expect(page).to have_field("Draft", with: text)
+      expect(page.find_field("Company").value).to be_blank
+      expect(page.all(".admin-list-title").map(&:text)).to eq([ "Acme Corp" ])
+      expect(Variant.count).to eq(1)
+    end
+
+    it "refuses a draft for a company that already has a Variant, whatever the case" do
+      post "/admin/variants/draft", params: { variant_draft: { text: { company: "ACME CORP" }.to_json } }
+
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(page).to have_css("[role=alert]", text: "Company has already been taken")
       expect(Variant.count).to eq(1)
     end
 

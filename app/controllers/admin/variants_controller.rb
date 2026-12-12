@@ -6,6 +6,7 @@ class Admin::VariantsController < Admin::BaseController
 
   def index
     @variant = Variant.new
+    @draft = VariantDraft.new
     set_variants
   end
 
@@ -17,6 +18,18 @@ class Admin::VariantsController < Admin::BaseController
     if @variant.save
       redirect_to admin_variant_path(@variant), notice: "Added #{@variant.company}. Tailor it and copy its link here."
     else
+      @draft = VariantDraft.new
+      set_variants
+      render :index, status: :unprocessable_content
+    end
+  end
+
+  def draft
+    @draft = VariantDraft.new(params.expect(variant_draft: [ :text ]))
+    if @draft.save
+      redirect_to admin_variant_path(@draft.variant), notice: "Drafted #{@draft.variant.company}. Review it before you send its link."
+    else
+      @variant = Variant.new
       set_variants
       render :index, status: :unprocessable_content
     end

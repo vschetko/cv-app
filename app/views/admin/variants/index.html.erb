@@ -34,3 +34,17 @@
   </fieldset>
   <%= form.submit "Add Variant", class: "admin-button" %>
 <% end %>
+
+<%= render "errors", record: @draft, message: "The draft wasn't added:" %>
+
+<%= form_with model: @draft, url: draft_admin_variants_path, class: "admin-form" do |form| %>
+  <fieldset class="admin-fieldset">
+    <legend>From a draft</legend>
+    <p class="admin-hint">Paste the draft that /draft-variant writes in Claude Code.</p>
+    <div class="admin-field">
+      <%= form.label :text, "Draft" %>
+      <%= form.text_area :text, rows: 12, maxlength: VariantDraft::MAX_LENGTH, required: true %>
+    </div>
+  </fieldset>
+  <%= form.submit "Add from draft", class: "admin-button" %>
+<% end %>
