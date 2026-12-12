@@ -135,7 +135,7 @@ Settled in the 0.6.0 planning (2026-12-11, issues #91–#95).
     }
     ```
   - `default_locale` is `en` or `pl`, and `en` when left out. The contact overrides (email, phone) aren't part of a Draft
-  - Items are named, not numbered: an Experience by its `company`, a Skill by its `name_en`, a Project by its `name_en`. Names are matched after stripping spaces and ignoring case. A name shared by several rows (the same Skill in two groups, two stints at one company) applies the choice to every row with that name
+  - Items are named, not numbered: an Experience by its `company`, a Skill by its `name_en`, a Project by its `name_en`. Names are matched after collapsing spaces (as the page shows them) and ignoring case. A name shared by several rows (the same Skill in two groups, two stints at one company) applies the choice to every row with that name
   - Choice values are `highlight` or `hide`; items the Draft doesn't name stay shown
   - The limits are the Variant's own validations: summary 1,000 characters, Why note 500, job title 150, and a company that already has a Variant, compared ignoring case, is refused with "Company has already been taken". The pasted text may be at most 20,000 characters
   - **Errors**: the Draft is checked in order, its types first, then its names, then the Variant, and nothing is saved unless all pass. Each of these is an error that names the offending key, name or value:

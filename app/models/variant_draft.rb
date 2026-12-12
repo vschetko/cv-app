@@ -83,5 +83,5 @@ class VariantDraft
     end
   end
 
-  def normalize(name) = name.strip.downcase
+  def normalize(name) = name.squish.downcase
 end

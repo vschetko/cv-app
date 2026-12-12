@@ -43,11 +43,20 @@ RSpec.describe VariantDraft do
     expect(record.variant.choices).to be_empty
   end
 
-  it "matches names after stripping spaces and ignoring case" do
+  it "matches names after collapsing spaces and ignoring case" do
     record = draft(company: "Acme Corp", choices: { Skill: { "  ruby ON rails " => "hide" }, Project: { "SHIPIT" => "highlight" } })
 
     expect(record.save).to be(true)
     expect(record.variant.choices.pluck(:item_id, :choice)).to contain_exactly([ rails.id, "hide" ], [ shipit.id, "highlight" ])
+  end
+
+  it "matches a name with spaces inside it as the page shows it" do
+    spaced = create(:experience, company: "Babbage \u00a0 &  Co")
+
+    record = draft(company: "Acme Corp", choices: { Experience: { "Babbage & Co" => "highlight" } })
+
+    expect(record.save).to be(true)
+    expect(record.variant.choices.pluck(:item_id)).to eq([ spaced.id ])
   end
 
   it "applies a choice to every row with that name" do
