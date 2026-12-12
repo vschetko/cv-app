@@ -7,6 +7,10 @@ versions are `0.MINOR.PATCH` (see [`docs/workflow.md`](docs/workflow.md#releases
 
 ## [Unreleased]
 
+### Added
+
+- The Owner can add a Variant from a Draft pasted from Claude Code.
+
 ## [0.6.1] - 2026-12-11
 
 ### Fixed

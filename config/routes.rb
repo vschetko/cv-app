@@ -29,6 +29,7 @@ Rails.application.routes.draw do
     end
     resources :variants, only: %i[ index show create update destroy ] do
       post :regenerate_link, on: :member
+      post :draft, on: :collection
     end
   end
 

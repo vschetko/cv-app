@@ -6,7 +6,7 @@
   <h1><%= @variant.company_was %></h1>
 </div>
 
-<%= render "errors", variant: @variant, message: "The Variant wasn't saved:" %>
+<%= render "errors", record: @variant, message: "The Variant wasn't saved:" %>
 
 <%= form_with model: @variant, url: admin_variant_path(@variant), method: :patch, class: "admin-form" do |form| %>
   <fieldset class="admin-fieldset">
