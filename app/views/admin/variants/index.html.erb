@@ -24,7 +24,7 @@
   <p class="admin-hint">No Variants yet.</p>
 <% end %>
 
-<%= render "errors", variant: @variant, message: "The Variant wasn't added:" %>
+<%= render "errors", record: @variant, message: "The Variant wasn't added:" %>
 
 <%= form_with model: @variant, url: admin_variants_path, class: "admin-form" do |form| %>
   <fieldset class="admin-fieldset">
