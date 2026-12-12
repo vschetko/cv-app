@@ -3,7 +3,7 @@ import sys
 from html.parser import HTMLParser
 
 
-class CvNames(HTMLParser):
+class BaseCvPage(HTMLParser):
     def __init__(self):
         super().__init__()
         self.section = None
@@ -12,11 +12,15 @@ class CvNames(HTMLParser):
         self.h3 = None
         self.h3_done = False
         self.link_depth = 0
+        self.main_depth = 0
+        self.text = []
         self.names = {"experience": [], "projects": []}
 
     def handle_starttag(self, tag, attrs):
         attrs = dict(attrs)
-        if tag == "section":
+        if tag == "main":
+            self.main_depth += 1
+        elif tag == "section":
             self.section = attrs.get("aria-labelledby")
         elif tag == "script" and attrs.get("type") == "application/ld+json":
             self.in_ld_json = True
@@ -28,7 +32,9 @@ class CvNames(HTMLParser):
             self.h3_done = True
 
     def handle_endtag(self, tag):
-        if tag == "section":
+        if tag == "main":
+            self.main_depth -= 1
+        elif tag == "section":
             self.section = None
         elif tag == "script":
             self.in_ld_json = False
@@ -39,16 +45,20 @@ class CvNames(HTMLParser):
             self.h3 = None
 
     def handle_data(self, data):
+        if self.main_depth and data.strip():
+            self.text.append(" ".join(data.split()))
         if self.in_ld_json:
             self.ld_json += data
         elif self.h3 is not None and not self.h3_done and not self.link_depth:
             self.h3 += data
 
 
-parser = CvNames()
+parser = BaseCvPage()
 parser.feed(sys.stdin.read())
 skills = json.loads(parser.ld_json)["mainEntity"].get("knowsAbout", []) if parser.ld_json else []
 groups = {"Skill": skills, "Experience": parser.names["experience"], "Project": parser.names["projects"]}
 print(json.dumps(groups, ensure_ascii=False, indent=2))
+print()
+print("\n".join(parser.text))
 if not skills or not parser.names["experience"]:
     sys.exit("No Skills or no Experiences found: this isn't the CV page.")
