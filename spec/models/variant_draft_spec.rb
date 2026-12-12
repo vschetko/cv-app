@@ -118,6 +118,12 @@ RSpec.describe VariantDraft do
     ])
   end
 
+  it "refuses two spellings of one name in the same type" do
+    expect(errors_of(company: "Acme Corp", choices: { Skill: { "PHP" => "hide", "php " => "highlight" }, Project: { "PHP" => "hide" } })).to eq([
+      'Skill "php " repeats "PHP"', 'Project "PHP" isn\'t on the Base CV'
+    ])
+  end
+
   it "refuses a choice other than highlight or hide" do
     expect(errors_of(company: "Acme Corp", choices: { Skill: { "PHP" => "shown" } })).to eq([
       'Skill "PHP": "shown" isn\'t a choice: use highlight or hide'

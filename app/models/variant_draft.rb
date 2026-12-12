@@ -49,7 +49,13 @@ class VariantDraft
 
   def check_names
     choices.each do |item_type, items|
+      seen = {}
       items.each do |name, choice|
+        if (first = seen[normalize(name)])
+          errors.add(:base, "#{item_type} \"#{name}\" repeats \"#{first}\"")
+        else
+          seen[normalize(name)] = name
+        end
         errors.add(:base, "#{item_type} \"#{name}\" isn't on the Base CV") unless ids_by_name(item_type).key?(normalize(name))
         errors.add(:base, "#{item_type} \"#{name}\": \"#{choice}\" isn't a choice: use highlight or hide") unless CHOICES.include?(choice)
       end

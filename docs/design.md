@@ -145,6 +145,7 @@ Settled in the 0.6.0 planning (2026-12-11, issues #91–#95).
     - an unknown top-level key
     - an item type other than `Experience`, `Skill` or `Project` (`VariantChoice::ITEM_TYPES`; JSON keys are never turned into class names)
     - an unknown item name
+    - two names in one type that match the same item, such as `"PHP"` and `"php "`
     - a choice value other than `highlight` or `hide`
   - Nothing in a Draft is dropped silently
 
