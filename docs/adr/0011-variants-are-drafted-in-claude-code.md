@@ -11,5 +11,5 @@ A Variant can be drafted from a job posting, but the app holds no AI code. The p
 
 - What is sent: the public Base CV and the job posting, to Anthropic under the Owner's Claude account. Nothing from the database, no Visits and no Variant tokens.
 - Drafting only works at the Owner's PC, in a checkout of this repository with Claude Code.
-- The skill reads names from the live site's markup (the JSON-LD `knowsAbout` list and the `h3` headings). A change to that markup must update the skill's commands, or its Drafts name items the import rejects.
+- The skill reads names from the live site's markup with its script `names.py`: the JSON-LD `knowsAbout` list, and the `h3` headings in the sections labelled `experience` and `projects`. A change to that markup must update the script, or its Drafts name items the import rejects.
 - The way out: an in-app button can later produce the same Draft format and reuse the same import.
