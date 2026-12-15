@@ -7,6 +7,10 @@ versions are `0.MINOR.PATCH` (see [`docs/workflow.md`](docs/workflow.md#releases
 
 ## [Unreleased]
 
+### Fixed
+
+- The Admin area fits a narrow window and stays centred; a Variant's page no longer scrolls sideways.
+
 ## [0.7.0] - 2026-12-12
 
 ### Added
