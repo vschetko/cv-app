@@ -82,4 +82,24 @@ RSpec.describe "Variants in the Admin area", type: :system, js: true do
     expect(page).to have_text("No Variants yet.")
     expect(csp_violations).to be_empty
   end
+
+  it "fits a narrow window, centred" do
+    variant = create(:variant, company: "Acme Corp")
+    original_size = page.current_window.size
+    page.current_window.resize_to(375, 800)
+
+    [ "/admin/variants", "/admin/variants/#{variant.id}" ].each do |path|
+      visit path
+      expect(page.evaluate_script("document.documentElement.scrollWidth <= document.documentElement.clientWidth")).to be(true), path
+    end
+
+    page.current_window.resize_to(1400, 1000)
+    left, right = page.evaluate_script(<<~JS)
+      (main => [main.left, document.documentElement.clientWidth - main.right])(document.querySelector("main").getBoundingClientRect())
+    JS
+    expect(left).to be > 0
+    expect(left).to be_within(1).of(right)
+  ensure
+    page.current_window.resize_to(*original_size) if original_size
+  end
 end
